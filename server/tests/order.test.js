@@ -199,7 +199,8 @@ describe("cancelling", () => {
   it("works until the order is shipped", async () => {
     const customer = await newCustomer();
     const product = await newProduct();
-    const move = (id, action) => admin.call("PUT", `/api/admin/orders/${id}/${action}`);
+    const SHIPMENT = { courier: "Delhivery", trackingNumber: "DL12345", expectedDelivery: "2099-01-01" };
+    const move = (id, action) => admin.call("PUT", `/api/admin/orders/${id}/${action}`, SHIPMENT);
 
     const confirmed = await placeOrder(customer, product);
     assert.equal((await move(confirmed._id, "confirmed")).status, 200);
@@ -212,7 +213,6 @@ describe("cancelling", () => {
     const refused = await customer.cancel(shipped._id);
     assert.equal(refused.status, 409);
     assert.match(refused.body.message, /SHIPPED/);
-    assert.equal((await move(shipped._id, "deliver")).body.data.status, "DELIVERED");
     assert.deepEqual(await stock(product), [4, 3, 7]);
   });
 

@@ -1,19 +1,27 @@
 import mongoose from "mongoose";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
+import User from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.js";
 import { loadCart, priceCart } from "./cart.service.js";
 
 const PAYMENT_METHODS = ["COD"];
-const CANCELLABLE = ["PLACED", "CONFIRMED"];
+const CUSTOMER_CAN_CANCEL = ["PLACED", "CONFIRMED"];
+// The shop can also close an order whose parcel came back, for example because the customer refused it.
+const SHOP_CAN_CANCEL = [...CUSTOMER_CAN_CANCEL, "SHIPPED", "OUT_FOR_DELIVERY"];
 // Each status can only be reached from the one before it.
-const PREVIOUS_STATUS = { CONFIRMED: "PLACED", SHIPPED: "CONFIRMED", DELIVERED: "SHIPPED" };
+const NEXT_STATUS = {
+  PLACED: "CONFIRMED",
+  CONFIRMED: "SHIPPED",
+  SHIPPED: "OUT_FOR_DELIVERY",
+  OUT_FOR_DELIVERY: "DELIVERED",
+};
 
 const toPublicOrder = (order) => ({
   _id: order._id,
   status: order.status,
-  statusHistory: order.statusHistory,
+  statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at })),
   items: order.items,
   shippingAddress: order.shippingAddress,
   totalItems: order.totalItems,
@@ -22,11 +30,39 @@ const toPublicOrder = (order) => ({
   discount: order.discount,
   paymentMethod: order.paymentMethod,
   paymentStatus: order.paymentStatus,
-  canCancel: CANCELLABLE.includes(order.status),
+  shipment: order.shipment?.courier
+    ? {
+        courier: order.shipment.courier,
+        trackingNumber: order.shipment.trackingNumber,
+        trackingUrl: order.shipment.trackingUrl,
+        expectedDelivery: order.shipment.expectedDelivery,
+      }
+    : null,
+  deliveredAt: order.deliveredAt ?? null,
+  cancellation: order.cancellation?.by
+    ? { by: order.cancellation.by, reason: order.cancellation.reason }
+    : null,
+  canCancel: CUSTOMER_CAN_CANCEL.includes(order.status),
   createdAt: order.createdAt,
 });
 
-const statusEntry = (status) => ({ status, at: new Date() });
+const CUSTOMER_FIELDS = "firstName lastName email mobileNo";
+
+// Expects "user" to be populated with CUSTOMER_FIELDS.
+const toAdminOrder = (order) => ({
+  ...toPublicOrder(order),
+  canCancel: SHOP_CAN_CANCEL.includes(order.status),
+  nextStatus: NEXT_STATUS[order.status] ?? null,
+  customer: order.user && {
+    _id: order.user._id,
+    firstName: order.user.firstName,
+    lastName: order.user.lastName,
+    email: order.user.email,
+    mobileNo: order.user.mobileNo,
+  },
+});
+
+const statusEntry = (status, by) => ({ status, at: new Date(), by });
 
 // What the customer sees before ordering. Saves nothing.
 const previewCheckout = async (userId, { addressId }) => {
@@ -102,7 +138,7 @@ const createOrder = (userId, { addressId, paymentMethod, expectedTotal }) =>
           discount: priced.discount,
           paymentMethod,
           status: "PLACED",
-          statusHistory: [statusEntry("PLACED")],
+          statusHistory: [statusEntry("PLACED", userId)],
         },
       ],
       { session }
@@ -114,25 +150,27 @@ const createOrder = (userId, { addressId, paymentMethod, expectedTotal }) =>
   });
 
 // The owner is part of the query. Another customer's order is reported as missing.
-const visibleTo = (user) => (user.role === "ADMIN" ? {} : { user: user._id });
-
 const findOrderById = async (user, orderId) => {
-  const order = await Order.findOne({ _id: orderId, ...visibleTo(user) });
+  const isAdmin = user.role === "ADMIN";
+  const order = await Order.findOne({ _id: orderId, ...(!isAdmin && { user: user._id }) }).populate(
+    isAdmin ? { path: "user", select: CUSTOMER_FIELDS } : []
+  );
   if (!order) throw new AppError(404, "Order not found");
-  return toPublicOrder(order);
+  return isAdmin ? toAdminOrder(order) : toPublicOrder(order);
 };
 
-const listOrders = async (filter, { pageNumber, pageSize }) => {
+const listOrders = async (filter, { pageNumber, pageSize }, format, populate = []) => {
   const [orders, totalItems] = await Promise.all([
     Order.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .skip((pageNumber - 1) * pageSize)
       .limit(pageSize)
+      .populate(populate)
       .lean(),
     Order.countDocuments(filter),
   ]);
   return {
-    content: orders.map(toPublicOrder),
+    content: orders.map(format),
     currentPage: pageNumber,
     totalPages: Math.ceil(totalItems / pageSize),
     totalItems,
@@ -140,16 +178,26 @@ const listOrders = async (filter, { pageNumber, pageSize }) => {
 };
 
 const userOrderHistory = (userId, { status, ...page }) =>
-  listOrders({ user: userId, ...(status && { status }) }, page);
+  listOrders({ user: userId, ...(status && { status }) }, page, toPublicOrder);
 
-const getAllOrders = (page) => listOrders({}, page);
+const getAllOrders = async ({ status, paymentStatus, orderId, email, from, to, ...page }) => {
+  const filter = {
+    ...(status && { status }),
+    ...(paymentStatus && { paymentStatus }),
+    ...(orderId && { _id: orderId }),
+  };
+  // An unknown email gives null, which matches no order.
+  if (email) filter.user = (await User.exists({ email }))?._id ?? null;
+  if (from || to) filter.createdAt = { ...(from && { $gte: from }), ...(to && { $lt: to }) };
+  return listOrders(filter, page, toAdminOrder, { path: "user", select: CUSTOMER_FIELDS });
+};
 
 // Changes the status only if the order still has one of the allowed statuses at that moment.
-const moveOrder = async (filter, allowed, status, changes = {}, session = null) => {
+const moveOrder = async ({ filter, allowed, status, by, changes = {}, session = null }) => {
   const order = await Order.findOneAndUpdate(
     { ...filter, status: { $in: allowed } },
-    { status, ...changes, $push: { statusHistory: statusEntry(status) } },
-    { returnDocument: "after", session }
+    { ...changes, status, $push: { statusHistory: statusEntry(status, by) } },
+    { returnDocument: "after", runValidators: true, session }
   );
   if (order) return order;
 
@@ -158,16 +206,47 @@ const moveOrder = async (filter, allowed, status, changes = {}, session = null) 
   throw new AppError(409, `An order that is ${current.status} cannot become ${status}`);
 };
 
-const cancelOrder = (user, orderId) =>
+const cancel = (move) =>
   mongoose.connection.transaction(async (session) => {
-    const filter = { _id: orderId, ...visibleTo(user) };
-    const order = await moveOrder(filter, CANCELLABLE, "CANCELLED", { paymentStatus: "CANCELLED" }, session);
+    const order = await moveOrder({ ...move, status: "CANCELLED", session });
     for (const item of order.items) await returnStock(item, session);
-    return toPublicOrder(order);
+    return order;
   });
 
-const advanceOrder = async (orderId, status) =>
-  toPublicOrder(await moveOrder({ _id: orderId }, [PREVIOUS_STATUS[status]], status));
+const cancelOwnOrder = async (userId, orderId, reason) =>
+  toPublicOrder(
+    await cancel({
+      filter: { _id: orderId, user: userId },
+      allowed: CUSTOMER_CAN_CANCEL,
+      by: userId,
+      changes: { paymentStatus: "CANCELLED", cancellation: { by: "CUSTOMER", reason } },
+    })
+  );
+
+const populateCustomer = (order) => order.populate("user", CUSTOMER_FIELDS);
+
+const cancelByShop = async (adminId, orderId, reason) => {
+  const order = await cancel({
+    filter: { _id: orderId },
+    allowed: SHOP_CAN_CANCEL,
+    by: adminId,
+    changes: { paymentStatus: "CANCELLED", cancellation: { by: "SHOP", reason } },
+  });
+  return toAdminOrder(await populateCustomer(order));
+};
+
+const advanceOrder = async (adminId, orderId, status, changes) => {
+  const allowed = Object.keys(NEXT_STATUS).filter((previous) => NEXT_STATUS[previous] === status);
+  const order = await moveOrder({ filter: { _id: orderId }, allowed, status, by: adminId, changes });
+  return toAdminOrder(await populateCustomer(order));
+};
+
+const confirmOrder = (adminId, orderId) => advanceOrder(adminId, orderId, "CONFIRMED");
+const shipOrder = (adminId, orderId, shipment) => advanceOrder(adminId, orderId, "SHIPPED", { shipment });
+const sendOutForDelivery = (adminId, orderId) => advanceOrder(adminId, orderId, "OUT_FOR_DELIVERY");
+// Cash is collected at the door, so a delivered order is always a paid order.
+const deliverOrder = (adminId, orderId) =>
+  advanceOrder(adminId, orderId, "DELIVERED", { deliveredAt: new Date(), paymentStatus: "PAID" });
 
 const deleteOrder = async (orderId) => {
   const order = await Order.findOneAndDelete({ _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED" });
@@ -185,7 +264,11 @@ export {
   findOrderById,
   userOrderHistory,
   getAllOrders,
-  cancelOrder,
-  advanceOrder,
+  cancelOwnOrder,
+  cancelByShop,
+  confirmOrder,
+  shipOrder,
+  sendOutForDelivery,
+  deliverOrder,
   deleteOrder,
 };

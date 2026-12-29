@@ -1,7 +1,8 @@
 import mongoose from "mongoose";
 import { addressFields } from "./address.model.js";
 
-const ORDER_STATUSES = ["PLACED", "CONFIRMED", "SHIPPED", "DELIVERED", "CANCELLED"];
+const ORDER_STATUSES = ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
+const PAYMENT_STATUSES = ["PENDING", "PAID", "CANCELLED"];
 
 const text = { type: String, required: true };
 const amount = { type: Number, required: true, min: 0 };
@@ -31,15 +32,33 @@ const orderSchema = new mongoose.Schema(
     totalDiscountedPrice: amount,
     discount: amount,
     paymentMethod: { type: String, enum: ["COD"], required: true },
-    paymentStatus: { type: String, enum: ["PENDING", "PAID", "CANCELLED"], default: "PENDING" },
+    paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "PENDING" },
     status: { type: String, enum: ORDER_STATUSES, required: true },
-    statusHistory: [{ _id: false, status: { type: String, enum: ORDER_STATUSES }, at: Date }],
+    // "by" is the user who made the change. It is kept for the shop and not shown to customers.
+    statusHistory: [
+      {
+        _id: false,
+        status: { type: String, enum: ORDER_STATUSES },
+        at: Date,
+        by: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
+      },
+    ],
+    shipment: {
+      courier: String,
+      trackingNumber: String,
+      trackingUrl: String,
+      // A calendar day such as "2027-01-05", so it is the same day in every time zone.
+      expectedDelivery: String,
+    },
+    deliveredAt: Date,
+    cancellation: { by: { type: String, enum: ["CUSTOMER", "SHOP"] }, reason: String },
   },
   { timestamps: true }
 );
 
 orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 
-export { ORDER_STATUSES };
+export { ORDER_STATUSES, PAYMENT_STATUSES };
 export default mongoose.model("orders", orderSchema);

@@ -1,5 +1,5 @@
 import {
-  cancelOrder,
+  cancelOwnOrder,
   createOrder,
   findOrderById,
   previewCheckout,
@@ -26,8 +26,9 @@ const orderHistory = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Order history fetched", data: orders });
 });
 
-const cancelOwnOrder = asyncHandler(async (req, res) => {
-  sendSuccess(res, { message: "Order cancelled", data: await cancelOrder(req.user, req.params.id) });
+const cancelCustomerOrder = asyncHandler(async (req, res) => {
+  const order = await cancelOwnOrder(req.user._id, req.params.id, req.body.reason);
+  sendSuccess(res, { message: "Order cancelled", data: order });
 });
 
-export { checkoutPreview, creatingOrder, findOrder, orderHistory, cancelOwnOrder };
+export { checkoutPreview, creatingOrder, findOrder, orderHistory, cancelCustomerOrder };
