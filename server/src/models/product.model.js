@@ -15,6 +15,9 @@ const productSchema = new mongoose.Schema(
     // Calculated by the product service so that products can be filtered by them.
     discountPercent: { type: Number, required: true },
     quantity: { type: Number, required: true, min: 0 },
+    // Kept up to date by the review service. The average is total / count.
+    ratingTotal: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
     // Set instead of removing the product, because old orders still refer to it.
     deletedAt: { type: Date, default: null },
   },

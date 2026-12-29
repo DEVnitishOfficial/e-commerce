@@ -1,23 +1,18 @@
 import mongoose from "mongoose";
 
-const reviewSchema = new mongoose.Schema({
-        review:{
-            type:String,
-            required:true
-        },
-        product:{
-            type:mongoose.Schema.Types.ObjectId,
-            ref:"products",
-            required:true
-        },
-        user:{
-            type:mongoose.Schema.Types.ObjectId,
-            ref:"users",
-            required:true
-        }
-},{
-    timestamps:true
-})
+// One document per customer and product. It can hold a rating, a written review or both.
+const reviewSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "users", required: true },
+    product: { type: mongoose.Schema.Types.ObjectId, ref: "products", required: true },
+    rating: { type: Number, min: 1, max: 5 },
+    review: { type: String },
+    reviewedAt: { type: Date },
+  },
+  { timestamps: true }
+);
 
-const Review = mongoose.model("reviews",reviewSchema)
-export default Review
+reviewSchema.index({ user: 1, product: 1 }, { unique: true });
+reviewSchema.index({ product: 1, reviewedAt: -1 });
+
+export default mongoose.model("reviews", reviewSchema);

@@ -14,6 +14,9 @@ const SORTS = {
   discount: { discountPercent: -1, _id: 1 },
 };
 
+// One decimal place, such as 4.3. A product without ratings has 0.
+const averageOf = (total, count) => (count ? Math.round((total * 10) / count) / 10 : 0);
+
 const toPublicProduct = (product) => ({
   _id: product._id,
   title: product.title,
@@ -27,6 +30,8 @@ const toPublicProduct = (product) => ({
   sizes: product.sizes,
   quantity: product.quantity,
   category: product.category,
+  averageRating: averageOf(product.ratingTotal, product.ratingCount),
+  ratingCount: product.ratingCount ?? 0,
   createdAt: product.createdAt,
 });
 
@@ -142,4 +147,12 @@ const getAllProducts = async (options) => {
   };
 };
 
-export { createProduct, createMultipleProduct, findProductById, updateProduct, deleteProduct, getAllProducts };
+export {
+  averageOf,
+  createProduct,
+  createMultipleProduct,
+  findProductById,
+  updateProduct,
+  deleteProduct,
+  getAllProducts,
+};

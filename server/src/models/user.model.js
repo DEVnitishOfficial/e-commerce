@@ -47,18 +47,6 @@ const userSchema = new mongoose.Schema(
         ref: "payment_information",
       },
     ],
-    ratings: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "ratings",
-      },
-    ],
-    reviews: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "reviews",
-      },
-    ],
   },
   {
     timestamps: true,
