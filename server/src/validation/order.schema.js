@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ORDER_STATUSES } from "../models/order.model.js";
+import { ORDER_STATUSES, PAYMENT_STATUSES } from "../models/order.model.js";
 import { PAYMENT_METHODS } from "../services/orderService.js";
 import { objectId, paginationSchema } from "./common.js";
 
@@ -14,4 +14,47 @@ const createOrderSchema = z.object({
 
 const orderHistorySchema = paginationSchema.extend({ status: z.enum(ORDER_STATUSES).optional() });
 
-export { previewSchema, createOrderSchema, orderHistorySchema };
+const reason = z.string().trim().min(3, "must be at least 3 characters").max(300);
+const cancelOwnOrderSchema = z.object({ reason: reason.optional() });
+const cancelByShopSchema = z.object({ reason });
+
+// The shop works in Indian time, so a day starts at midnight there and not in UTC.
+const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const todayInIndia = () => new Date(Date.now() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
+const startOfDayInIndia = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - INDIA_OFFSET_MS);
+const day = z.iso.date("must be a date such as 2027-01-31");
+
+const shipOrderSchema = z.object({
+  courier: z.string().trim().min(2).max(60),
+  trackingNumber: z.string().trim().regex(/^[A-Za-z0-9-]{4,40}$/, "must be 4 to 40 letters, digits or dashes"),
+  trackingUrl: z.url({ protocol: /^https$/, error: "must be an https link" }).max(500).optional(),
+  expectedDelivery: day.refine((value) => value >= todayInIndia(), "cannot be in the past"),
+});
+
+const adminOrderListSchema = paginationSchema
+  .extend({
+    status: z.enum(ORDER_STATUSES).optional(),
+    paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+    orderId: objectId.optional(),
+    email: z.string().trim().toLowerCase().max(254).optional(),
+    from: day.optional(),
+    to: day.optional(),
+  })
+  .refine(({ from, to }) => !from || !to || from <= to, { path: ["from"], message: "cannot be after \"to\"" })
+  // "to" includes that whole day, so the search ends where the next day starts.
+  .transform(({ from, to, ...rest }) => ({
+    ...rest,
+    from: from && startOfDayInIndia(from),
+    to: to && new Date(startOfDayInIndia(to).getTime() + DAY_MS),
+  }));
+
+export {
+  previewSchema,
+  createOrderSchema,
+  orderHistorySchema,
+  cancelOwnOrderSchema,
+  cancelByShopSchema,
+  shipOrderSchema,
+  adminOrderListSchema,
+};
