@@ -1,6 +1,8 @@
 import { Router } from "express";
 import authenticate from "../middleware/authenticate.js";
 import requireAdmin from "../middleware/requireAdmin.js";
+import validate from "../middleware/validate.js";
+import { paginationSchema } from "../validation/common.js";
 import {
   cancelOrders,
   confirmOrders,
@@ -13,7 +15,7 @@ import {
 const router = Router();
 router.use(authenticate, requireAdmin);
 
-router.get("/", getAllOrder);
+router.get("/", validate({ query: paginationSchema }), getAllOrder);
 router.put("/:orderId/confirmed", confirmOrders);
 router.put("/:orderId/ship", shipOrders);
 router.put("/:orderId/deliver", deliverOrders);

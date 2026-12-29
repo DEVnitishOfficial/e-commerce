@@ -132,4 +132,13 @@ const clearCart = (userId) =>
     cart.items = [];
   });
 
-export { createCart, findUserCart, addCartItem, updateCartItem, removeCartItem, clearCart };
+export {
+  createCart,
+  loadCart,
+  priceCart,
+  findUserCart,
+  addCartItem,
+  updateCartItem,
+  removeCartItem,
+  clearCart,
+};
