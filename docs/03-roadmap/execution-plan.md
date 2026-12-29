@@ -5,7 +5,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | Stage | What happens | Status |
 | --- | --- | --- |
 | 0 | Run locally and audit the backend | Done |
-| A | Complete the APIs (steps 1 to 9) | Steps 1 to 5 done, step 6 next |
+| A | Complete the APIs (steps 1 to 9) | Steps 1 to 6 done, step 7 next |
 | B | Test every section in Postman | |
 | C | Redesign the frontend and connect it | |
 | D | Add-ons, one at a time | After A to C work end to end |
@@ -114,7 +114,7 @@ Each item has an `issue`, which is `null` when it can be bought:
 
 Items with an issue are left out of the totals, and `canCheckout` is false until they are changed or removed. The cart does not reserve stock; that happens when the order is placed.
 
-### Step 6. Checkout and orders
+### Step 6. Checkout and orders (done)
 
 | Method | Path | Access | Work |
 | --- | --- | --- | --- |
@@ -127,6 +127,10 @@ Items with an issue are left out of the totals, and `canCheckout` is false until
 Each order keeps its own copy of the address and product details, so later edits or deletions never change an old order.
 
 Creating an order saves it, reduces stock and empties the cart in one transaction: all of it happens or none of it does. Prices always come from the database, never from the request.
+
+To place an order, send `addressId`, `paymentMethod` (only `COD` until step 7) and `expectedTotal`. The last one is the `totalDiscountedPrice` from the preview. If the price has changed since then, the order is refused so the customer can check the new total.
+
+Delivery is free for every order for now. The payment routes answer 503 until step 7, because the old code could mark any order as paid.
 
 ### Step 7. Payment
 
