@@ -68,7 +68,9 @@ It is a label, not a quantity: nobody adds two PIN codes together. As a number, 
 
 <details><summary>Answer</summary>
 
-No. An order is a record of what was agreed at that time, so it should keep its own copy of the address. The same applies to product names and prices. In our project, orders still point to the address; copying it is part of the orders step.
+No. An order is a record of what was agreed at that time, so it should keep its own copy of the address. The same applies to product names and prices.
+
+**In the code:** `src/models/order.model.js`
 
 </details>
 
