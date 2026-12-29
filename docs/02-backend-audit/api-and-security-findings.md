@@ -14,6 +14,7 @@ The tables below stay as the original baseline. This table tracks what has chang
 | 4. Products and categories | Broken search and filters, and product data that was saved without checks | |
 | 5. Cart | C6 | |
 | 6. Checkout and orders | H1, F3, F6 | C7, F1, F2: the unsafe payment code is switched off until step 7 rebuilds it |
+| 9. Reviews and ratings | Wrong methods, missing checks, and anyone being able to review any product | |
 
 Step 1 also repaired the broken product update, bulk create, order cancel, order delete, order list, review and rating responses. The other findings are still open.
 

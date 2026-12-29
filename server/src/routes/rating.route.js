@@ -1,9 +1,12 @@
 import { Router } from "express";
+import { createRatings, getProductsRatings } from "../controller/review.controller.js";
 import authenticate from "../middleware/authenticate.js";
-import { createRatings, getProductsRatings } from "../controller/rating.controller.js";
-const router = Router()
+import validate from "../middleware/validate.js";
+import { ratingSchema } from "../validation/review.schema.js";
 
-router.get("/create",authenticate,createRatings);
-router.put("/product/:productId",authenticate,getProductsRatings);
+const router = Router();
 
-export default router
+router.post("/create", authenticate, validate({ body: ratingSchema }), createRatings);
+router.get("/product/:productId", getProductsRatings);
+
+export default router;

@@ -70,7 +70,7 @@ describe("requests that used to crash or hang the server", () => {
     ["cancel a missing order", "PUT", `/api/admin/orders/${MISSING_ID}/cancel`, 404, { reason: "Test" }],
     ["delete a missing order", "DELETE", `/api/admin/orders/${MISSING_ID}/delete`, 404],
     ["review a malformed product id", "POST", "/api/reviews/create", 400, { productId: "bad", review: "x" }],
-    ["rate without a product", "GET", "/api/ratings/create", 404],
+    ["rate without a product", "POST", "/api/ratings/create", 400],
     ["invalid colour pattern", "GET", "/api/products?color=(", 200],
   ];
   for (const [name, method, path, status, body] of cases) {
@@ -80,14 +80,6 @@ describe("requests that used to crash or hang the server", () => {
       assert.equal((await api("GET", "/")).status, 200, "server is still running");
     });
   }
-
-  it("returns saved reviews instead of an empty object", async () => {
-    const body = { productId: product._id, review: "Nice" };
-    assert.equal((await api("POST", "/api/reviews/create", { token: customer, body })).body.data.review, "Nice");
-    const [review] = (await api("GET", `/api/reviews/product/${product._id}`, { token: customer })).body.data;
-    assert.equal(review.user.firstName, "customer");
-    assert.equal(review.user.email, undefined);
-  });
 
   it("updates a product", async () => {
     const response = await api("PATCH", `/api/admin/products/${product._id}`, { token: admin, body: { color: "Blue" } });

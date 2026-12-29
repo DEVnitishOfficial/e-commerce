@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, describe, it } from "node:test";
+import { after as afterAll, before as beforeAll, describe, it } from "node:test";
 import mongoose from "mongoose";
 import { startApi } from "./helpers.js";
 
@@ -44,7 +44,7 @@ const list = async (query) => {
   return response.body.data;
 };
 
-before(async () => {
+beforeAll(async () => {
   ({ api, stop } = await startApi());
   admin = await signup("admin");
   customer = await signup("customer");
@@ -55,7 +55,7 @@ before(async () => {
     sizes: [{ name: "M", quantity: 1000 }],
   });
 });
-after(() => stop?.());
+afterAll(() => stop?.());
 
 describe("delivery", () => {
   it("goes from placed to delivered and marks the cash as paid", async () => {
@@ -69,12 +69,15 @@ describe("delivery", () => {
     assert.deepEqual(shipped.shipment, SHIPMENT);
     const out = (await act(id, "out-for-delivery")).body.data;
     assert.deepEqual([out.nextStatus, out.paymentStatus], ["DELIVERED", "PENDING"]);
+    const before = Date.now();
     assert.equal((await act(id, "deliver")).status, 200);
+    const after = Date.now();
 
     const seen = (await customer.call("GET", `/api/orders/${id}`)).body.data;
     assert.deepEqual([seen.status, seen.paymentStatus, seen.canCancel], ["DELIVERED", "PAID", false]);
     assert.deepEqual(seen.shipment, SHIPMENT);
-    assert.ok(Date.now() - Date.parse(seen.deliveredAt) < 10_000);
+    const deliveredAt = Date.parse(seen.deliveredAt);
+    assert.ok(deliveredAt >= before && deliveredAt <= after);
     assert.deepEqual(
       seen.statusHistory.map(({ status }) => status),
       ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED"]
