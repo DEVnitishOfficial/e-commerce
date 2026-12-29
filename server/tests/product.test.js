@@ -1,0 +1,229 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import mongoose from "mongoose";
+import { startApi } from "./helpers.js";
+
+let api;
+let stop;
+let admin;
+let customer;
+let ids;
+
+const make = (title, change) => ({
+  title, description: "A sample product", brand: "Acme", color: "Green", imageUrl: "https://example.com/a.jpg",
+  price: 1000, discountedPrice: 500, sizes: [{ name: "M", quantity: 5 }], category: ["Men", "Clothing", "Kurtas"],
+  ...change,
+});
+const CATALOGUE = [
+  make("Cotton Kurta", { price: 1499, discountedPrice: 499, sizes: [{ name: "S", quantity: 0 }, { name: "m", quantity: 5 }] }),
+  make("Silk Kurta", { color: "Light Green", brand: "Royal", discountedPrice: 900 }),
+  make("Linen Shirt", { color: "Blue", discountedPrice: 900, category: ["Men", "Clothing", "Shirts"] }),
+  make("Diver", { color: "Black", price: 5000, discountedPrice: 5000, sizes: [{ name: "One size", quantity: 2 }], category: ["Men", "Accessories", "Watches"] }),
+  make("Bracelet", { color: "Gold", sizes: [{ name: "One size", quantity: 0 }], category: ["Women", "Accessories", "Watches"] }),
+];
+
+before(async () => {
+  ({ api, stop } = await startApi());
+  const signup = async (name) => {
+    const body = { firstName: name, lastName: "T", email: `${name}@example.com`, password: "password123" };
+    return (await api("POST", "/auth/signup", { body })).body.data.jwt;
+  };
+  [admin, customer] = [await signup("admin"), await signup("customer")];
+  await mongoose.model("users").updateOne({ email: "admin@example.com" }, { role: "ADMIN" });
+  const response = await api("POST", "/api/admin/products/creates", { token: admin, body: CATALOGUE });
+  assert.equal(response.status, 201, JSON.stringify(response.body));
+  ids = Object.fromEntries(response.body.data.map(({ title, _id }) => [title, _id]));
+});
+after(() => stop?.());
+
+const list = async (query, path = "/api/products") => {
+  const response = await api("GET", `${path}?${query}`);
+  assert.equal(response.status, 200, `${query} ${JSON.stringify(response.body)}`);
+  return response.body.data;
+};
+const titles = async (...args) => (await list(...args)).content.map(({ title }) => title).sort();
+const create = (change) => api("POST", "/api/admin/products", { token: admin, body: make("Temporary", change) });
+const edit = (id, body) => api("PATCH", `/api/admin/products/${id}`, { token: admin, body });
+const remove = (id) => api("DELETE", `/api/admin/products/${id}`, { token: admin });
+
+describe("product list", () => {
+  const cases = {
+    "category=men": ["Cotton Kurta", "Diver", "Linen Shirt", "Silk Kurta"],
+    "category=Men/Clothing": ["Cotton Kurta", "Linen Shirt", "Silk Kurta"],
+    "category=men/accessories/watches": ["Diver"],
+    "category=women/accessories/watches": ["Bracelet"],
+    "category=nothing/here": [],
+    "color=green": ["Cotton Kurta", "Silk Kurta"],
+    "color=blue,black": ["Diver", "Linen Shirt"],
+    "color=(": [],
+    "size=m": ["Cotton Kurta", "Linen Shirt", "Silk Kurta"],
+    "size=S": ["Cotton Kurta"],
+    "size=S&stock=in_stock": [],
+    "stock=out_of_stock": ["Bracelet"],
+    "minPrice=900": ["Diver", "Linen Shirt", "Silk Kurta"],
+    "maxPrice=499": ["Cotton Kurta"],
+    "minPrice=500&maxPrice=900": ["Bracelet", "Linen Shirt", "Silk Kurta"],
+    "minDiscount=50": ["Bracelet", "Cotton Kurta"],
+    "category=men/clothing/kurtas&color=green&maxPrice=600": ["Cotton Kurta"],
+    "color=&size=&minPrice=&stock=&sort=&category=": Object.values(CATALOGUE).map(({ title }) => title).sort(),
+  };
+  for (const [query, expected] of Object.entries(cases)) {
+    it(query, async () => assert.deepEqual(await titles(query), expected));
+  }
+
+  it("sorts", async () => {
+    const order = async (sort, field) => (await list(`sort=${sort}`)).content.map((product) => product[field]);
+    assert.deepEqual(await order("price_low", "discountedPrice"), [499, 500, 900, 900, 5000]);
+    assert.deepEqual(await order("price_high", "discountedPrice"), [5000, 900, 900, 500, 499]);
+    assert.deepEqual(await order("discount", "discountPercent"), [66, 50, 10, 10, 0]);
+  });
+
+  it("shows every product exactly once across pages", async () => {
+    const seen = [];
+    for (const page of [1, 2, 3]) {
+      const data = await list(`sort=price_low&pageSize=2&pageNumber=${page}`);
+      assert.deepEqual([data.currentPage, data.totalPages, data.totalItems], [page, 3, 5]);
+      seen.push(...data.content.map(({ _id }) => _id));
+    }
+    assert.equal(new Set(seen).size, 5);
+    assert.deepEqual((await list("pageNumber=9")).content, []);
+  });
+
+  it("rejects invalid filters", async () => {
+    const invalid = [
+      "sort=random", "stock=null", "minPrice=abc", "minPrice=-1", "minPrice=9&maxPrice=1", "minDiscount=101",
+      "pageSize=1000", "category=.*", "category[$ne]=x", "color[$ne]=x", "size=a&size=b", "color=,",
+    ];
+    for (const query of invalid) {
+      assert.equal((await api("GET", `/api/products?${query}`)).status, 400, query);
+    }
+  });
+});
+
+describe("search", () => {
+  const cases = {
+    "query=kurtas": ["Cotton Kurta", "Silk Kurta"],
+    "query=KURT": ["Cotton Kurta", "Silk Kurta"],
+    "query=green silk": ["Silk Kurta"],
+    "query=royal": ["Silk Kurta"],
+    "query=men's watches": ["Diver"],
+    "query=urta": [],
+    "query=%25%25%25": [],
+    "query=.*": [],
+    "query=kurta&color=light green": ["Silk Kurta"],
+  };
+  for (const [query, expected] of Object.entries(cases)) {
+    it(query, async () => assert.deepEqual(await titles(query, "/api/products/search"), expected));
+  }
+
+  it("needs a search text", async () => {
+    for (const query of ["", "query=", "query=a", "query[$ne]=x"]) {
+      assert.equal((await api("GET", `/api/products/search?${query}`)).status, 400, query);
+    }
+  });
+});
+
+describe("categories", () => {
+  const paths = (tree) => tree.flatMap(({ path, children }) => [path, ...paths(children)]);
+
+  it("returns the menu as a tree and hides empty categories", async () => {
+    const extra = (await create({ category: ["Kids", "Toys", "Cars"] })).body.data;
+    const menu = async () => paths((await api("GET", "/api/categories")).body.data);
+    assert.ok((await menu()).includes("kids/toys/cars"));
+    await remove(extra._id);
+    assert.deepEqual(await menu(), [
+      "men", "men/accessories", "men/accessories/watches",
+      "men/clothing", "men/clothing/kurtas", "men/clothing/shirts",
+      "women", "women/accessories", "women/accessories/watches",
+    ]);
+  });
+
+  it("does not create duplicates when products are added at once", async () => {
+    const category = ["Home", "Kitchen", "Mugs"];
+    const results = await Promise.all([1, 2, 3, 4].map(() => create({ category })));
+    assert.deepEqual(results.map(({ status }) => status), [201, 201, 201, 201]);
+    assert.equal(new Set(results.map(({ body }) => body.data.category._id)).size, 1);
+    await Promise.all(results.map(({ body }) => remove(body.data._id)));
+  });
+});
+
+describe("product details", () => {
+  it("shows one product with calculated discount and stock", async () => {
+    const { status, body } = await api("GET", `/api/products/id/${ids["Cotton Kurta"]}`);
+    assert.equal(status, 200);
+    assert.equal(body.data.discountPercent, 66);
+    assert.equal(body.data.quantity, 5);
+    assert.deepEqual(body.data.sizes, [{ name: "S", quantity: 0 }, { name: "M", quantity: 5 }]);
+    assert.equal(body.data.category.path, "men/clothing/kurtas");
+  });
+
+  it("answers 404 for missing and 400 for malformed ids", async () => {
+    assert.equal((await api("GET", "/api/products/id/507f1f77bcf86cd799439011")).status, 404);
+    assert.equal((await api("GET", "/api/products/id/bad")).status, 400);
+  });
+});
+
+describe("admin changes", () => {
+  it("rejects invalid products and names the field", async () => {
+    const cases = [
+      [{ price: 0, discountedPrice: undefined }, "price"], [{ price: 10.5 }, "price"], [{ price: "1000" }, "price"],
+      [{ discountedPrice: 1001 }, "discountedPrice"],
+      [{ sizes: [] }, "sizes"], [{ sizes: [{ name: "M", quantity: 1 }, { name: "m", quantity: 1 }] }, "sizes"],
+      [{ sizes: [{ name: "M", quantity: -1 }] }, "sizes.0.quantity"],
+      [{ imageUrl: "javascript:alert(1)" }, "imageUrl"], [{ imageUrl: "http://example.com/a.jpg" }, "imageUrl"],
+      [{ category: ["Men"] }, "category"], [{ category: ["Men", "!!!", "X"] }, "category.1"],
+      [{ discountPercent: 99 }, "body"],
+    ];
+    for (const [change, field] of cases) {
+      const response = await create(change);
+      assert.equal(response.status, 400, JSON.stringify(change));
+      assert.deepEqual(response.body.errors.map((error) => error.field), [field], JSON.stringify(change));
+    }
+  });
+
+  it("saves a list completely or not at all", async () => {
+    const body = [make("Bulk one"), make("Bulk two", { price: -1 })];
+    assert.equal((await api("POST", "/api/admin/products/creates", { token: admin, body })).status, 400);
+    assert.deepEqual(await titles("query=bulk", "/api/products/search"), []);
+  });
+
+  it("uses the full price when there is no discount", async () => {
+    const { data } = (await create({ discountedPrice: undefined })).body;
+    assert.deepEqual([data.discountedPrice, data.discountPercent], [1000, 0]);
+    await remove(data._id);
+  });
+
+  it("edits only what was sent and recalculates the rest", async () => {
+    const { _id } = (await create()).body.data;
+    const priced = (await edit(_id, { discountedPrice: 750 })).body.data;
+    assert.deepEqual([priced.discountPercent, priced.quantity, priced.title], [25, 5, "Temporary"]);
+    const stocked = (await edit(_id, { sizes: [{ name: "L", quantity: 7 }, { name: "XL", quantity: 1 }] })).body.data;
+    assert.equal(stocked.quantity, 8);
+    const moved = (await edit(_id, { category: ["Women", "Clothing", "Tops"] })).body.data;
+    assert.equal(moved.category.path, "women/clothing/tops");
+
+    assert.equal((await edit(_id, { price: 700 })).status, 400, "price below the discounted price");
+    for (const body of [{}, { quantity: 99 }, { deletedAt: null }]) {
+      assert.equal((await edit(_id, body)).status, 400, JSON.stringify(body));
+    }
+    await remove(_id);
+  });
+
+  it("hides a deleted product everywhere but keeps its record", async () => {
+    const { _id } = (await create()).body.data;
+    const addToCart = () =>
+      api("PUT", "/api/cart/add", { token: customer, body: { productId: _id, size: "M" } });
+    assert.equal((await addToCart()).status, 200);
+    const item = (await api("GET", "/api/cart", { token: customer })).body.data.items[0]._id;
+
+    assert.equal((await remove(_id)).status, 200);
+    assert.equal((await api("GET", `/api/products/id/${_id}`)).status, 404);
+    assert.ok(!(await titles("")).includes("Temporary"));
+    assert.equal((await addToCart()).status, 409);
+    const update = await api("PATCH", `/api/cart_items/${item}`, { token: customer, body: { quantity: 2 } });
+    assert.equal(update.status, 409);
+    assert.equal((await edit(_id, { price: 2000 })).status, 404);
+    assert.equal((await remove(_id)).status, 404);
+    assert.ok(await mongoose.model("products").exists({ _id }));
+  });
+});

@@ -1,0 +1,63 @@
+import crypto from "node:crypto";
+import mongoose from "mongoose";
+import Session from "../models/session.model.js";
+import AppError from "../utils/AppError.js";
+
+const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
+// Two browser tabs may refresh at the same moment. That is not theft.
+const REUSE_GRACE_MS = 10 * 1000;
+
+const hash = (secret) => crypto.createHash("sha256").update(secret).digest("hex");
+const newSecret = () => crypto.randomBytes(32).toString("base64url");
+const newExpiry = () => new Date(Date.now() + SESSION_LIFETIME_MS);
+const invalidSession = () => new AppError(401, "Your session is invalid or has expired");
+
+// A refresh token is "<session id>.<random secret>".
+const parseToken = (token) => {
+  const [id, secret, extra] = typeof token === "string" ? token.split(".") : [];
+  if (!secret || extra !== undefined || !mongoose.isObjectIdOrHexString(id)) return null;
+  return { id, tokenHash: hash(secret) };
+};
+
+const createSession = async (userId) => {
+  const secret = newSecret();
+  const session = await Session.create({ user: userId, tokenHash: hash(secret), expiresAt: newExpiry() });
+  return { refreshToken: `${session.id}.${secret}`, expiresAt: session.expiresAt };
+};
+
+// Swaps the refresh token for a new one. Each token works only once.
+const rotateSession = async (refreshToken) => {
+  const parsed = parseToken(refreshToken);
+  if (!parsed) throw invalidSession();
+  const { id, tokenHash } = parsed;
+
+  const secret = newSecret();
+  const session = await Session.findOneAndUpdate(
+    { _id: id, tokenHash, expiresAt: { $gt: new Date() } },
+    { tokenHash: hash(secret), previousTokenHash: tokenHash, rotatedAt: new Date(), expiresAt: newExpiry() },
+    { returnDocument: "after" }
+  );
+  if (session) {
+    return { userId: session.user, refreshToken: `${id}.${secret}`, expiresAt: session.expiresAt };
+  }
+
+  const current = await Session.findById(id);
+  const justRotated =
+    current?.previousTokenHash === tokenHash && Date.now() - current.rotatedAt.getTime() < REUSE_GRACE_MS;
+  if (justRotated) throw new AppError(409, "Session was just refreshed. Please try again");
+
+  // An old token came back, so someone may have copied it. End the session for both sides.
+  await Session.deleteOne({ _id: id });
+  throw invalidSession();
+};
+
+const endSession = async (refreshToken) => {
+  const parsed = parseToken(refreshToken);
+  if (!parsed) return;
+  const { id, tokenHash } = parsed;
+  await Session.deleteOne({ _id: id, $or: [{ tokenHash }, { previousTokenHash: tokenHash }] });
+};
+
+const endAllSessions = (userId) => Session.deleteMany({ user: userId });
+
+export { createSession, rotateSession, endSession, endAllSessions };

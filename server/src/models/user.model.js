@@ -5,10 +5,7 @@ const userSchema = new mongoose.Schema(
     firstName: {
       type: String,
       required: [true, "user name is Required"],
-      custom_minLength: [5, "Name must be at least 5 characters"],
-      custom_maxLength: [50, "Name must be less than 50 characters"],
       trim: true,
-      lowercase: true,
     },
     lastName: {
       type: String,
@@ -17,7 +14,7 @@ const userSchema = new mongoose.Schema(
     email: {
       type: String,
       required: [true, "User email is required"],
-      unique: [true, "already registered"],
+      unique: true,
       lowercase: true,
       match: [
         /^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/,
@@ -27,8 +24,10 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: [true, "password is required"],
-      minLength: [8, "password must be at lest eight character"],
       select: false,
+    },
+    passwordChangedAt: {
+      type: Date,
     },
     role: {
       type: String,
@@ -38,12 +37,10 @@ const userSchema = new mongoose.Schema(
     mobileNo: {
       type: String,
     },
-    address: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "addresses",
-      },
-    ],
+    defaultAddress: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "addresses",
+    },
     paymentInformation: [
       {
         type: mongoose.Schema.Types.ObjectId,

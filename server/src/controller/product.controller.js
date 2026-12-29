@@ -1,147 +1,45 @@
+import {
+  createMultipleProduct,
+  createProduct,
+  deleteProduct,
+  findProductById,
+  getAllProducts,
+  updateProduct,
+} from "../services/product.service.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import sendSuccess from "../utils/sendSuccess.js";
 
-import { createMultipleProduct, createProduct,deleteProduct, findProductById, getAllProducts } from "../services/product.service.js"
+const createProducts = asyncHandler(async (req, res) => {
+  sendSuccess(res, { status: 201, message: "Product created", data: await createProduct(req.body) });
+});
 
-// creating new product
-const createProducts = async(req,res) =>{
-    const product = await createProduct(req.body);
-     console.log('product',product)
-   try {
-     if(product){
-         return res.status(200).json({
-             success:true,
-             message:"created product successfully",
-             product
-         })
-     }
-   } catch (error) {
-    return res.status(500).json({
-        success:false,
-        message:"got error in creating new product",
-        error:error.message
-    })
-   }
-}
+const createMultipleProducts = asyncHandler(async (req, res) => {
+  const products = await createMultipleProduct(req.body);
+  sendSuccess(res, { status: 201, message: "Products created", data: products });
+});
 
-//delete product by id
-const deleteProducts = async(req,res) =>{
-    try {
-      const productId = req.params.id
-      const deletedproduct = await deleteProduct(productId);
-      if(deletedproduct){
-          return res.status(200).json({
-              success:true,
-              message:"deleted product successfully",
-              deletedproduct
-          })
-      }
-    } catch (error) {
-     return res.status(500).json({
-         success:false,
-         message:"got error in deleting product",
-         error:error.message
-     })
-    }
- }
- //update product by id
- const updateProducts = async(req,res) =>{
-    try {
-      const productId = req.params.id
-      const updatedproduct = await updateProduct(productId,req.body);
-      if(updatedproduct){
-          return res.status(200).json({
-              success:true,
-              message:"updated product successfully",
-              updatedproduct
-          })
-      }
-    } catch (error) {
-     return res.status(500).json({
-         success:false,
-         message:"got error in updating product",
-         error:error.message
-     })
-    }
- }
+const updateProducts = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Product updated", data: await updateProduct(req.params.id, req.body) });
+});
 
- //find product by id
- const findProductByIds = async(req,res) =>{
-    const productId = req.params.id
-console.log('product>>>>>>>>>',req.params.id)
-    try {
-      const getProduct = await findProductById(productId);
-      if(getProduct){
-          return res.status(200).json({
-              success:true,
-              message:"Got product successfully",
-              getProduct
-          })
-      }
-    } catch (error) {
-     return res.status(500).json({
-         success:false,
-         message:"got error in getting product by id",
-         error:error.message
-     })
-    }
- }
+const deleteProducts = asyncHandler(async (req, res) => {
+  await deleteProduct(req.params.id);
+  sendSuccess(res, { message: "Product deleted" });
+});
 
- //getAll products
- const getAllProduct = async(req,res) =>{
-    try {
-      const getAllProduct = await getAllProducts(req.query);
-      if(getAllProduct){
-          return res.status(200).json({
-              success:true,
-              message:"Got Allproduct successfully",
-              getAllProduct
-          })
-      }
-    } catch (error) {
-     return res.status(500).json({
-         success:false,
-         message:"got error in gettingAllproduct by req.query",
-         error:error.message
-     })
-    }
- }
+const findProductByIds = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Product fetched", data: await findProductById(req.params.id) });
+});
 
- //createMultiple product
- const createMultipleProducts = async(req,res) =>{
-    try {
-      const createdMultipleProduct = await createMultipleProduct(req.body);
-      if(createdMultipleProduct){
-          return res.status(200).json({
-              success:true,
-              message:"createdMultipleProduct successfully",
-              createdMultipleProduct
-          })
-      }
-    } catch (error) {
-     return res.status(500).json({
-         success:false,
-         message:"Got error in creating Multiple Product",
-         error:error.message
-     })
-    }
- }
+const getAllProduct = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Products fetched", data: await getAllProducts(req.query) });
+});
 
- // Search products by query
-async function searchProduct(req, res) {
-    try {
-      const query = req.params.query;
-      const products = await searchProduct(query);
-      res.json(products);
-    } catch (err) {
-      res.status(500).json({ error: err.message });
-    }
-  }
-
- export{
-    createProducts,
-    deleteProducts,
-    updateProducts,
-    findProductByIds,
-    getAllProduct,
-    createMultipleProducts,
-    searchProduct
- }
+export {
+  createProducts,
+  deleteProducts,
+  updateProducts,
+  findProductByIds,
+  getAllProduct,
+  createMultipleProducts,
+};

@@ -1,24 +1,11 @@
+import Rating from "../models/rating.model.js";
 import { findProductById } from "./product.service.js";
-import Rating from '../models/rating.model.js'
 
+const createRating = async ({ productId, rating }, user) => {
+  const product = await findProductById(productId);
+  return Rating.create({ product: product._id, user: user._id, rating });
+};
 
-async function createRating(req,user){
-  const product = await  findProductById(req.productId)
+const getProductsRating = (productId) => Rating.find({ product: productId });
 
-  const rating = new Rating({
-          product:product._id,
-          user : user._id,
-          rating : req.rating,
-          createdAt: new Date()
-  })
-  return await rating.save()
-}
-
-async function getProductsRating(productId){
-    return await Rating.find({product:productId})
-}
-
-export{
-    createRating,
-    getProductsRating
-}
+export { createRating, getProductsRating };

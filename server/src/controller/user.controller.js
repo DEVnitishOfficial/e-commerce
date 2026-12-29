@@ -1,28 +1,25 @@
+import { changePassword, getAllUser, toPublicUser, updateProfile } from "../services/user.service.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import sendSuccess from "../utils/sendSuccess.js";
+import { startSession } from "./auth.controller.js";
 
-import { getUserProfileByToken,getAllUser } from '../services/user.service.js';
- const getUserProfile = async(req,res)=>{
-    try {
-        const jwtToken = req.headers.authorization?.split(" ")[1];
-        if(!jwtToken){
-            return res.status(404).send({message:"Token not found",success:"false"})
-        }
-        const user = await getUserProfileByToken(jwtToken)
-        return res.status(200).send(user)
-    } catch (error) {
-        return res.status(500).send({error:error.message})
-    }
-}
+const getUserProfile = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Profile fetched", data: toPublicUser(req.user) });
+});
 
- const getAllUsers = async(req,res) => {
-    try {
-        const users = await getAllUser()
-        return res.status(200).send(users)
-    } catch (error) {
-        return res.status(5000).send({error:error.message})
-    }
-}
+const updateUserProfile = asyncHandler(async (req, res) => {
+  const user = await updateProfile(req.user, req.body);
+  sendSuccess(res, { message: "Profile updated", data: toPublicUser(user) });
+});
 
-export{
-    getAllUsers,
-    getUserProfile
-}
+// Logs out every device, then starts a new session for this one.
+const updateUserPassword = asyncHandler(async (req, res) => {
+  await changePassword(req.user._id, req.body);
+  sendSuccess(res, { message: "Password changed", data: await startSession(res, req.user) });
+});
+
+const getAllUsers = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Users fetched", data: await getAllUser(req.query) });
+});
+
+export { getAllUsers, getUserProfile, updateUserPassword, updateUserProfile };

@@ -1,8 +1,9 @@
-import razorpay from "../config/razorpay.js";
+import env from "../config/env.js";
+import getRazorpay from "../config/razorpay.js";
 import { findOrderById } from "./orderService.js";
 
 const createPaymentLink = async (orderId) => {
-  try {
+    const razorpay = getRazorpay();
     const order = await findOrderById(orderId);
     const paymentLinkRequest = {
       amount: order.totalPrice * 100,
@@ -20,7 +21,7 @@ const createPaymentLink = async (orderId) => {
       notes: {
         policy_name: "product purchase",
       },
-      callback_url: `http://localhost:3000/payment/${orderId}`,
+      callback_url: `${env.CLIENT_URLS[0]}/payment/${orderId}`,
       callback_method: "get",
     };
 
@@ -34,17 +35,13 @@ const createPaymentLink = async (orderId) => {
       payment_link_url,
     };
     return resData;
-  } catch (error) {
-    console.error("Error creating payment link:", error);
-    throw new Error(error.message);
-  }
 };
 
 const updatePaymentInfo = async (reqData) => {
   const paymentId = reqData.payment_id;
   const orderId = reqData.order_id;
 
-  try {
+    const razorpay = getRazorpay();
     const order = await findOrderById(orderId);
 
     // Fetch the payment details using the payment ID
@@ -57,14 +54,8 @@ const updatePaymentInfo = async (reqData) => {
 
       await order.save();
     }
-    console.log( 'payment status',order);
     const resData = { message: 'Your order is placed', success: true };
     return resData
-
-  } catch (error) {
-    console.error('Error processing payment:', error);
-    throw new Error(error.message)
-  }
 };
 
 export{

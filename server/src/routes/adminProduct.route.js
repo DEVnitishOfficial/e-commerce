@@ -1,11 +1,25 @@
 import { Router } from "express";
-import { createMultipleProducts, createProducts, deleteProducts, updateProducts } from "../controller/product.controller.js";
+import {
+  createMultipleProducts,
+  createProducts,
+  deleteProducts,
+  updateProducts,
+} from "../controller/product.controller.js";
 import authenticate from "../middleware/authenticate.js";
-const router = Router()
+import requireAdmin from "../middleware/requireAdmin.js";
+import validate from "../middleware/validate.js";
+import {
+  createProductSchema,
+  createProductsSchema,
+  updateProductSchema,
+} from "../validation/product.schema.js";
 
-router.post('/',authenticate,createProducts);
-router.post('/creates', authenticate,createMultipleProducts);
-router.delete('/:id',authenticate,deleteProducts);
-router.put('/:id',authenticate,updateProducts);
+const router = Router();
+router.use(authenticate, requireAdmin);
 
-export default router
+router.post("/", validate({ body: createProductSchema }), createProducts);
+router.post("/creates", validate({ body: createProductsSchema }), createMultipleProducts);
+router.patch("/:id", validate({ body: updateProductSchema }), updateProducts);
+router.delete("/:id", deleteProducts);
+
+export default router;

@@ -1,10 +1,15 @@
+import { Router } from "express";
+import { login, logout, refresh, register } from "../controller/auth.controller.js";
+import { authLimiter } from "../middleware/rateLimit.js";
+import validate from "../middleware/validate.js";
+import { loginSchema, signupSchema } from "../validation/user.schema.js";
 
-import { Router } from 'express';
-import { register,login } from '../controller/auth.controller.js';
+const router = Router();
 
+router.post("/signup", authLimiter, validate({ body: signupSchema }), register);
+router.post("/login", authLimiter, validate({ body: loginSchema }), login);
+// These use the refresh cookie, so they also work after the access token has expired.
+router.post("/refresh", refresh);
+router.post("/logout", logout);
 
-const router = Router()
-router.post('/signup', register);
-router.post('/login', login)
-
-export default router
+export default router;
