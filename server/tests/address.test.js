@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import mongoose from "mongoose";
 import { startApi } from "./helpers.js";
 
 const ADDRESS = {
@@ -125,24 +124,5 @@ describe("address ownership", () => {
     assert.equal((await other.edit(_id, { city: "Stolen" })).status, 404);
     assert.equal((await other.remove(_id)).status, 404);
     assert.equal((await owner.list())[0].city, "Pune");
-  });
-
-  it("applies to orders too", async () => {
-    const owner = await newCustomer();
-    const other = await newCustomer();
-    const { _id } = (await owner.add()).body.data;
-    const product = await mongoose.model("products").create({
-      title: "Kurta", description: "Cotton", brand: "Acme", color: "Green", imageUrl: "https://example.com/a.jpg",
-      price: 100, discountedPrice: 100, discountPercent: 0, quantity: 9, sizes: [{ name: "M", quantity: 9 }],
-      category: new mongoose.Types.ObjectId(),
-    });
-    for (const { token } of [owner, other]) {
-      await api("PUT", "/api/cart/add", { token, body: { productId: product._id, size: "M" } });
-    }
-    const order = (token, body) => api("POST", "/api/orders", { token, body });
-    assert.equal((await order(other.token, { _id })).status, 404);
-    assert.equal((await order(owner.token, { _id })).status, 201);
-    assert.equal((await order(other.token, ADDRESS)).status, 201, "a first order with a new address");
-    assert.equal((await other.list()).length, 1);
   });
 });

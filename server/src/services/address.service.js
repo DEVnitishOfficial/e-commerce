@@ -5,9 +5,7 @@ import AppError from "../utils/AppError.js";
 
 const MAX_ADDRESSES = 20;
 
-// The default is stored once, on the user, so two addresses can never both be the default.
-const toPublicAddress = (address, defaultId) => ({
-  _id: address._id,
+const addressDetails = (address) => ({
   firstName: address.firstName,
   lastName: address.lastName,
   streetAddress: address.streetAddress,
@@ -15,6 +13,12 @@ const toPublicAddress = (address, defaultId) => ({
   state: address.state,
   zipCode: address.zipCode,
   mobile: address.mobile,
+});
+
+// The default is stored once, on the user, so two addresses can never both be the default.
+const toPublicAddress = (address, defaultId) => ({
+  _id: address._id,
+  ...addressDetails(address),
   isDefault: address._id.equals(defaultId),
 });
 
@@ -29,6 +33,11 @@ const findOwnAddress = async (userId, addressId, session = null) => {
   const address = await Address.findOne({ _id: addressId, user: userId }).session(session);
   if (!address) throw new AppError(404, "Address not found");
   return address;
+};
+
+const findDefaultAddress = async (userId) => {
+  const defaultId = await getDefaultId(userId, null);
+  return defaultId ? Address.findOne({ _id: defaultId, user: userId }) : null;
 };
 
 const listAddresses = async (userId) => {
@@ -76,4 +85,12 @@ const deleteAddress = (userId, addressId) =>
     await setDefault(userId, next?._id ?? null, session);
   });
 
-export { findOwnAddress, listAddresses, createAddress, updateAddress, deleteAddress };
+export {
+  addressDetails,
+  findOwnAddress,
+  findDefaultAddress,
+  listAddresses,
+  createAddress,
+  updateAddress,
+  deleteAddress,
+};

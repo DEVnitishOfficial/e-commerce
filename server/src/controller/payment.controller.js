@@ -1,14 +1,6 @@
-import { createPaymentLink, updatePaymentInfo } from "../services/payment.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import AppError from "../utils/AppError.js";
 
-const paymentLinkCreate = asyncHandler(async (req, res) => {
-  sendSuccess(res, { message: "Payment link created", data: await createPaymentLink(req.params.id) });
-});
+// TODO(step 7): the old code could mark any order as paid, so it is switched off until it is rebuilt.
+const paymentUnavailable = (req, res, next) => next(new AppError(503, "Online payment is not available yet"));
 
-const paymentInfoUpdate = asyncHandler(async (req, res) => {
-  await updatePaymentInfo(req.query);
-  sendSuccess(res, { message: "Payment information updated" });
-});
-
-export { paymentLinkCreate, paymentInfoUpdate };
+export { paymentUnavailable as paymentLinkCreate, paymentUnavailable as paymentInfoUpdate };

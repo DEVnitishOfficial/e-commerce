@@ -1,0 +1,274 @@
+import assert from "node:assert/strict";
+import { after, before, describe, it } from "node:test";
+import mongoose from "mongoose";
+import { startApi } from "./helpers.js";
+
+const ADDRESS = {
+  firstName: "Asha", lastName: "Rao", streetAddress: "12 MG Road", city: "Pune", state: "Maharashtra",
+  zipCode: "411001", mobile: "9876543210",
+};
+const MISSING_ID = "507f1f77bcf86cd799439011";
+let api;
+let stop;
+let admin;
+let count = 0;
+
+before(async () => {
+  ({ api, stop } = await startApi());
+  admin = await newCustomer();
+  await mongoose.model("users").updateOne({ email: admin.email }, { role: "ADMIN" });
+});
+after(() => stop?.());
+
+const Product = () => mongoose.model("products");
+const newProduct = (change) =>
+  Product().create({
+    title: "Kurta", description: "Cotton", brand: "Acme", color: "Green", imageUrl: "https://example.com/a.jpg",
+    price: 1000, discountedPrice: 600, discountPercent: 40, quantity: 8, category: new mongoose.Types.ObjectId(),
+    sizes: [{ name: "M", quantity: 5 }, { name: "L", quantity: 3 }],
+    ...change,
+  });
+const stock = async ({ _id }) => {
+  const { sizes, quantity } = await Product().findById(_id).lean();
+  return [...sizes.map((size) => size.quantity), quantity];
+};
+
+const newCustomer = async () => {
+  const email = `o${++count}@example.com`;
+  const body = { firstName: "Asha", lastName: "Rao", email, password: "password123" };
+  const token = (await api("POST", "/auth/signup", { body })).body.data.jwt;
+  const addressId = (await api("POST", "/api/addresses", { token, body: ADDRESS })).body.data._id;
+  const call = (method, path, data) => api(method, path, { token, body: data });
+  return {
+    token, email, addressId, call,
+    add: (product, size = "M", quantity = 1) =>
+      call("PUT", "/api/cart/add", { productId: product._id, size, quantity }),
+    cart: async () => (await call("GET", "/api/cart")).body.data,
+    order: (expectedTotal, change) =>
+      call("POST", "/api/orders", { addressId, paymentMethod: "COD", expectedTotal, ...change }),
+    cancel: (id) => call("PUT", `/api/orders/${id}/cancel`),
+    history: async (query = "") => (await call("GET", `/api/orders/user?${query}`)).body.data,
+  };
+};
+const placeOrder = async (customer, product, quantity = 1) => {
+  await customer.add(product, "M", quantity);
+  const response = await customer.order(600 * quantity);
+  assert.equal(response.status, 201, JSON.stringify(response.body));
+  return response.body.data;
+};
+const orderCount = () => mongoose.model("orders").countDocuments();
+
+describe("checkout preview", () => {
+  it("shows the final price and address without saving anything", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    await customer.add(product, "M", 2);
+    const before = await orderCount();
+    const { status, body } = await customer.call("POST", "/api/checkout/preview", {});
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.equal(body.data.totalDiscountedPrice, 1200);
+    assert.deepEqual(body.data.shippingAddress, { _id: customer.addressId, ...ADDRESS });
+    assert.deepEqual(body.data.paymentMethods, ["COD"]);
+    assert.equal(body.data.canCheckout, true);
+    assert.equal(await orderCount(), before);
+    assert.deepEqual(await stock(product), [5, 3, 8]);
+  });
+
+  it("cannot be completed without an address", async () => {
+    const customer = await newCustomer();
+    await customer.add(await newProduct());
+    await customer.call("DELETE", `/api/addresses/${customer.addressId}`);
+    const { data } = (await customer.call("POST", "/api/checkout/preview", {})).body;
+    assert.deepEqual([data.shippingAddress, data.canCheckout], [null, false]);
+  });
+});
+
+describe("placing an order", () => {
+  it("saves the order, takes the stock and empties the cart", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    await customer.add(product, "M", 2);
+    await customer.add(product, "L", 1);
+    const { status, body } = await customer.order(1800);
+    assert.equal(status, 201, JSON.stringify(body));
+
+    const order = body.data;
+    assert.deepEqual(
+      [order.status, order.paymentMethod, order.paymentStatus, order.canCancel],
+      ["PLACED", "COD", "PENDING", true]
+    );
+    assert.deepEqual([order.totalItems, order.totalPrice, order.totalDiscountedPrice, order.discount], [3, 3000, 1800, 1200]);
+    assert.deepEqual(order.items.map((item) => [item.size, item.quantity, item.unitDiscountedPrice]), [["M", 2, 600], ["L", 1, 600]]);
+    assert.deepEqual(order.shippingAddress, ADDRESS);
+    assert.deepEqual(order.statusHistory.map((entry) => entry.status), ["PLACED"]);
+    assert.deepEqual(await stock(product), [3, 2, 5]);
+    assert.deepEqual((await customer.cart()).items, []);
+  });
+
+  it("keeps its own copy of the product and address", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const { _id } = await placeOrder(customer, product);
+    await product.updateOne({ title: "Renamed", price: 9999, discountedPrice: 9999, deletedAt: new Date() });
+    await customer.call("PATCH", `/api/addresses/${customer.addressId}`, { city: "Mumbai" });
+    await customer.call("DELETE", `/api/addresses/${customer.addressId}`);
+    const order = (await customer.call("GET", `/api/orders/${_id}`)).body.data;
+    assert.deepEqual([order.items[0].title, order.items[0].unitDiscountedPrice], ["Kurta", 600]);
+    assert.equal(order.shippingAddress.city, "Pune");
+  });
+
+  it("rejects invalid requests", async () => {
+    const customer = await newCustomer();
+    await customer.add(await newProduct());
+    const invalid = [
+      { addressId: undefined }, { addressId: "bad" }, { addressId: { $ne: null } },
+      { paymentMethod: "FREE" }, { paymentMethod: undefined }, { expectedTotal: "600" }, { expectedTotal: undefined },
+    ];
+    for (const change of invalid) {
+      assert.equal((await customer.order(600, change)).status, 400, JSON.stringify(change));
+    }
+    assert.equal((await customer.order(600, { addressId: MISSING_ID })).status, 404);
+    assert.equal((await customer.cart()).items.length, 1);
+  });
+
+  it("refuses an empty cart, a changed price and missing stock", async () => {
+    const customer = await newCustomer();
+    assert.match((await customer.order(0)).body.message, /cart is empty/);
+
+    const product = await newProduct();
+    await customer.add(product, "M", 2);
+    await product.updateOne({ discountedPrice: 700 });
+    assert.match((await customer.order(1200)).body.message, /price of your cart has changed/);
+    assert.match((await customer.order(1)).body.message, /price of your cart has changed/);
+
+    await product.updateOne({ sizes: [{ name: "M", quantity: 1 }], quantity: 1 });
+    assert.equal((await customer.order(1400)).status, 409);
+    assert.deepEqual(await stock(product), [1, 1]);
+    assert.equal((await customer.cart()).items.length, 1);
+    assert.equal((await customer.history()).totalItems, 0);
+  });
+
+  it("creates one order when the button is clicked twice", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    await customer.add(product);
+    const results = await Promise.all([1, 2, 3].map(() => customer.order(600)));
+    assert.deepEqual(results.map(({ status }) => status).sort(), [201, 409, 409]);
+    assert.equal((await customer.history()).totalItems, 1);
+    assert.deepEqual(await stock(product), [4, 3, 7]);
+  });
+
+  it("never sells more than the stock", async () => {
+    const product = await newProduct({ sizes: [{ name: "M", quantity: 2 }], quantity: 2 });
+    const customers = await Promise.all([1, 2, 3, 4, 5].map(() => newCustomer()));
+    await Promise.all(customers.map((customer) => customer.add(product)));
+    const results = await Promise.all(customers.map((customer) => customer.order(600)));
+    assert.deepEqual(results.map(({ status }) => status).sort(), [201, 201, 409, 409, 409]);
+    assert.deepEqual(await stock(product), [0, 0]);
+  });
+
+  it("changes nothing when a later step fails", async (t) => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    await customer.add(product);
+    const before = await orderCount();
+    t.mock.method(console, "error", () => {});
+    t.mock.method(mongoose.model("cart").prototype, "save", () => Promise.reject(new Error("power cut")));
+    assert.equal((await customer.order(600)).status, 500);
+    t.mock.restoreAll();
+    assert.deepEqual(await stock(product), [5, 3, 8]);
+    assert.equal(await orderCount(), before);
+    assert.equal((await customer.order(600)).status, 201, "trying again works");
+  });
+});
+
+describe("cancelling", () => {
+  it("returns the stock once, even when clicked twice", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const { _id } = await placeOrder(customer, product, 2);
+    assert.deepEqual(await stock(product), [3, 3, 6]);
+    const results = await Promise.all([customer.cancel(_id), customer.cancel(_id)]);
+    assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
+    const { data } = results.find(({ status }) => status === 200).body;
+    assert.deepEqual([data.status, data.paymentStatus, data.canCancel], ["CANCELLED", "CANCELLED", false]);
+    assert.deepEqual(data.statusHistory.map((entry) => entry.status), ["PLACED", "CANCELLED"]);
+    assert.deepEqual(await stock(product), [5, 3, 8]);
+  });
+
+  it("works until the order is shipped", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const move = (id, action) => admin.call("PUT", `/api/admin/orders/${id}/${action}`);
+
+    const confirmed = await placeOrder(customer, product);
+    assert.equal((await move(confirmed._id, "confirmed")).status, 200);
+    assert.equal((await customer.cancel(confirmed._id)).status, 200);
+
+    const shipped = await placeOrder(customer, product);
+    assert.equal((await move(shipped._id, "ship")).status, 409, "must be confirmed first");
+    await move(shipped._id, "confirmed");
+    assert.equal((await move(shipped._id, "ship")).status, 200);
+    const refused = await customer.cancel(shipped._id);
+    assert.equal(refused.status, 409);
+    assert.match(refused.body.message, /SHIPPED/);
+    assert.equal((await move(shipped._id, "deliver")).body.data.status, "DELIVERED");
+    assert.deepEqual(await stock(product), [4, 3, 7]);
+  });
+
+  it("copes with a size that no longer exists", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const { _id } = await placeOrder(customer, product);
+    await product.updateOne({ sizes: [{ name: "S", quantity: 1 }], quantity: 1 });
+    assert.equal((await customer.cancel(_id)).status, 200);
+    assert.deepEqual(await stock(product), [1, 1]);
+  });
+});
+
+describe("order history and ownership", () => {
+  it("lists every status, newest first, in pages", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const first = await placeOrder(customer, product);
+    const second = await placeOrder(customer, product);
+    await customer.cancel(first._id);
+    const ids = async (query) => (await customer.history(query)).content.map(({ _id }) => _id);
+    assert.deepEqual(await ids(), [second._id, first._id]);
+    assert.deepEqual(await ids("status=CANCELLED"), [first._id]);
+    assert.deepEqual(await ids("pageSize=1&pageNumber=2"), [first._id]);
+    assert.equal((await customer.call("GET", "/api/orders/user?status=OTHER")).status, 400);
+  });
+
+  it("hides orders and addresses from other customers", async () => {
+    const [owner, other] = [await newCustomer(), await newCustomer()];
+    const { _id } = await placeOrder(owner, await newProduct());
+    assert.equal((await other.call("GET", `/api/orders/${_id}`)).status, 404);
+    assert.equal((await other.cancel(_id)).status, 404);
+    assert.equal((await other.history()).totalItems, 0);
+
+    await other.add(await newProduct());
+    assert.equal((await other.order(600, { addressId: owner.addressId })).status, 404);
+    const preview = await other.call("POST", "/api/checkout/preview", { addressId: owner.addressId });
+    assert.equal(preview.status, 404);
+
+    const seenByAdmin = await admin.call("GET", `/api/orders/${_id}`);
+    assert.equal(seenByAdmin.status, 200);
+  });
+
+  it("needs a login", async () => {
+    const calls = [["POST", "/api/checkout/preview"], ["POST", "/api/orders"], ["GET", "/api/orders/user"],
+      ["GET", `/api/orders/${MISSING_ID}`], ["PUT", `/api/orders/${MISSING_ID}/cancel`]];
+    for (const [method, path] of calls) assert.equal((await api(method, path)).status, 401, path);
+  });
+
+  it("lets an admin delete only cancelled orders", async () => {
+    const customer = await newCustomer();
+    const { _id } = await placeOrder(customer, await newProduct());
+    const remove = () => admin.call("DELETE", `/api/admin/orders/${_id}/delete`);
+    assert.equal((await remove()).status, 409);
+    await customer.cancel(_id);
+    assert.equal((await remove()).status, 200);
+    assert.equal((await remove()).status, 404);
+  });
+});
