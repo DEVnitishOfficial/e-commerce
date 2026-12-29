@@ -1,46 +1,19 @@
+import mongoose from "mongoose";
 
-import mongoose, { Schema } from "mongoose";
+const text = { type: String, required: true, trim: true };
 
-const AddressSchema = new Schema({
-    firstName:{
-        type:String,
-        required:true
-    },
-    lastName:{
-        type:String,
-        required:true
-    },
-    streetAddress:{
-        type:String,
-        required:true
-    },
-    city:{
-        type:String,
-        required:true
-    },
-    state:{
-        type:String,
-        required:true
-    },
-    zipCode:{
-        type:Number,
-        required:true
-    },
-    user:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"users"
-    },
-    mobile:{
-        type:String,
-        required:true
-    }
+const addressSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "users", required: true, index: true },
+    firstName: text,
+    lastName: text,
+    streetAddress: text,
+    city: text,
+    state: text,
+    zipCode: text,
+    mobile: text,
+  },
+  { timestamps: true }
+);
 
-},
-{
-    timestamps:true
-})
-
-const Address = mongoose.model("addresses",AddressSchema)
-export default Address
-
-
+export default mongoose.model("addresses", addressSchema);

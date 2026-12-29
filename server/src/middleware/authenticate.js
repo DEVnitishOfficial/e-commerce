@@ -1,26 +1,30 @@
-import { getUserIdFromToken } from "../config/jwtProvider.js"
-import {findUserById} from "../services/user.service.js"
+import { verifyToken } from "../config/jwtProvider.js";
+import User from "../models/user.model.js";
+import AppError from "../utils/AppError.js";
+import asyncHandler from "../utils/asyncHandler.js";
 
-const authenticate = async(req,res,next) =>{
-    try{
-        const token = req.headers.authorization?.split(" ")[1]
-        if(!token){
-            return res.status(404).json({
-                success:false,
-                message:"token not found"
-            })
-        }
-      const userId = getUserIdFromToken(token)
-      const user = await findUserById(userId)
-      req.user = user
-    }catch(error){
-     return res.status(500).json({
-        success:false,
-        message : "Got error in authenticating user ",
-        error:error.message
-     })
-    }
-    next()
-}
+const invalidSession = () => new AppError(401, "Your session is invalid or has expired");
 
-export default authenticate
+const authenticate = asyncHandler(async (req, res, next) => {
+  const [scheme, token] = req.headers.authorization?.split(" ") ?? [];
+  if (scheme !== "Bearer" || !token) throw new AppError(401, "Please log in");
+
+  let payload;
+  try {
+    payload = verifyToken(token);
+  } catch {
+    throw invalidSession();
+  }
+
+  const user = await User.findById(payload.userId);
+  if (!user) throw invalidSession();
+
+  // Tokens from before a password change stop working. "iat" is in whole seconds.
+  const changedAt = Math.floor((user.passwordChangedAt?.getTime() ?? 0) / 1000);
+  if (payload.iat < changedAt) throw invalidSession();
+
+  req.user = user;
+  next();
+});
+
+export default authenticate;

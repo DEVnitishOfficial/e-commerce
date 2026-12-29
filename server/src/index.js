@@ -1,45 +1,50 @@
-import express from 'express'
-import cors from 'cors'
-import {config} from 'dotenv'
-import authRouter from './routes/auth.route.js'
-import userRouter from './routes/user.route.js'
-import productRouter from './routes/customerProduct.route.js'
-import adminProductRouter from './routes/adminProduct.route.js'
-import cartRouter from './routes/cart.routes.js'
-import cartItemRouter from './routes/cartItem.route.js'
-import orderRouter from './routes/customerOrder.route.js'
-import reviewRouter from './routes/review.route.js'
-import ratingRouter from './routes/rating.route.js'
-import adminOrderRoutes from './routes/adminOrder.route.js'
-import paymentRouter from './routes/payment.routes.js'
-config()
+import express from "express";
+import cookieParser from "cookie-parser";
+import cors from "cors";
+import helmet from "helmet";
+import env from "./config/env.js";
+import { apiLimiter } from "./middleware/rateLimit.js";
+import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import sendSuccess from "./utils/sendSuccess.js";
+import authRouter from "./routes/auth.route.js";
+import userRouter from "./routes/user.route.js";
+import addressRouter from "./routes/address.route.js";
+import categoryRouter from "./routes/category.route.js";
+import productRouter from "./routes/customerProduct.route.js";
+import adminProductRouter from "./routes/adminProduct.route.js";
+import cartRouter from "./routes/cart.routes.js";
+import cartItemRouter from "./routes/cartItem.route.js";
+import orderRouter from "./routes/customerOrder.route.js";
+import reviewRouter from "./routes/review.route.js";
+import ratingRouter from "./routes/rating.route.js";
+import adminOrderRoutes from "./routes/adminOrder.route.js";
+import paymentRouter from "./routes/payment.routes.js";
 
-const app = express()
-app.use(express.json())
-app.use(cors())
+const app = express();
 
-app.get("/",(req,res) => {
-    return res.status(200).send({
-        message : "This is the testing home page of e-commerce backend ",
-        success : true
-    })
-})
+app.use(helmet());
+app.use(cors({ origin: env.CLIENT_URLS, credentials: true }));
+app.use(apiLimiter);
+app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
 
-app.use("/auth",authRouter)
-app.use("/user",userRouter)
-app.use("/api/products",productRouter);
-app.use("/api/admin/products",adminProductRouter);
+app.get("/", (req, res) => sendSuccess(res, { message: "E-commerce API is running" }));
+
+app.use("/auth", authRouter);
+app.use("/user", userRouter);
+app.use("/api/addresses", addressRouter);
+app.use("/api/categories", categoryRouter);
+app.use("/api/products", productRouter);
+app.use("/api/admin/products", adminProductRouter);
 app.use("/api/cart", cartRouter);
-app.use("/api/cart_items",cartItemRouter);
-app.use("/api/orders",orderRouter);
-app.use("/api/reviews",reviewRouter);
-app.use("/api/ratings",ratingRouter);
-app.use("/api/admin/orders",adminOrderRoutes);
-app.use('/api/payments',paymentRouter)
+app.use("/api/cart_items", cartItemRouter);
+app.use("/api/orders", orderRouter);
+app.use("/api/reviews", reviewRouter);
+app.use("/api/ratings", ratingRouter);
+app.use("/api/admin/orders", adminOrderRoutes);
+app.use("/api/payments", paymentRouter);
 
-app.use('*', (req,res) => {
-    res.status(404).send('OPPS!! 404 page not found')
-})
+app.use(notFound);
+app.use(errorHandler);
 
-
-export default app
+export default app;

@@ -1,67 +1,35 @@
+import { generatejwtToken } from "../config/jwtProvider.js";
+import { createSession, endSession, rotateSession } from "../services/session.service.js";
+import { checkCredentials, createUser, toPublicUser } from "../services/user.service.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from "../utils/refreshCookie.js";
+import sendSuccess from "../utils/sendSuccess.js";
 
-import { generatejwtToken } from '../config/jwtProvider.js'
-import {createCart} from '../services/cart.service.js'
-import {createUser,getUserByEmail } from '../services/user.service.js'
-import bcrypt from "bcrypt";
+const startSession = async (res, user) => {
+  setRefreshCookie(res, await createSession(user._id));
+  return { jwt: generatejwtToken(user._id), user: toPublicUser(user) };
+};
 
- const register = async(req,res) => {
-   try {
-     const user = await createUser(req.body)
-     const jwt = generatejwtToken(user._id)
+const register = asyncHandler(async (req, res) => {
+  const user = await createUser(req.body);
+  sendSuccess(res, { status: 201, message: "Registered successfully", data: await startSession(res, user) });
+});
 
-     await createCart(user)
+const login = asyncHandler(async (req, res) => {
+  const user = await checkCredentials(req.body);
+  sendSuccess(res, { message: "Logged in successfully", data: await startSession(res, user) });
+});
 
-     return res.status(200).json(
-      {
-        success:"true",
-        message:"registered successfully",
-        jwt
-      }
-      )
-   } catch (error) {
-    return res.status(500).json(
-      {
-        success:"false",
-        error:error.message
-      })
-   }
-}
+const refresh = asyncHandler(async (req, res) => {
+  const session = await rotateSession(readRefreshCookie(req));
+  setRefreshCookie(res, session);
+  sendSuccess(res, { message: "Session refreshed", data: { jwt: generatejwtToken(session.userId) } });
+});
 
- const login = async(req,res) => {
-    try{
-      const {email, password} = req.body
-      const user = await getUserByEmail(email)
-      console.log('user',user)
+const logout = asyncHandler(async (req, res) => {
+  await endSession(readRefreshCookie(req));
+  clearRefreshCookie(res);
+  sendSuccess(res, { message: "Logged out" });
+});
 
-      if(!user){
-        return res.status(404).send({message:"user not found with email",email})
-      }
-      const isPasswordValid = await bcrypt.compare(password,user.password)
-      if(!isPasswordValid){
-        return res.status(401).send({
-          message:"user password not matched"
-        })
-      }
-        const jwt =  generatejwtToken(user._id)
-        user.password = undefined
-        return res.status(200).send(
-          {
-            message:"loggedIn successfully",
-            jwt
-          }
-          )
-
-    }catch(error){
-        return res.status(500).send(
-          {
-            success:"false",
-            error:error.message
-          }
-          )
-    }
-}
-
-export{
-  register,
-  login
-}
+export { register, login, refresh, logout, startSession };

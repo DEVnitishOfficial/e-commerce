@@ -1,46 +1,14 @@
+import { createReview, getAllReview } from "../services/review.service.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import sendSuccess from "../utils/sendSuccess.js";
 
-import { createReview,getAllReview } from "../services/review.service.js"
-const createReviews = async(req,res)=>{
-    try{
-        const user = req.user
-        const reqBody = req.body
-        const review = createReview(reqBody,user)
-        if(review){
-            return res.status(201).json({
-                success:true,
-                message:"successfully created review",
-                review
-            })
-        }
-    }catch(error){
-        return res.status(500).json({
-            success:false,
-            message:"Got error in creating review",
-            error:error.message
-        })
-    }
-}
-const getAllReviews = async(req,res)=>{
-    try{
-        const productId = req.params.productId
-        const reviews = getAllReview(productId)
-        if(reviews){
-            return res.status(201).json({
-                success:true,
-                message:"successfully fetched all review",
-                reviews
-            })
-        }
-    }catch(error){
-        return res.status(500).json({
-            success:false,
-            message:"Got error in fetching all review",
-            error:error.message
-        })
-    }
-}
+const createReviews = asyncHandler(async (req, res) => {
+  const review = await createReview(req.body, req.user);
+  sendSuccess(res, { status: 201, message: "Review created", data: review });
+});
 
-export{
-    createReviews,
-    getAllReviews
-}
+const getAllReviews = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Reviews fetched", data: await getAllReview(req.params.productId) });
+});
+
+export { createReviews, getAllReviews };

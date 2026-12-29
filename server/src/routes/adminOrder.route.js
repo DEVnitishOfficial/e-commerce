@@ -1,16 +1,23 @@
+import { Router } from "express";
+import authenticate from "../middleware/authenticate.js";
+import requireAdmin from "../middleware/requireAdmin.js";
+import {
+  cancelOrders,
+  confirmOrders,
+  deleteOrders,
+  deliverOrders,
+  getAllOrder,
+  shipOrders,
+} from "../controller/adminOrder.controller.js";
 
-import { Router } from 'express';
-import authenticate from '../middleware/authenticate.js';
-import {cancelOrders, confirmOrders, deleteOrders, deliverOrders, getAllOrder, shipOrders} from "../controller/adminOrder.controller.js"
+const router = Router();
+router.use(authenticate, requireAdmin);
 
+router.get("/", getAllOrder);
+router.put("/:orderId/confirmed", confirmOrders);
+router.put("/:orderId/ship", shipOrders);
+router.put("/:orderId/deliver", deliverOrders);
+router.put("/:orderId/cancel", cancelOrders);
+router.delete("/:orderId/delete", deleteOrders);
 
-const router = Router()
-
-router.get("/",authenticate,getAllOrder);
-router.put("/:orderId/confirmed",authenticate,confirmOrders);
-router.put("/:orderId/ship",authenticate,shipOrders);
-router.put("/:orderId/deliver",authenticate,deliverOrders);
-router.put("/:orderId/cancel",authenticate,cancelOrders);
-router.delete("/:orderId/delete",authenticate,deleteOrders);
-
-export default router
+export default router;

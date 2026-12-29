@@ -1,77 +1,76 @@
-import User from "../models/user.model.js";
 import bcrypt from "bcrypt";
-import { getUserIdFromToken } from "../config/jwtProvider.js";
- const createUser = async (userData) => {
-  try {
-    let { firstName, lastName, email, password } = userData;
-    const isUserExist = await User.findOne({ email });
+import mongoose from "mongoose";
+import User from "../models/user.model.js";
+import AppError from "../utils/AppError.js";
+import { createCart } from "./cart.service.js";
+import { endAllSessions } from "./session.service.js";
 
-    if (isUserExist) {
-      throw new Error(`User already exist with email, ${email}`);
-    }
-    password = await bcrypt.hash(password, 10);
-    const user = await User.create({ firstName, lastName, email, password });
-    console.log("create user", user);
-    return user
-  } catch (error) {
-    throw new Error(error.message);
+const HASH_ROUNDS = 10;
+const UNUSED_HASH = bcrypt.hashSync("no account uses this password", HASH_ROUNDS);
+
+// Lists what may leave the API, so a new private field is never exposed by accident.
+const toPublicUser = (user) => ({
+  _id: user._id,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  email: user.email,
+  mobileNo: user.mobileNo,
+  role: user.role,
+  createdAt: user.createdAt,
+});
+
+// Saves the user and their cart together, so no account can exist without a cart.
+const createUser = async ({ password, ...details }) => {
+  if (await User.exists({ email: details.email })) {
+    throw new AppError(409, "This email is already registered");
   }
-};
+  const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
 
- const findUserById = async (userId) => {
-  try {
-    const user = await User.findById(userId)
-    if (!user) {
-      throw new Error("user not found with id", userId);
-    }
+  return mongoose.connection.transaction(async (session) => {
+    const [user] = await User.create([{ ...details, password: passwordHash }], { session });
+    await createCart(user, session);
     return user;
-  } catch (error) {
-    throw new Error(error.message);
-  }
+  });
 };
 
- const getUserByEmail = async (email) => {
-  try {
-    const user = await User.findOne({ email }).select("+password");
-    if (!user) {
-      throw new Error("user not found with email", email);
-    }
-    return user;
-  } catch (error) {
-    throw new Error({
-      success:'false',
-      error:error.message
-    });
-  }
-};
- const getUserProfileByToken = async (token) => {
-  try {
-    const userId = getUserIdFromToken(token);
-    const user = (await findUserById(userId)).populate("address");
-    if (!user) {
-      throw new Error("user not found with id", userId);
-    }
-    return user;
-  } catch (error) {
-    throw new Error(error.message);
-  }
+const checkCredentials = async ({ email, password }) => {
+  const user = await User.findOne({ email }).select("+password");
+  // Always compare, so an unknown email takes as long as a wrong password.
+  const matches = await bcrypt.compare(password, user?.password ?? UNUSED_HASH);
+  if (!user || !matches) throw new AppError(401, "Invalid email or password");
+  return user;
 };
 
-const getAllUser = async () => {
-  try {
-    const allUsers = await User.find();
-    if (!allUsers) {
-      throw new Error("Failed to fetch all users");
-    }
-    return allUsers;
-  } catch (error) {
-    throw new Error(error.message);
-  }
+const updateProfile = async (user, changes) => {
+  user.set(changes);
+  return user.save();
 };
-export{
-  createUser,
-  findUserById,
-  getUserByEmail,
-  getUserProfileByToken,
-  getAllUser
-}
+
+const changePassword = async (userId, { currentPassword, newPassword }) => {
+  const user = await User.findById(userId).select("+password");
+  if (!(await bcrypt.compare(currentPassword, user.password))) {
+    throw new AppError(400, "Current password is incorrect");
+  }
+  user.password = await bcrypt.hash(newPassword, HASH_ROUNDS);
+  user.passwordChangedAt = new Date();
+  await user.save();
+  await endAllSessions(userId);
+};
+
+const getAllUser = async ({ pageNumber, pageSize }) => {
+  const [users, totalItems] = await Promise.all([
+    User.find()
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((pageNumber - 1) * pageSize)
+      .limit(pageSize),
+    User.countDocuments(),
+  ]);
+  return {
+    content: users.map(toPublicUser),
+    currentPage: pageNumber,
+    totalPages: Math.ceil(totalItems / pageSize),
+    totalItems,
+  };
+};
+
+export { toPublicUser, createUser, checkCredentials, updateProfile, changePassword, getAllUser };
