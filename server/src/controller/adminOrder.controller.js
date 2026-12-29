@@ -1,27 +1,27 @@
-import {
-  cancelOrder,
-  confirmOrder,
-  deleteOrder,
-  deliverOrder,
-  getAllOrders,
-  shipOrder,
-} from "../services/orderService.js";
+import { advanceOrder, cancelOrder, deleteOrder, getAllOrders } from "../services/orderService.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import sendSuccess from "../utils/sendSuccess.js";
 
 const getAllOrder = asyncHandler(async (req, res) => {
-  sendSuccess(res, { message: "Orders fetched", data: await getAllOrders() });
+  sendSuccess(res, { message: "Orders fetched", data: await getAllOrders(req.query) });
 });
 
-const orderAction = (action, message) =>
+const advanceTo = (status, message) =>
   asyncHandler(async (req, res) => {
-    sendSuccess(res, { message, data: await action(req.params.orderId) });
+    sendSuccess(res, { message, data: await advanceOrder(req.params.orderId, status) });
   });
 
-const confirmOrders = orderAction(confirmOrder, "Order confirmed");
-const shipOrders = orderAction(shipOrder, "Order shipped");
-const deliverOrders = orderAction(deliverOrder, "Order delivered");
-const cancelOrders = orderAction(cancelOrder, "Order cancelled");
-const deleteOrders = orderAction(deleteOrder, "Order deleted");
+const confirmOrders = advanceTo("CONFIRMED", "Order confirmed");
+const shipOrders = advanceTo("SHIPPED", "Order shipped");
+const deliverOrders = advanceTo("DELIVERED", "Order delivered");
+
+const cancelOrders = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Order cancelled", data: await cancelOrder(req.user, req.params.orderId) });
+});
+
+const deleteOrders = asyncHandler(async (req, res) => {
+  await deleteOrder(req.params.orderId);
+  sendSuccess(res, { message: "Order deleted" });
+});
 
 export { getAllOrder, shipOrders, confirmOrders, deliverOrders, cancelOrders, deleteOrders };

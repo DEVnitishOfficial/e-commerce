@@ -5,6 +5,6 @@
 | [01-setup](01-setup/local-setup.md) | How to run the project locally |
 | [02-backend-audit](02-backend-audit/api-and-security-findings.md) | Every API route, plus the bugs and vulnerabilities found |
 | [03-roadmap](03-roadmap/execution-plan.md) | The order in which we fix, test and redesign |
-| 04-interview-prep | What we learned, as interviewer questions with answers: [1. Getting it running](04-interview-prep/01-getting-the-project-running.md), [2. Backend foundation](04-interview-prep/02-backend-foundation.md), [3. Login and user](04-interview-prep/03-login-and-user.md), [4. Addresses](04-interview-prep/04-addresses.md), [5. Products and categories](04-interview-prep/05-products-and-categories.md), [6. Cart](04-interview-prep/06-cart.md) |
+| 04-interview-prep | What we learned, as interviewer questions with answers: [1. Getting it running](04-interview-prep/01-getting-the-project-running.md), [2. Backend foundation](04-interview-prep/02-backend-foundation.md), [3. Login and user](04-interview-prep/03-login-and-user.md), [4. Addresses](04-interview-prep/04-addresses.md), [5. Products and categories](04-interview-prep/05-products-and-categories.md), [6. Cart](04-interview-prep/06-cart.md), [7. Checkout and orders](04-interview-prep/07-checkout-and-orders.md) |
 
 Never write real passwords, keys or tokens in these files.
