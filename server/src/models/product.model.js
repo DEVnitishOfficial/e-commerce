@@ -1,59 +1,27 @@
 import mongoose from "mongoose";
-const productSchema = new mongoose.Schema({
-    title:{
-        type:String,
-        required:true
-    },
-    description:{
-        type:String,
-        required:true
-    },
-    price:{
-        type:Number,
-        required:true
-    },
-    discountedPrice:{
-        type:Number
-    },
-    discountPersent:{
-        type:Number
-    },
-    quantity:{
-        type:Number,
-        required:true
-    },
-    brand:{
-        type:String
-    },
-    color:{
-        type:String
-    },
-    sizes:[{
-        name:{type:String},
-        quantity:{type:Number}
-    }],
-    imageUrl:{
-        type:String
-    },
-    ratings:[{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:'ratings'
-    }],
-    reviews:[{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"reviews"
-    }],
-    numberOfRatings:{
-        type:Number,
-        default:0
-    },
-    category:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"categories"
-    },
-},{
-    timestamps:true
-})
 
-const Product = mongoose.model("products",productSchema)
-export default Product;
+const productSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true },
+    description: { type: String, required: true },
+    brand: { type: String, required: true },
+    color: { type: String, required: true },
+    imageUrl: { type: String, required: true },
+    // Whole rupees.
+    price: { type: Number, required: true, min: 1 },
+    discountedPrice: { type: Number, required: true, min: 1 },
+    sizes: [{ _id: false, name: { type: String, required: true }, quantity: { type: Number, required: true, min: 0 } }],
+    category: { type: mongoose.Schema.Types.ObjectId, ref: "categories", required: true },
+    // Calculated by the product service so that products can be filtered by them.
+    discountPercent: { type: Number, required: true },
+    quantity: { type: Number, required: true, min: 0 },
+    // Set instead of removing the product, because old orders still refer to it.
+    deletedAt: { type: Date, default: null },
+  },
+  { timestamps: true }
+);
+
+productSchema.index({ category: 1, discountedPrice: 1 });
+productSchema.index({ discountedPrice: 1 });
+
+export default mongoose.model("products", productSchema);

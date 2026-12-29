@@ -1,182 +1,145 @@
+import mongoose from "mongoose";
 import Category from "../models/category.model.js";
 import Product from "../models/product.model.js";
+import AppError from "../utils/AppError.js";
+import { findCategoryIds, findOrCreateCategory } from "./category.service.js";
 
-// creating a new product
-async function createProduct(reqData) {
-  let topLevel = await Category.findOne({ name: reqData.topLavelCategory });
-  console.log('toplevel',topLevel)
+const CATEGORY_FIELDS = "name path";
 
-  if (!topLevel) {
-   const topLavelCategory = new Category({
-      name: reqData.topLavelCategory,
-      level: 1,
-    });
-    topLevel = await topLavelCategory.save();
-  }
-
-  let secondLevel = await Category.findOne({
-    name: reqData.secondLavelCategory,
-    parentCategory: topLevel._id,
-  });
-
-  if (!secondLevel) {
-    const secondLavelCategory = new Category({
-      name: reqData.secondLavelCategory,
-      parentCategory: topLevel._id,
-      level: 2,
-    });
-    secondLevel = await secondLavelCategory.save();
-  }
-
-  let thirdLevel = await Category.findOne({
-    name: reqData.thirdLavelCategory,
-    parentCategory: secondLevel._id,
-  });
-
-  if (!thirdLevel) {
-   const  thirdLavelCategory = new Category({
-      name: reqData.thirdLavelCategory,
-      parentCategory: secondLevel._id,
-      level: 3,
-    });
-    thirdLevel = await thirdLavelCategory.save();
-  }
-
-  const product = new Product({
-    title: reqData.title,
-    color: reqData.color,
-    description: reqData.description,
-    discountedPrice: reqData.discountedPrice,
-    discountPersent: reqData.discountPersent,
-    imageUrl: reqData.imageUrl,
-    brand: reqData.brand,
-    price: reqData.price,
-    sizes: reqData.size,
-    quantity: reqData.quantity,
-    category: thirdLevel._id,
-  });
-  return await product.save();
-}
-
-// deleting a product by id
-async function deleteProduct(productId) {
-  const product = await findProductById(productId);
-
-  if (!product) {
-    throw new Error("product not found with id - : ", productId);
-  }
-
-  await Product.findByIdAndDelete(productId);
-  return "product deleted successfully";
-}
-
-//updating product by id
-async function updateProduct(productId, reqData) {
-  return await Product.findByIdAndUpdate(productId, reqData);
-}
-
-// finding product by id
-async function findProductById(id) {
-  console.log('id',id)
-  const product = await Product.findById(id).populate("category").exec();
-  if (!product) {
-    throw new Error("product not found with id", id);
-  }
-  return product;
-}
-
-// Get all products with filtering and pagination
-async function getAllProducts(reqQuery) {
-  let {
-    category,
-    sizes,
-    color,
-    minPrice,
-    maxPrice,
-    minDiscount,
-    sort,
-    stock,
-    pageNumber,
-    pageSize,
-  } = reqQuery;
-
-  (pageSize = pageSize || 10), (pageNumber = pageNumber || 1);
-  let query = Product.find().populate("category");
-
-  if (category) {
-    const existCategory = await Category.findOne({ name: category });
-    if (existCategory) {
-      query = query.where("category").equals(existCategory._id);
-    } else {
-      return { content: [], currentPage: 1, totalPage: 0 };
-    }
-  }
-
-  if (color) {
-    console.log('color',color)
-    const colorSet = new Set(color.split(",").map(color => color.trim().toLowerCase()));
-    const colorRegex = colorSet.size > 0 ? new RegExp([...colorSet].join("|"), "i") : null;
-    // The | (pipe) character in the regular expression acts as an OR operator, allowing the regex to match any of the specified colors.
-    // "i": This is a flag indicating a case-insensitive match.
-
-    query = query.where("color").regex(colorRegex);
-  }
-
-  if (sizes) {
-    const sizeSet = new Set(sizes);
-    query = query.where("sizes.name").in([...sizeSet]);
-    // query.where("size.name"): Specifies the field on which the condition is applied. In this case, it's the "size.name" field.
-    // .in([...sizeSet]): Specifies the condition that the "size.name" field should match any of the values in the array [...sizeSet].
-  }
-
-  if (minPrice && maxPrice) {
-    query = query.where("discountedPrice").gte(minPrice).lte(maxPrice);
-    // .where('discountedPrice'): Specifies that the subsequent conditions will be applied to the "discountedPrice" field.
-
-    // .gte(minPrice): Adds a condition that the "discountedPrice" should be greater than or equal to (gte) the value of minPrice.
-
-    // .lte(maxPrice): Adds another condition that the "discountedPrice" should be less than or equal to (lte) the value of maxPrice.
-  }
-  if (minDiscount) {
-    query = query.where("discountPersent").gt(minDiscount);
-    // .where("discountPresent"): Specifies that the subsequent condition will be applied to the "discountPresent" field.
-
-    // .gt(minDiscount): Adds a condition that the "discountPresent" should be greater than (gt) the value of minDiscount.
-  }
-  if (stock) {
-    if (stock == "in_stock") {
-      query = query.where("quantity").gt(0);
-    } else if (stock == "out_of_stock") {
-      query = query.where("quantity").lte(0);
-    }
-  }
-
-  if (sort) {
-    console.log('sort',sort)
-    const sortDirection = sort === "price_high" ? -1 : 1;
-    query = query.sort({ discountedPrice: sortDirection });
-  }
-  // Applying pagination
-  const totalProducts = await Product.countDocuments(query);
-  const skip = (pageNumber - 1) * pageSize;
-  query = query.skip(skip).limit(pageSize);
-
-  const products = await query.exec();
-  const totalPages = Math.ceil(totalProducts / pageSize);
-  return { content: products, currentPage: pageNumber, totalPages: totalPages };
-}
-// for admin to adding the product for first time in the database
-async function createMultipleProduct(products) {
-  for (let product of products) {
-    await createProduct(product);
-  }
-}
-
-export {
-  createProduct,
-  deleteProduct,
-  updateProduct,
-  findProductById,
-  getAllProducts,
-  createMultipleProduct,
+// "_id" is the last sort key, so products with equal prices never repeat or go missing between pages.
+const SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  price_low: { discountedPrice: 1, _id: 1 },
+  price_high: { discountedPrice: -1, _id: 1 },
+  discount: { discountPercent: -1, _id: 1 },
 };
+
+const toPublicProduct = (product) => ({
+  _id: product._id,
+  title: product.title,
+  description: product.description,
+  brand: product.brand,
+  color: product.color,
+  imageUrl: product.imageUrl,
+  price: product.price,
+  discountedPrice: product.discountedPrice,
+  discountPercent: product.discountPercent,
+  sizes: product.sizes,
+  quantity: product.quantity,
+  category: product.category,
+  createdAt: product.createdAt,
+});
+
+// Worked out from the real values, so they can never disagree with the price or the sizes.
+const calculatedFields = ({ price, discountedPrice, sizes }) => ({
+  discountPercent: Math.floor(((price - discountedPrice) * 100) / price),
+  quantity: sizes.reduce((total, size) => total + size.quantity, 0),
+});
+
+const createMultipleProduct = async (products) => {
+  const documents = [];
+  for (const { category, ...details } of products) {
+    const { _id } = await findOrCreateCategory(category);
+    const product = { ...details, discountedPrice: details.discountedPrice ?? details.price, category: _id };
+    documents.push({ ...product, ...calculatedFields(product) });
+  }
+  // Either every product is saved or none is.
+  const saved = await mongoose.connection.transaction((session) => Product.insertMany(documents, { session }));
+  await Product.populate(saved, { path: "category", select: CATEGORY_FIELDS });
+  return saved.map(toPublicProduct);
+};
+
+const createProduct = async (details) => (await createMultipleProduct([details]))[0];
+
+const findActiveProduct = async (id) => {
+  const product = await Product.findOne({ _id: id, deletedAt: null }).populate("category", CATEGORY_FIELDS);
+  if (!product) throw new AppError(404, "Product not found");
+  return product;
+};
+
+const findProductById = async (id) => toPublicProduct(await findActiveProduct(id));
+
+const updateProduct = async (id, { category, ...changes }) => {
+  const product = await findActiveProduct(id);
+  product.set(changes);
+  if (product.discountedPrice > product.price) {
+    throw new AppError(400, "The discounted price cannot be higher than the price");
+  }
+  if (category) product.category = await findOrCreateCategory(category);
+
+  // Stock is only written when the admin sends new sizes, so an edit cannot undo a sale.
+  const { discountPercent, quantity } = calculatedFields(product);
+  product.set({ discountPercent, ...(changes.sizes && { quantity }) });
+  return toPublicProduct(await product.save());
+};
+
+const deleteProduct = async (id) => {
+  const product = await Product.findOneAndUpdate({ _id: id, deletedAt: null }, { deletedAt: new Date() });
+  if (!product) throw new AppError(404, "Product not found");
+};
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Every word must match the start of a word in the title, brand, colour or category.
+const searchFilter = async (query) => {
+  const words = (query.toLowerCase().replace(/['’]/g, "").match(/[a-z0-9]+/g) ?? [])
+    // Dropping a final "s" lets "kurtas" find "kurta".
+    .map((word) => (word.length > 3 ? word.replace(/s$/, "") : word));
+  if (!words.length) return null;
+
+  return {
+    $and: await Promise.all(
+      words.map(async (word) => {
+        const pattern = { $regex: `\\b${word}`, $options: "i" };
+        const categories = await Category.find({ path: pattern }).distinct("_id");
+        return {
+          $or: [{ title: pattern }, { brand: pattern }, { color: pattern }, { category: { $in: categories } }],
+        };
+      })
+    ),
+  };
+};
+
+const getAllProducts = async (options) => {
+  const { query, category, color, size, minPrice, maxPrice, minDiscount, stock, sort, pageNumber, pageSize } = options;
+  const filter = { deletedAt: null };
+
+  if (query) {
+    const search = await searchFilter(query);
+    if (!search) return { content: [], currentPage: pageNumber, totalPages: 0, totalItems: 0 };
+    Object.assign(filter, search);
+  }
+  if (category) filter.category = { $in: await findCategoryIds(category) };
+  // "green" also finds "Light Green".
+  if (color) filter.color = { $regex: `\\b(${color.map(escapeRegex).join("|")})\\b`, $options: "i" };
+  if (size) {
+    const inStock = stock === "in_stock" && { quantity: { $gt: 0 } };
+    filter.sizes = { $elemMatch: { name: { $in: size }, ...inStock } };
+  }
+  if (minPrice !== undefined || maxPrice !== undefined) {
+    filter.discountedPrice = {
+      ...(minPrice !== undefined && { $gte: minPrice }),
+      ...(maxPrice !== undefined && { $lte: maxPrice }),
+    };
+  }
+  if (minDiscount !== undefined) filter.discountPercent = { $gte: minDiscount };
+  if (stock) filter.quantity = stock === "in_stock" ? { $gt: 0 } : 0;
+
+  const [products, totalItems] = await Promise.all([
+    Product.find(filter)
+      .sort(SORTS[sort])
+      .skip((pageNumber - 1) * pageSize)
+      .limit(pageSize)
+      .populate("category", CATEGORY_FIELDS)
+      .lean(),
+    Product.countDocuments(filter),
+  ]);
+  return {
+    content: products.map(toPublicProduct),
+    currentPage: pageNumber,
+    totalPages: Math.ceil(totalItems / pageSize),
+    totalItems,
+  };
+};
+
+export { createProduct, createMultipleProduct, findProductById, updateProduct, deleteProduct, getAllProducts };

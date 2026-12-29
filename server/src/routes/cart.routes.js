@@ -1,14 +1,14 @@
-
 import { Router } from "express";
+import { addCartItems, emptyCart, findUserCarts } from "../controller/cart.controller.js";
 import authenticate from "../middleware/authenticate.js";
-import { findUserCarts,addCartItems,} from "../controller/cart.controller.js";
+import validate from "../middleware/validate.js";
+import { addCartItemSchema } from "../validation/cart.schema.js";
 
-const router = Router()
+const router = Router();
+router.use(authenticate);
 
-// GET: /api/cart
-router.get("/", authenticate,findUserCarts);
+router.get("/", findUserCarts);
+router.put("/add", validate({ body: addCartItemSchema }), addCartItems);
+router.delete("/", emptyCart);
 
-// PUT: /api/cart/add
-router.put("/add", authenticate,addCartItems);
-
-export default router
+export default router;

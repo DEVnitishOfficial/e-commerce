@@ -1,0 +1,79 @@
+import mongoose from "mongoose";
+import Address from "../models/address.model.js";
+import User from "../models/user.model.js";
+import AppError from "../utils/AppError.js";
+
+const MAX_ADDRESSES = 20;
+
+// The default is stored once, on the user, so two addresses can never both be the default.
+const toPublicAddress = (address, defaultId) => ({
+  _id: address._id,
+  firstName: address.firstName,
+  lastName: address.lastName,
+  streetAddress: address.streetAddress,
+  city: address.city,
+  state: address.state,
+  zipCode: address.zipCode,
+  mobile: address.mobile,
+  isDefault: address._id.equals(defaultId),
+});
+
+const getDefaultId = async (userId, session) =>
+  (await User.findById(userId).select("defaultAddress").session(session)).defaultAddress;
+
+const setDefault = (userId, addressId, session) =>
+  User.updateOne({ _id: userId }, { defaultAddress: addressId }, { session });
+
+// Another customer's address is reported as missing, so its existence is not revealed.
+const findOwnAddress = async (userId, addressId, session = null) => {
+  const address = await Address.findOne({ _id: addressId, user: userId }).session(session);
+  if (!address) throw new AppError(404, "Address not found");
+  return address;
+};
+
+const listAddresses = async (userId) => {
+  const [addresses, defaultId] = await Promise.all([
+    Address.find({ user: userId }).sort({ _id: -1 }),
+    getDefaultId(userId, null),
+  ]);
+  return addresses
+    .map((address) => toPublicAddress(address, defaultId))
+    .sort((a, b) => b.isDefault - a.isDefault);
+};
+
+const createAddress = (userId, { isDefault, ...details }) =>
+  mongoose.connection.transaction(async (session) => {
+    const count = await Address.countDocuments({ user: userId }).session(session);
+    if (count >= MAX_ADDRESSES) {
+      throw new AppError(409, `You can save up to ${MAX_ADDRESSES} addresses. Delete one first`);
+    }
+
+    const [address] = await Address.create([{ ...details, user: userId }], { session });
+    const defaultId = await getDefaultId(userId, session);
+    // The first address becomes the default by itself.
+    if (defaultId && !isDefault) return toPublicAddress(address, defaultId);
+    await setDefault(userId, address._id, session);
+    return toPublicAddress(address, address._id);
+  });
+
+const updateAddress = (userId, addressId, { isDefault, ...changes }) =>
+  mongoose.connection.transaction(async (session) => {
+    const address = await findOwnAddress(userId, addressId, session);
+    address.set(changes);
+    await address.save({ session });
+    if (isDefault) await setDefault(userId, address._id, session);
+    return toPublicAddress(address, await getDefaultId(userId, session));
+  });
+
+const deleteAddress = (userId, addressId) =>
+  mongoose.connection.transaction(async (session) => {
+    const address = await findOwnAddress(userId, addressId, session);
+    await address.deleteOne({ session });
+    if (!address._id.equals(await getDefaultId(userId, session))) return;
+
+    // The default was deleted, so the newest remaining address takes over.
+    const next = await Address.findOne({ user: userId }).sort({ _id: -1 }).session(session);
+    await setDefault(userId, next?._id ?? null, session);
+  });
+
+export { findOwnAddress, listAddresses, createAddress, updateAddress, deleteAddress };

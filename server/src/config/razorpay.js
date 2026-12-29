@@ -1,11 +1,16 @@
-import Razorpay from 'razorpay'
+import Razorpay from "razorpay";
+import env from "./env.js";
+import AppError from "../utils/AppError.js";
 
- const apiKey = process.env.RAZORPAY_KEY_ID
- const apiSecret = process.env.RAZORPAY_SECRET
+let client;
 
-const razorpay = new Razorpay({
-    key_id: apiKey,
-    key_secret: apiSecret,
-  });
+// Created on first use, so the server can run without payment keys.
+const getRazorpay = () => {
+  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_SECRET) {
+    throw new AppError(503, "Online payment is not available");
+  }
+  client ??= new Razorpay({ key_id: env.RAZORPAY_KEY_ID, key_secret: env.RAZORPAY_SECRET });
+  return client;
+};
 
-export default razorpay
+export default getRazorpay;

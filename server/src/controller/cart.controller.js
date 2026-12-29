@@ -1,64 +1,33 @@
+import {
+  addCartItem,
+  clearCart,
+  findUserCart,
+  removeCartItem,
+  updateCartItem,
+} from "../services/cart.service.js";
+import asyncHandler from "../utils/asyncHandler.js";
+import sendSuccess from "../utils/sendSuccess.js";
 
-import { findUserCart,addCartItem, createCart } from "../services/cart.service.js";
+// Every change returns the whole updated cart, so the website does not have to ask for it again.
+const findUserCarts = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Cart fetched", data: await findUserCart(req.user._id) });
+});
 
+const addCartItems = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Item added to cart", data: await addCartItem(req.user._id, req.body) });
+});
 
-const createUserCart = async(req,res) => {
-    const user = req.user;
-    try{
-   const cart = await createCart(user)
-   if(cart){
-    res.status(200).json({
-        success:true,
-        message:"User Cart created successfully",
-        cart
-    })
-   }
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message:"failed to create user cart",
-            error:error.message
-        })
-    }
-}
-const findUserCarts = async(req,res) => {
-    const user = req.user;
-    try{
-   const cart = await findUserCart(user._id)
-   if(cart){
-    res.status(200).json(cart)
-   }
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message:"failed to get user cart",
-            error:error.message
-        })
-    }
-}
+const updateCartItems = asyncHandler(async (req, res) => {
+  const cart = await updateCartItem(req.user._id, req.params.id, req.body);
+  sendSuccess(res, { message: "Cart item updated", data: cart });
+});
 
-const addCartItems = async(req,res) =>{
-    try{
-    const user = req.user
-   const cartItem = await addCartItem(user._id.toString(),req.body)
-   if(cartItem){
-    res.status(200).json({
-        success:true,
-        message:"item added to cart successfully",
-        data : cartItem
-    })
-   }
-    }catch(error){
-        res.status(500).json({
-            success:false,
-            message:"failed to add item in cart",
-            error:error.message
-        })
-    }
-}
+const removeCartItems = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Cart item removed", data: await removeCartItem(req.user._id, req.params.id) });
+});
 
-export{
-    createUserCart,
-    findUserCarts,
-    addCartItems
-}
+const emptyCart = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Cart emptied", data: await clearCart(req.user._id) });
+});
+
+export { findUserCarts, addCartItems, updateCartItems, removeCartItems, emptyCart };

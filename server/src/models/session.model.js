@@ -1,0 +1,16 @@
+import mongoose from "mongoose";
+
+// One document per logged-in device. Only hashes are stored, so a leaked database gives no usable tokens.
+const sessionSchema = new mongoose.Schema(
+  {
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "users", required: true, index: true },
+    tokenHash: { type: String, required: true },
+    previousTokenHash: { type: String },
+    rotatedAt: { type: Date },
+    // MongoDB deletes the document itself once this time has passed.
+    expiresAt: { type: Date, required: true, expires: 0 },
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model("sessions", sessionSchema);

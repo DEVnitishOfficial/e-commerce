@@ -1,0 +1,30 @@
+# Local development database only. Start with: docker compose up -d --wait
+name: ecommerce-local
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    # Transactions only work on a replica set, so this runs as a set with one member.
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      # Bound to localhost so the database is not reachable from the network.
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Creates the replica set on first start, then reports healthy once it accepts writes.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch (e) { rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "127.0.0.1:27017" }] }) }
+          if (!db.hello().isWritablePrimary) quit(1)
+      interval: 5s
+      timeout: 10s
+      retries: 12
+
+volumes:
+  mongo-data:
