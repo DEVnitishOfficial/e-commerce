@@ -6,7 +6,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | --- | --- | --- |
 | 0 | Run locally and audit the backend | Done |
 | A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
-| B | Test every section in Postman | |
+| B | Test every section in Postman | Collection ready, except payment |
 | C | Redesign the frontend and connect it | |
 | D | Add-ons, one at a time | After A to C work end to end |
 
@@ -140,7 +140,7 @@ Delivery is free for every order for now. The payment routes answer 503 until st
 | POST | `/api/payments/verify` | Owner | Replaces `GET /api/payments`; check signature, order and amount (C7, F2) |
 | POST | `/api/payments/webhook` | Razorpay | New: records payment even if the customer closes the page |
 
-Also included: an idempotency key for placing orders, so a repeated request can never create a second order even after the cart is filled again, refunds for cancelled paid orders, and returning stock when a payment is never completed.
+Also included: a startup check that all unique database indexes exist, an idempotency key for placing orders, so a repeated request can never create a second order even after the cart is filled again, refunds for cancelled paid orders, and returning stock when a payment is never completed.
 
 ### Step 8. Admin orders and delivery (done)
 
@@ -186,7 +186,7 @@ Products now include `averageRating` and `ratingCount`, so lists can show stars 
 
 ## Stage B: test in Postman
 
-One folder per section, in the same order as steps 2 to 9. Each request checks its own result, and tokens and ids are saved automatically. Every section covers normal use, bad input, no login and wrong user.
+The collection and its guide are in [05-postman](../05-postman/README.md). It has one folder per section. Each request checks its own result, and tokens and ids are saved automatically. Every section covers normal use, bad input, no login and wrong user.
 
 It ends with one full run: sign up, find a product, add to cart, add an address, order, pay, ship, deliver, review.
 
