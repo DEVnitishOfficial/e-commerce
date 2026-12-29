@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { formatPrice } from "./format.ts";
+import { routes } from "./routes.ts";
+
+test("prices use Indian grouping and no decimals", () => {
+  assert.equal(formatPrice(999), "₹999");
+  assert.equal(formatPrice(125999), "₹1,25,999");
+});
+
+test("product links leave out filters that are not set", () => {
+  assert.equal(routes.products(), "/products");
+  assert.equal(routes.products({ category: undefined }), "/products");
+  assert.equal(
+    routes.products({ category: "women/clothing", sort: "discount" }),
+    "/products?category=women%2Fclothing&sort=discount",
+  );
+});
