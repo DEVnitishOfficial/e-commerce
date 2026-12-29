@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import AliceCarousel from 'react-alice-carousel'
-import HomeSectionCard from '../homeSectionCard/homeSectionCard'
+import HomeSectionCard from '../homeSectionCard/HomeSectionCard'
 import KeyboardArrowLeftIcon from '@mui/icons-material/KeyboardArrowLeft'
 const HomeSectionCarousel = ({data,sectionName}) => {
   const [activeIndex, setActiveIndex] = useState(0)
