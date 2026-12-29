@@ -5,7 +5,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | Stage | What happens | Status |
 | --- | --- | --- |
 | 0 | Run locally and audit the backend | Done |
-| A | Complete the APIs (steps 1 to 9) | Steps 1 to 6 done, step 7 next |
+| A | Complete the APIs (steps 1 to 9) | Steps 1 to 6 and 8 done. Step 7 waits for Razorpay test keys |
 | B | Test every section in Postman | |
 | C | Redesign the frontend and connect it | |
 | D | Add-ons, one at a time | After A to C work end to end |
@@ -142,7 +142,7 @@ Delivery is free for every order for now. The payment routes answer 503 until st
 
 Also included: refunds for cancelled paid orders, and returning stock when a payment is never completed.
 
-### Step 8. Admin orders and delivery
+### Step 8. Admin orders and delivery (done)
 
 | Method | Path | Access | Work |
 | --- | --- | --- | --- |
@@ -151,18 +151,24 @@ Also included: refunds for cancelled paid orders, and returning stock when a pay
 | PUT | `/api/admin/orders/:orderId/ship` | Admin | Save courier and tracking number |
 | PUT | `/api/admin/orders/:orderId/out-for-delivery` | Admin | New |
 | PUT | `/api/admin/orders/:orderId/deliver` | Admin | Save delivery date; mark cash as collected |
-| PUT | `/api/admin/orders/:orderId/cancel` | Admin | Rebuild; return stock, refund if paid |
+| PUT | `/api/admin/orders/:orderId/cancel` | Admin | Rebuild; needs a reason, returns stock. Refunds come with step 7 |
 | DELETE | `/api/admin/orders/:orderId/delete` | Admin | Only cancelled, never-paid orders |
 
 An order can only move forward along this path:
 
 ```text
 PENDING -> PLACED -> CONFIRMED -> SHIPPED -> OUT_FOR_DELIVERY -> DELIVERED
-   |          |          |
-   +----------+----------+--> CANCELLED
+   |          |            |              |
+   +----------+------------+--------------+--> CANCELLED
 ```
 
-`PENDING` means waiting for online payment. A cash on delivery order starts at `PLACED`.
+Customers can cancel until the order is shipped. The shop can also cancel a shipped order, for example when a customer refuses the parcel. That returns the items to stock, so do it only once the parcel is back.
+
+`PENDING` means waiting for online payment. A cash on delivery order starts at `PLACED`, and is marked as paid when it is delivered.
+
+Shipping needs `courier`, `trackingNumber` and `expectedDelivery` (such as `2027-01-31`). `trackingUrl` is optional.
+
+Order list filters: `status`, `paymentStatus`, `orderId`, `email`, `from`, `to`, `pageNumber`, `pageSize`. Dates are Indian calendar days.
 
 ### Step 9. Reviews and ratings
 
