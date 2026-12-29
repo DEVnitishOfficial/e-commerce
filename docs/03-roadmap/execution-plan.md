@@ -5,7 +5,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | Stage | What happens | Status |
 | --- | --- | --- |
 | 0 | Run locally and audit the backend | Done |
-| A | Complete the APIs (steps 1 to 9) | Steps 1 to 6 and 8 done. Step 7 waits for Razorpay test keys |
+| A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
 | B | Test every section in Postman | |
 | C | Redesign the frontend and connect it | |
 | D | Add-ons, one at a time | After A to C work end to end |
@@ -21,7 +21,7 @@ IDs such as C3 refer to the [audit](../02-backend-audit/api-and-security-finding
 
 ## Stage A: complete the APIs
 
-The result is 44 routes: the 30 that exist today and 14 new ones. Existing paths stay the same unless noted.
+The result is 45 routes: the 30 that existed at the start and 15 new ones. Existing paths stay the same unless noted.
 
 ### Step 1. Foundation (done)
 
@@ -140,7 +140,7 @@ Delivery is free for every order for now. The payment routes answer 503 until st
 | POST | `/api/payments/verify` | Owner | Replaces `GET /api/payments`; check signature, order and amount (C7, F2) |
 | POST | `/api/payments/webhook` | Razorpay | New: records payment even if the customer closes the page |
 
-Also included: refunds for cancelled paid orders, and returning stock when a payment is never completed.
+Also included: an idempotency key for placing orders, so a repeated request can never create a second order even after the cart is filled again, refunds for cancelled paid orders, and returning stock when a payment is never completed.
 
 ### Step 8. Admin orders and delivery (done)
 
@@ -170,14 +170,19 @@ Shipping needs `courier`, `trackingNumber` and `expectedDelivery` (such as `2027
 
 Order list filters: `status`, `paymentStatus`, `orderId`, `email`, `from`, `to`, `pageNumber`, `pageSize`. Dates are Indian calendar days.
 
-### Step 9. Reviews and ratings
+### Step 9. Reviews and ratings (done)
 
 | Method | Path | Access | Work |
 | --- | --- | --- | --- |
 | POST | `/api/reviews/create` | Customer | Fix; only after delivery of that product |
 | GET | `/api/reviews/product/:productId` | Public | Fix; hide reviewers' private details |
 | POST | `/api/ratings/create` | Customer | Was GET; one rating per customer |
-| GET | `/api/ratings/product/:productId` | Public | Was PUT; return average and count |
+| GET | `/api/ratings/product/:productId` | Public | Was PUT; return average, count and the number for each star |
+| DELETE | `/api/reviews/:id` | Writer or admin | New, so the shop can remove abusive text |
+
+Customers can rate (1 to 5) and review a product only after it has been delivered to them. Sending a second rating or review replaces the first. Deleting a review removes the text but keeps the rating. Reviews show a shortened name, such as "Asha R.".
+
+Products now include `averageRating` and `ratingCount`, so lists can show stars without extra requests.
 
 ## Stage B: test in Postman
 
