@@ -1,9 +1,14 @@
 // Fills the local database with sample products, one customer and one admin. Safe to run again.
+// With --fresh it first deletes every product, category, cart, order and review. Accounts are kept.
 import mongoose from "mongoose";
 import { readFile } from "node:fs/promises";
 import env from "../src/config/env.js";
 import connectDb from "../src/config/db.js";
+import Cart from "../src/models/cart.model.js";
+import Category from "../src/models/category.model.js";
+import Order from "../src/models/order.model.js";
 import Product from "../src/models/product.model.js";
+import Review from "../src/models/review.model.js";
 import User from "../src/models/user.model.js";
 import { createMultipleProduct } from "../src/services/product.service.js";
 import { createUser } from "../src/services/user.service.js";
@@ -33,8 +38,15 @@ try {
     console.log(`${role}: ${details.email} / ${PASSWORD}`);
   }
 
+  if (process.argv.includes("--fresh")) {
+    for (const model of [Review, Order, Cart, Product, Category]) {
+      const { deletedCount } = await model.deleteMany({});
+      console.log(`Deleted ${deletedCount} from ${model.collection.name}`);
+    }
+  }
+
   if (await Product.exists({})) {
-    console.log("Products already exist, none added");
+    console.log("Products already exist, none added. To replace them, run: npm run seed -- --fresh");
   } else {
     const products = JSON.parse(await readFile(new URL("./data/products.json", import.meta.url), "utf8"));
     console.log(`Added ${(await createMultipleProduct(products)).length} products`);
