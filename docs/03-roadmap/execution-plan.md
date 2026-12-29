@@ -1,0 +1,215 @@
+# Execution plan
+
+Goal: complete every API from login to delivery, test them section by section, then connect them to a new UI.
+
+| Stage | What happens | Status |
+| --- | --- | --- |
+| 0 | Run locally and audit the backend | Done |
+| A | Complete the APIs (steps 1 to 9) | Steps 1 to 5 done, step 6 next |
+| B | Test every section in Postman | |
+| C | Redesign the frontend and connect it | |
+| D | Add-ons, one at a time | After A to C work end to end |
+
+## How each step works
+
+1. Build one step only, including the security fixes for that section.
+2. Check it against the local database: normal use, bad input, no login, wrong user.
+3. Add its interview questions to `docs/04-interview-prep`.
+4. Open one pull request for the step. The owner reviews and merges it, and the next step starts on a new branch.
+
+IDs such as C3 refer to the [audit](../02-backend-audit/api-and-security-findings.md).
+
+## Stage A: complete the APIs
+
+The result is 44 routes: the 30 that exist today and 14 new ones. Existing paths stay the same unless noted.
+
+### Step 1. Foundation (done)
+
+Everything else depends on this, so it comes first. No new routes.
+
+- Load and check all settings at startup, including a new JWT secret (C2, F4)
+- One error handler, so a bad request can never crash the server (C5, F5)
+- One response format: `{ success, message, data }`
+- Request validation and an admin check that every section can reuse
+- Security headers, allowed origins, request limits, no sensitive logs (H6, H7)
+- Upgrade vulnerable packages (H5)
+- Run local MongoDB as a replica set, which order transactions need
+- A seed script for sample products, one customer and one admin
+
+### Step 2. Login and user (done)
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| POST | `/auth/signup` | Public | Fix password rule (H4) |
+| POST | `/auth/login` | Public | Block injection, fix errors, limit attempts (H2) |
+| POST | `/auth/refresh` | Refresh cookie | New |
+| POST | `/auth/logout` | Refresh cookie | New |
+| GET | `/user/profile` | Customer | Tidy |
+| PATCH | `/user/profile` | Customer | New |
+| PUT | `/user/password` | Customer | New |
+| GET | `/user/allusers` | Admin | Lock down, add pages (C4) |
+
+How login works: the response contains a `jwt`, valid for 15 minutes, to send as `Authorization: Bearer <jwt>`. The server also sets a `refreshToken` cookie, valid for 7 days after its last use. When the `jwt` expires, call `/auth/refresh` to get a new one. The browser only sends the cookie if the request uses `credentials: "include"` (`withCredentials` in axios).
+
+Before going live: the cookie needs HTTPS, and the website and API must share a parent domain, such as `shop.com` and `api.shop.com`.
+
+### Step 3. Addresses (done)
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| GET | `/api/addresses` | Customer | New |
+| POST | `/api/addresses` | Customer | New |
+| PATCH | `/api/addresses/:id` | Owner | New |
+| DELETE | `/api/addresses/:id` | Owner | New |
+
+Rules: up to 20 addresses per customer, Indian 6-digit PIN codes only, and one default. The first address becomes the default. If the default is deleted, the newest remaining address takes over.
+
+### Step 4. Products and categories (done)
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| GET | `/api/products` | Public | Fix filters, sorting and pages |
+| GET | `/api/products/id/:id` | Public | Return 404 when missing |
+| GET | `/api/products/search` | Public | Rebuild |
+| GET | `/api/categories` | Public | New, for the menu |
+| POST | `/api/admin/products` | Admin | Validate (C3, C5) |
+| POST | `/api/admin/products/creates` | Admin | Make it respond |
+| PATCH | `/api/admin/products/:id` | Admin | Rebuild; was PUT |
+| DELETE | `/api/admin/products/:id` | Admin | Hide the product, so old orders still show it |
+
+Filters for the list and for search, all optional:
+
+| Filter | Example |
+| --- | --- |
+| `category` | `men`, `men/clothing` or `men/clothing/kurtas` |
+| `color`, `size` | `red,blue` |
+| `minPrice`, `maxPrice`, `minDiscount` | `500` |
+| `stock` | `in_stock` or `out_of_stock` |
+| `sort` | `newest`, `price_low`, `price_high` or `discount` |
+| `pageNumber`, `pageSize` | `1`, `10` (at most 100) |
+
+Search also needs `query`.
+
+Field names changed: `discountPersent` is now `discountPercent`, and the three `...LavelCategory` fields are now one list, such as `["Men", "Clothing", "Kurtas"]`. The discount percentage and total stock are calculated, not sent. Prices are whole rupees.
+
+### Step 5. Cart (done)
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| GET | `/api/cart` | Customer | Use current prices |
+| PUT | `/api/cart/add` | Customer | Check size and stock; treat each size as its own item |
+| PATCH | `/api/cart_items/:id` | Owner | Reject invalid quantities (C6) |
+| DELETE | `/api/cart_items/:id` | Owner | Tidy |
+| DELETE | `/api/cart` | Customer | New, empties the cart |
+
+Every cart call returns the whole cart. Limits: 10 of each item and 50 different items.
+
+Each item has an `issue`, which is `null` when it can be bought:
+
+| Issue | Meaning |
+| --- | --- |
+| `UNAVAILABLE` | The product or size is no longer sold |
+| `OUT_OF_STOCK` | None left in this size |
+| `NOT_ENOUGH_STOCK` | Fewer left than the customer wants; see `maxQuantity` |
+
+Items with an issue are left out of the totals, and `canCheckout` is false until they are changed or removed. The cart does not reserve stock; that happens when the order is placed.
+
+### Step 6. Checkout and orders
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| POST | `/api/checkout/preview` | Customer | New: final price and stock check, saves nothing |
+| POST | `/api/orders` | Customer | Rebuild (H3, F3, F6) |
+| GET | `/api/orders/user` | Customer | Show every status |
+| GET | `/api/orders/:id` | Owner or admin | Ownership check (H1) |
+| PUT | `/api/orders/:id/cancel` | Owner | New, allowed until shipped |
+
+Each order keeps its own copy of the address and product details, so later edits or deletions never change an old order.
+
+Creating an order saves it, reduces stock and empties the cart in one transaction: all of it happens or none of it does. Prices always come from the database, never from the request.
+
+### Step 7. Payment
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| POST | `/api/payments/:id` | Owner | Charge the discounted price (F1) |
+| POST | `/api/payments/verify` | Owner | Replaces `GET /api/payments`; check signature, order and amount (C7, F2) |
+| POST | `/api/payments/webhook` | Razorpay | New: records payment even if the customer closes the page |
+
+Also included: refunds for cancelled paid orders, and returning stock when a payment is never completed.
+
+### Step 8. Admin orders and delivery
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| GET | `/api/admin/orders` | Admin | Rebuild, add filters and pages |
+| PUT | `/api/admin/orders/:orderId/confirmed` | Admin | Enforce status order |
+| PUT | `/api/admin/orders/:orderId/ship` | Admin | Save courier and tracking number |
+| PUT | `/api/admin/orders/:orderId/out-for-delivery` | Admin | New |
+| PUT | `/api/admin/orders/:orderId/deliver` | Admin | Save delivery date; mark cash as collected |
+| PUT | `/api/admin/orders/:orderId/cancel` | Admin | Rebuild; return stock, refund if paid |
+| DELETE | `/api/admin/orders/:orderId/delete` | Admin | Only cancelled, never-paid orders |
+
+An order can only move forward along this path:
+
+```text
+PENDING -> PLACED -> CONFIRMED -> SHIPPED -> OUT_FOR_DELIVERY -> DELIVERED
+   |          |          |
+   +----------+----------+--> CANCELLED
+```
+
+`PENDING` means waiting for online payment. A cash on delivery order starts at `PLACED`.
+
+### Step 9. Reviews and ratings
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| POST | `/api/reviews/create` | Customer | Fix; only after delivery of that product |
+| GET | `/api/reviews/product/:productId` | Public | Fix; hide reviewers' private details |
+| POST | `/api/ratings/create` | Customer | Was GET; one rating per customer |
+| GET | `/api/ratings/product/:productId` | Public | Was PUT; return average and count |
+
+## Stage B: test in Postman
+
+One folder per section, in the same order as steps 2 to 9. Each request checks its own result, and tokens and ids are saved automatically. Every section covers normal use, bad input, no login and wrong user.
+
+It ends with one full run: sign up, find a product, add to cart, add an address, order, pay, ship, deliver, review.
+
+## Stage C: new frontend
+
+1. Agree the design system (colours, type, components) and the code structure.
+2. Build the shared parts: API client, login state, layout, components.
+3. Connect the customer pages: login, products, product detail, cart, checkout, orders, reviews.
+4. Connect the admin pages: products, orders and delivery, users.
+5. Test the full journey in the browser, on desktop and mobile.
+
+## Stage D: add-ons
+
+These start only after the basic flow works end to end. The order is a suggestion and can change.
+
+| # | Add-on | Depends on |
+| --- | --- | --- |
+| 1 | Email service: order confirmation and delivery updates | An email provider |
+| 2 | Password reset and email verification | 1 |
+| 3 | Wishlist | |
+| 4 | Coupons and offers | |
+| 5 | Returns, replacements and refunds after delivery | Razorpay refunds |
+| 6 | Product image upload | An image storage provider |
+| 7 | Invoice PDF | |
+| 8 | Admin sales dashboard and low-stock alerts | |
+| 9 | Google login | A Google developer account |
+| 10 | Courier integration with live tracking | A courier account |
+| 11 | SMS or WhatsApp updates | A messaging provider |
+| 12 | Recently viewed and recommended products | |
+
+## Agreed choices
+
+| Topic | Choice | Why |
+| --- | --- | --- |
+| Payment | Cash on delivery and Razorpay | The full flow can be tested before Razorpay keys are ready |
+| Response format | Change it for all routes | The current website, including its login, stops working until Stage C, but it is being replaced |
+| Delivery | Admin updates each status by hand | No courier account is needed; one can be added later |
+
+## Needed from the owner
+
+- New Razorpay **test** keys before step 7.
