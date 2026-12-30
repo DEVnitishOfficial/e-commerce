@@ -4,6 +4,7 @@ import {
   deleteProduct,
   findProductById,
   getAllProducts,
+  getFilterValues,
   updateProduct,
 } from "../services/product.service.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -35,11 +36,16 @@ const getAllProduct = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Products fetched", data: await getAllProducts(req.query) });
 });
 
+const getFilters = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Filters fetched", data: await getFilterValues(req.query) });
+});
+
 export {
   createProducts,
   deleteProducts,
   updateProducts,
   findProductByIds,
   getAllProduct,
+  getFilters,
   createMultipleProducts,
 };

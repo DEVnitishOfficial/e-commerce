@@ -5,13 +5,16 @@ import { paginationSchema, sizeName } from "./common.js";
 const text = (min, max) => z.string().trim().min(min).max(max);
 const rupees = z.number().int("must be in whole rupees").min(1).max(10_000_000);
 
+// Only https, so a link can never run a script.
+const photo = z.url({ protocol: /^https$/, error: "must be an https link" }).max(2000);
+
 const fields = {
   title: text(3, 200),
   description: text(10, 5000),
   brand: text(1, 100),
   color: text(1, 50),
-  // Only https, so a link can never run a script.
-  imageUrl: z.url({ protocol: /^https$/, error: "must be an https link" }).max(2000),
+  imageUrl: photo,
+  images: z.array(photo).max(8),
   price: rupees,
   discountedPrice: rupees,
   sizes: z
@@ -25,7 +28,7 @@ const fields = {
 };
 
 const createProductSchema = z
-  .strictObject({ ...fields, discountedPrice: rupees.optional() })
+  .strictObject({ ...fields, images: fields.images.default([]), discountedPrice: rupees.optional() })
   .refine(({ price, discountedPrice }) => discountedPrice === undefined || discountedPrice <= price, {
     path: ["discountedPrice"],
     message: "cannot be higher than the price",
@@ -68,6 +71,7 @@ const checkPriceRange = (schema) =>
 
 const listProductsSchema = checkPriceRange(filters);
 const searchProductsSchema = checkPriceRange(filters.extend({ query: text(2, 100) }));
+const filterValuesSchema = checkPriceRange(filters.extend({ query: optional(text(2, 100)) }));
 
 export {
   createProductSchema,
@@ -75,4 +79,5 @@ export {
   updateProductSchema,
   listProductsSchema,
   searchProductsSchema,
+  filterValuesSchema,
 };

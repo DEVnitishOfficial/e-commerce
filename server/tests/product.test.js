@@ -123,6 +123,54 @@ describe("search", () => {
   });
 });
 
+describe("filter values", () => {
+  const values = async (query) => {
+    const response = await api("GET", `/api/products/filters?${query}`);
+    assert.equal(response.status, 200, `${query} ${JSON.stringify(response.body)}`);
+    return response.body.data;
+  };
+  const named = (list) => Object.fromEntries(list.map(({ name, path, count }) => [name ?? path, count]));
+
+  it("lists what the shop has, with sizes in a natural order", async () => {
+    const data = await values("");
+    assert.deepEqual(named(data.categories), {
+      "men/accessories/watches": 1, "men/clothing/kurtas": 2, "men/clothing/shirts": 1, "women/accessories/watches": 1,
+    });
+    assert.deepEqual(named(data.colors), { Black: 1, Blue: 1, Gold: 1, Green: 2 });
+    assert.deepEqual(data.sizes.map(({ name }) => name), ["S", "M", "ONE SIZE"]);
+    assert.deepEqual(data.price, { min: 499, max: 5000 });
+    assert.equal(data.maxDiscount, 66);
+  });
+
+  it("promises exactly as many products as each filter then shows", async () => {
+    for (const base of ["", "category=men", "stock=in_stock", "minPrice=600&size=M", "color=green&minDiscount=20"]) {
+      const data = await values(base);
+      const without = (key) => base.split("&").filter((part) => part && !part.startsWith(key)).join("&");
+      for (const [key, choices] of [["category", data.categories], ["color", data.colors], ["size", data.sizes]]) {
+        for (const { name, path, count } of choices) {
+          const query = `${without(key)}&${key}=${name ?? path}`;
+          assert.equal((await list(query)).totalItems, count, query);
+        }
+      }
+    }
+  });
+
+  it("ignores a filter's own value but follows the others", async () => {
+    const data = await values("color=blue&maxPrice=1000");
+    assert.deepEqual(named(data.colors), { Blue: 1, Gold: 1, Green: 2 });
+    assert.deepEqual(named(data.categories), { "men/clothing/shirts": 1 });
+    assert.deepEqual(data.price, { min: 900, max: 900 });
+  });
+
+  it("follows the search text, and is empty when nothing matches", async () => {
+    assert.deepEqual(named((await values("query=kurtas")).colors), { Green: 2 });
+    const nothing = { categories: [], colors: [], sizes: [], price: null, maxDiscount: 0 };
+    assert.deepEqual(await values("query=nothing"), nothing);
+    assert.deepEqual(await values("query=.*"), nothing);
+    assert.equal((await api("GET", "/api/products/filters?color[$ne]=x")).status, 400);
+  });
+});
+
 describe("categories", () => {
   const paths = (tree) => tree.flatMap(({ path, children }) => [path, ...paths(children)]);
 
@@ -171,6 +219,8 @@ describe("admin changes", () => {
       [{ sizes: [] }, "sizes"], [{ sizes: [{ name: "M", quantity: 1 }, { name: "m", quantity: 1 }] }, "sizes"],
       [{ sizes: [{ name: "M", quantity: -1 }] }, "sizes.0.quantity"],
       [{ imageUrl: "javascript:alert(1)" }, "imageUrl"], [{ imageUrl: "http://example.com/a.jpg" }, "imageUrl"],
+      [{ images: ["javascript:alert(1)"] }, "images.0"],
+      [{ images: Array(9).fill("https://example.com/a.jpg") }, "images"],
       [{ category: ["Men"] }, "category"], [{ category: ["Men", "!!!", "X"] }, "category.1"],
       [{ discountPercent: 99 }, "body"],
     ];
@@ -191,6 +241,16 @@ describe("admin changes", () => {
     const { data } = (await create({ discountedPrice: undefined })).body;
     assert.deepEqual([data.discountedPrice, data.discountPercent], [1000, 0]);
     await remove(data._id);
+  });
+
+  it("keeps extra photos in order, and starts without any", async () => {
+    const { _id, images } = (await create()).body.data;
+    assert.deepEqual(images, []);
+    const photos = ["https://example.com/b.jpg", "https://example.com/c.jpg"];
+    assert.deepEqual((await edit(_id, { images: photos })).body.data.images, photos);
+    assert.deepEqual((await edit(_id, { price: 1200 })).body.data.images, photos);
+    assert.deepEqual((await edit(_id, { images: [] })).body.data.images, []);
+    await remove(_id);
   });
 
   it("edits only what was sent and recalculates the rest", async () => {

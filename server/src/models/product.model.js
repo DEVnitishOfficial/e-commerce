@@ -7,6 +7,8 @@ const productSchema = new mongoose.Schema(
     brand: { type: String, required: true },
     color: { type: String, required: true },
     imageUrl: { type: String, required: true },
+    // More photos for the product page, shown after imageUrl.
+    images: [String],
     // Whole rupees.
     price: { type: Number, required: true, min: 1 },
     discountedPrice: { type: Number, required: true, min: 1 },

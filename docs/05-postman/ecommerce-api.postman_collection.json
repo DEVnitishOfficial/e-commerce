@@ -1693,6 +1693,56 @@
           "response": []
         },
         {
+          "name": "Filter values",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data } = pm.response.json();",
+                  "pm.test(\"Shows colours, sizes and categories with counts\", () => { for (const list of [data.colors, data.sizes, data.categories]) { pm.expect(list).to.be.an(\"array\").that.is.not.empty; list.forEach(({ count }) => pm.expect(count).to.be.above(0)); } });",
+                  "pm.test(\"Shows the price range\", () => pm.expect(data.price.min).to.be.at.most(data.price.max));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/filters?category=postman/testing&color=green&stock=in_stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "filters"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "postman/testing"
+                },
+                {
+                  "key": "color",
+                  "value": "green"
+                },
+                {
+                  "key": "stock",
+                  "value": "in_stock"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Get one product",
           "event": [
             {
