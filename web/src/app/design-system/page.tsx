@@ -25,8 +25,8 @@ const colours = [
   { name: "Indigo wash", className: "bg-indigo-wash", use: "Information" },
   { name: "Marigold", className: "bg-marigold", use: "Offers, and actions on indigo" },
   { name: "Marigold wash", className: "bg-marigold-wash", use: "Warm sections, warnings" },
-  { name: "Madder", className: "bg-madder", use: "Sale prices and errors" },
-  { name: "Leaf", className: "bg-leaf", use: "Success" },
+  { name: "Madder", className: "bg-madder", use: "Errors and the Sale link" },
+  { name: "Leaf", className: "bg-leaf", use: "Savings and success" },
 ];
 
 const type = [
@@ -157,7 +157,7 @@ export default function DesignSystemPage() {
         </div>
         <div className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
           <Price price={1999} discountedPrice={1999} />
-          <Price price={4299} discountedPrice={3439} />
+          <Price price={4299} discountedPrice={3439} discountPercent={20} />
           <Rating average={4.6} count={18} />
         </div>
       </Part>

@@ -139,12 +139,19 @@
 @utility page-gutter {
   margin-inline: auto;
   width: 100%;
-  max-width: 90rem;
-  padding-inline: clamp(1rem, 4vw, 3rem);
+  max-width: 96rem;
+  padding-inline: clamp(0.75rem, 2vw, 1.75rem);
 }
 
 @utility section-gap {
   padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+/* A white block on the grey page. The home page and lists are built from these. */
+@utility panel {
+  background: var(--color-white);
+  border-radius: var(--radius-md);
+  padding: clamp(1rem, 1.6vw, 1.5rem);
 }
 
 /* The selvedge: the finished edge of woven cloth, with one coloured thread running through it. */
@@ -177,5 +184,13 @@
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

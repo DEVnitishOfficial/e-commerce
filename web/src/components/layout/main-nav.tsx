@@ -3,14 +3,14 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { NavigationMenu } from "radix-ui";
-import { saleLink, sections } from "./navigation";
+import { quickLinks, saleLink, sections } from "./navigation";
 
 const topLink =
-  "flex h-11 items-center rounded-sm px-3.5 font-medium transition-colors hover:bg-mist data-[state=open]:bg-mist";
+  "flex h-10 items-center rounded-sm px-3 type-small font-semibold transition-colors hover:bg-mist data-[state=open]:bg-mist";
 
 export function MainNav() {
   return (
-    <NavigationMenu.Root aria-label="Shop" className="relative z-10 hidden lg:block">
+    <NavigationMenu.Root aria-label="Shop" className="relative z-10 -ml-3">
       <NavigationMenu.List className="flex">
         {sections.map((section) => (
           <NavigationMenu.Item key={section.label} className="relative">
@@ -40,6 +40,15 @@ export function MainNav() {
                 ))}
               </ul>
             </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        ))}
+        {quickLinks.map((link) => (
+          <NavigationMenu.Item key={link.href}>
+            <NavigationMenu.Link asChild>
+              <Link href={link.href} className={topLink}>
+                {link.label}
+              </Link>
+            </NavigationMenu.Link>
           </NavigationMenu.Item>
         ))}
         <NavigationMenu.Item>

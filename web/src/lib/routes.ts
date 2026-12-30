@@ -2,7 +2,13 @@
 export const routes = {
   home: "/",
   products: (
-    filters: { category?: string; sort?: "newest" | "discount"; minDiscount?: number } = {},
+    filters: {
+      query?: string;
+      category?: string;
+      sort?: "newest" | "discount";
+      minDiscount?: number;
+      maxPrice?: number;
+    } = {},
   ) => {
     const query = new URLSearchParams();
     for (const [key, value] of Object.entries(filters)) {
@@ -11,7 +17,6 @@ export const routes = {
     return query.size ? `/products?${query}` : "/products";
   },
   product: (id: string) => `/products/${id}`,
-  search: "/search",
   cart: "/cart",
   account: "/account",
   orders: "/account/orders",

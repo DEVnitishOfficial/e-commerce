@@ -1,42 +1,48 @@
-import { Search, ShoppingBag, User } from "lucide-react";
+import { Package, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
 import { Logo } from "./logo";
 import { MainNav } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
+import { SearchForm } from "./search-form";
 
 const actions = [
-  { label: "Search", href: routes.search, icon: Search, className: "" },
-  { label: "My account", href: routes.account, icon: User, className: "max-sm:hidden" },
-  { label: "Shopping bag", href: routes.cart, icon: ShoppingBag, className: "" },
+  { label: "Account", href: routes.account, icon: User, className: "" },
+  { label: "Orders", href: routes.orders, icon: Package, className: "max-lg:hidden" },
+  { label: "Bag", href: routes.cart, icon: ShoppingBag, className: "" },
 ];
 
 export function Header() {
   return (
-    <>
-      <aside aria-label="Delivery and payment">
-        <p className="on-dark bg-indigo-deep px-4 pt-2 pb-1.5 text-center type-caption font-medium text-white">
-          Free delivery on every order. Pay in cash when it arrives.
-        </p>
-        <div aria-hidden className="selvedge" />
-      </aside>
-      <header className="sticky top-0 z-30 border-b border-line bg-white">
-        <div className="page-gutter flex h-17 items-center gap-2 lg:gap-8">
+    <header className="sticky top-0 z-30">
+      <div className="on-dark bg-indigo-deep text-white">
+        <div className="page-gutter flex flex-wrap items-center gap-x-2 pb-3 md:h-17 md:flex-nowrap md:gap-x-6 md:pb-0">
           <MobileMenu />
-          <Logo />
-          <MainNav />
-          <div className="-mr-3 ml-auto flex">
+          <Logo className="max-md:py-4" />
+          <SearchForm className="order-last w-full md:order-none md:w-auto md:flex-1 lg:mx-4" />
+          <nav aria-label="Shortcuts" className="-mr-2 flex max-md:ml-auto">
             {actions.map(({ label, href, icon: Icon, className }) => (
-              <Button key={label} asChild variant="quiet" size="icon" className={className}>
-                <Link href={href} aria-label={label}>
-                  <Icon aria-hidden />
-                </Link>
-              </Button>
+              <Link
+                key={label}
+                href={href}
+                className={`flex h-11 items-center gap-2 rounded-sm px-2.5 font-medium transition-colors hover:bg-white/12 lg:px-3 ${className}`}
+              >
+                <Icon aria-hidden className="size-5.5" />
+                <span className="max-md:sr-only">{label}</span>
+              </Link>
             ))}
-          </div>
+          </nav>
         </div>
-      </header>
-    </>
+        <div aria-hidden className="selvedge" />
+      </div>
+      <div className="border-b border-line bg-white max-lg:hidden">
+        <div className="page-gutter flex h-12 items-center justify-between">
+          <MainNav />
+          <p className="type-small text-ink-soft max-xl:hidden">
+            Free delivery on every order. Pay in cash when it arrives.
+          </p>
+        </div>
+      </div>
+    </header>
   );
 }

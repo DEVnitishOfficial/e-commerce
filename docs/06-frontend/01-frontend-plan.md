@@ -1,6 +1,6 @@
 # Frontend plan
 
-Goal: a shop that a client in India or abroad can open and think, "I want this for my business." It must look consistent, load fast, work on any phone, and handle errors as carefully as the normal case.
+Goal: a shop that a client in India or abroad can open and think, "I want this for my business." It has the range and speed of use of large marketplaces such as Amazon and Flipkart. It must look consistent, load fast, work on any phone, and handle errors as carefully as the normal case.
 
 The new website lives in `web/`. The old one in `client/` stays until step 19, then we delete it.
 

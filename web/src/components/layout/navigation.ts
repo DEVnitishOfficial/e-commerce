@@ -16,8 +16,10 @@ export const sections: NavSection[] = [
       category("Dresses", "women/clothing/dresses"),
       category("Tops", "women/clothing/tops"),
       category("Trousers", "women/clothing/trousers"),
+      category("Jeans", "women/clothing/jeans"),
       category("Coats", "women/clothing/coats"),
       category("Sarees", "women/ethnic-wear/sarees"),
+      category("Kurta sets", "women/ethnic-wear/kurta-sets"),
       category("Anarkalis", "women/ethnic-wear/anarkalis"),
     ],
   },
@@ -36,7 +38,9 @@ export const sections: NavSection[] = [
     ...category("Accessories", "accessories"),
     links: [
       category("Shoes", "accessories/footwear/shoes"),
+      category("Boots", "accessories/footwear/boots"),
       category("Heels", "accessories/footwear/heels"),
+      category("Handbags", "accessories/carry/handbags"),
       category("Backpacks", "accessories/carry/backpacks"),
       category("Watches", "accessories/extras/watches"),
       category("Sunglasses", "accessories/extras/sunglasses"),
@@ -48,3 +52,11 @@ export const saleLink: NavLink = {
   label: "Sale",
   href: routes.products({ sort: "discount", minDiscount: 1 }),
 };
+
+/** Shortcuts beside the menus in the header. */
+export const quickLinks: NavLink[] = [
+  { label: "New arrivals", href: routes.products({ sort: "newest" }) },
+  category("Ethnic wear", "women/ethnic-wear"),
+  category("Footwear", "accessories/footwear"),
+  { label: "Under ₹2,500", href: routes.products({ maxPrice: 2500 }) },
+];

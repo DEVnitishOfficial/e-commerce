@@ -6,7 +6,7 @@ import { Accordion, Dialog } from "radix-ui";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/lib/routes";
-import { saleLink, sections } from "./navigation";
+import { quickLinks, saleLink, sections } from "./navigation";
 
 const row = "flex min-h-13 w-full items-center justify-between type-h3";
 
@@ -17,7 +17,12 @@ export function MobileMenu() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <Button variant="quiet" size="icon" aria-label="Open menu" className="-ml-3 lg:hidden">
+        <Button
+          variant="quiet"
+          size="icon"
+          aria-label="Open menu"
+          className="-ml-2 text-white enabled:hover:bg-white/12 lg:hidden"
+        >
           <Menu aria-hidden />
         </Button>
       </Dialog.Trigger>
@@ -77,6 +82,16 @@ export function MobileMenu() {
             >
               {saleLink.label}
             </Link>
+            {quickLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={close}
+                className={`${row} border-b border-line`}
+              >
+                {link.label}
+              </Link>
+            ))}
             <Link href={routes.account} onClick={close} className={`${row} border-b border-line`}>
               My account
             </Link>

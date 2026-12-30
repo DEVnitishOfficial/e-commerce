@@ -4,7 +4,15 @@ These rules keep every page looking like the same shop. See them live at `http:/
 
 ## The idea
 
-The shop sells cloth, so the design comes from cloth: indigo dye, marigold and madder red, square-cut edges, and stitched lines. Product photos bring most of the colour, so the page around them stays white and quiet.
+The shop sells cloth, so the design comes from cloth: indigo dye, marigold and madder red, square-cut edges, and stitched lines. The layout follows large marketplaces such as Amazon and Flipkart: search first, many ways in, and a lot to see without feeling crowded.
+
+## Page layout
+
+- **Header:** indigo, always visible, with a large search bar. Under it, menus and shortcuts. On phones the search bar gets its own row.
+- **Page:** light grey (`mist`) with white blocks (`panel`) on it. Gaps between blocks are 12 to 16 px, so more products fit on the screen.
+- **Home:** category photos, highlights, offers, collections, then more product rows.
+- **Product rows** scroll sideways. Fingers swipe, and a mouse gets arrow buttons.
+- The highlights move only when the visitor moves them. Moving banners hide what people are reading.
 
 ## Colour
 
@@ -22,8 +30,8 @@ Colours are defined once, in [globals.css](../../web/src/app/globals.css). Tailw
 | `indigo-wash` | `#E8E9F8` | Information |
 | `marigold` | `#F5AE1B` | Offers, and actions on indigo |
 | `marigold-wash` | `#FEF2D5` | Warm sections, warnings |
-| `madder`, `madder-wash` | `#B0202C`, `#FBE9EA` | Sale prices, errors |
-| `leaf`, `leaf-wash` | `#1B6843`, `#E4F3EB` | Success |
+| `madder`, `madder-wash` | `#B0202C`, `#FBE9EA` | Errors, the Sale link |
+| `leaf`, `leaf-wash` | `#1B6843`, `#E4F3EB` | Savings, success |
 
 - One main action in each area. Only that one is indigo.
 - Marigold never carries white text.
@@ -60,7 +68,7 @@ Headings use sentence case, never all capitals.
 
 ## Space and shape
 
-- Spacing uses Tailwind's 4 px steps. `page-gutter` sets the page edges and `section-gap` the space between sections.
+- Spacing uses Tailwind's 4 px steps. `page-gutter` sets the page edges and `panel` the white blocks.
 - Corners are 2 px on controls and 4 px on photos.
 - Only things that float above the page have a shadow. Cards have no border or shadow.
 - Product photos are always 4:5.
@@ -85,13 +93,14 @@ Headings use sentence case, never all capitals.
 | `Button` | `primary`, `secondary`, `quiet`, `danger`, and `accent` for indigo backgrounds. `loading` also blocks a second click |
 | `Field` | Label, hint and error are connected for screen readers. Optional fields say so |
 | `Badge` | Status and offers |
-| `Price` | Sale price in madder, old price crossed out, both explained to screen readers |
+| `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
 | `Rating` | Hidden until there is a rating |
 | `Message` | Empty, missing and error states, always with a next step where one exists |
 | `Skeleton` | Same shape as what is loading, so the page does not jump |
 | `SmartImage` | Replaces a photo that fails to load |
 | `SizePicker` | Sold-out sizes stay visible but cannot be chosen |
-| `ProductCard` | One link per card. It shows one label at most: sold out, then discount, then low stock |
+| `ProductCard` | One link per card. The photo carries a label only for sold out or low stock |
+| `Rail` | A row that scrolls sideways, with arrow buttons |
 
 ## Words
 

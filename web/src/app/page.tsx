@@ -1,26 +1,44 @@
 import { saleLink } from "@/components/layout/navigation";
-import { Festive } from "@/features/home/festive";
-import { Hero } from "@/features/home/hero";
-import { ProductSection } from "@/features/home/product-section";
+import { CategoryTiles } from "@/features/home/category-tiles";
+import { Collections } from "@/features/home/collections";
+import { HeroCarousel } from "@/features/home/hero-carousel";
+import { ProductRow } from "@/features/home/product-row";
+import { Promises } from "@/features/home/promises";
 import { routes } from "@/lib/routes";
+import { site } from "@/lib/site";
+
+const BUDGET = 2500;
 
 export default function HomePage() {
   return (
-    <>
-      <Hero />
-      <ProductSection
-        title="New arrivals"
-        link={{ label: "See everything new", href: routes.products({ sort: "newest" }) }}
-        filters={{ sort: "newest", stock: "in_stock" }}
-        count={8}
-      />
-      <Festive />
-      <ProductSection
-        title="On sale now"
-        link={{ label: "See the whole sale", href: saleLink.href }}
-        filters={{ sort: "discount", minDiscount: 1, stock: "in_stock" }}
-        count={4}
-      />
-    </>
+    <div className="bg-mist pb-8">
+      <h1 className="sr-only">{site.name}: clothing and accessories</h1>
+      <CategoryTiles />
+      <div className="page-gutter space-y-3 pt-3 lg:space-y-4 lg:pt-4">
+        <HeroCarousel />
+        <ProductRow
+          title="Best offers"
+          href={saleLink.href}
+          filters={{ sort: "discount", minDiscount: 1 }}
+        />
+        <Collections />
+        <ProductRow
+          title="New arrivals"
+          href={routes.products({ sort: "newest" })}
+          filters={{ sort: "newest" }}
+        />
+        <ProductRow
+          title="Under ₹2,500"
+          href={routes.products({ maxPrice: BUDGET })}
+          filters={{ sort: "price_low", maxPrice: BUDGET }}
+        />
+        <ProductRow
+          title="Festive picks"
+          href={routes.products({ category: "women/ethnic-wear" })}
+          filters={{ category: "women/ethnic-wear" }}
+        />
+        <Promises />
+      </div>
+    </div>
   );
 }

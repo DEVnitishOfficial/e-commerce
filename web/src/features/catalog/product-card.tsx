@@ -11,8 +11,6 @@ const LOW_STOCK = 6;
 
 function CardBadge({ product }: { product: Product }) {
   if (product.quantity === 0) return <Badge className="bg-white">Sold out</Badge>;
-  if (product.discountPercent > 0)
-    return <Badge tone="offer">{product.discountPercent}% off</Badge>;
   if (product.quantity <= LOW_STOCK)
     return <Badge className="bg-white">Only {product.quantity} left</Badge>;
   return null;
@@ -32,7 +30,7 @@ export function ProductCard({ product }: { product: Product }) {
           <CardBadge product={product} />
         </div>
       </div>
-      <h3 className="mt-3 leading-snug font-medium">
+      <h3 className="mt-3 line-clamp-2 leading-snug font-medium">
         {/* The link covers the whole card, but is read out as the product's name only. */}
         <Link
           href={routes.product(product._id)}
@@ -41,10 +39,14 @@ export function ProductCard({ product }: { product: Product }) {
           {product.title}
         </Link>
       </h3>
-      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3">
-        <Price price={product.price} discountedPrice={product.discountedPrice} />
-        <Rating average={product.averageRating} count={product.ratingCount} />
-      </div>
+      <Rating average={product.averageRating} count={product.ratingCount} />
+      <Price
+        price={product.price}
+        discountedPrice={product.discountedPrice}
+        discountPercent={product.discountPercent}
+        className="mt-1"
+      />
+      <p className="mt-0.5 type-caption text-ink-soft">Free delivery</p>
     </article>
   );
 }

@@ -6,6 +6,8 @@ export type ProductFilters = {
   category?: string;
   sort?: "newest" | "price_low" | "price_high" | "discount";
   minDiscount?: number;
+  minPrice?: number;
+  maxPrice?: number;
   stock?: "in_stock" | "out_of_stock";
   pageNumber?: number;
   pageSize?: number;
