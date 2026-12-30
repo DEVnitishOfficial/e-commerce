@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-// Prices are not stored here. They are read from the product each time, so the cart is never out of date.
+// Customers always pay the product's current price, so the cart is never out of date.
 const cartSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "users", required: true, unique: true },
@@ -9,6 +9,8 @@ const cartSchema = new mongoose.Schema(
         product: { type: mongoose.Schema.Types.ObjectId, ref: "products", required: true },
         size: { type: String, required: true },
         quantity: { type: Number, required: true, min: 1 },
+        // What one cost when the customer last changed this item. Only for telling them that it changed.
+        seenPrice: { type: Number },
       },
     ],
   },

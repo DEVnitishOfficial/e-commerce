@@ -29,7 +29,7 @@ const findIssue = (stock, quantity) => {
   return stock < quantity ? "NOT_ENOUGH_STOCK" : null;
 };
 
-const toPublicItem = ({ _id, size, quantity, product: productId }, product) => {
+const toPublicItem = ({ _id, size, quantity, seenPrice, product: productId }, product) => {
   const stock = stockOf(product, size);
   return {
     _id,
@@ -50,6 +50,8 @@ const toPublicItem = ({ _id, size, quantity, product: productId }, product) => {
     maxQuantity: Math.min(stock ?? 0, MAX_QUANTITY),
     price: (product?.price ?? 0) * quantity,
     discountedPrice: (product?.discountedPrice ?? 0) * quantity,
+    // Set only when the price of one is different now.
+    previousPrice: product && seenPrice !== product.discountedPrice ? (seenPrice ?? null) : null,
     issue: findIssue(stock, quantity),
   };
 };
@@ -88,12 +90,18 @@ const changeCart = (userId, change) =>
     return priceCart(cart, session);
   });
 
-const checkQuantity = async (productId, size, quantity, session) => {
-  const stock = stockOf(await Product.findById(productId).session(session), size);
+// Returns the product. "inCart" is how many the customer already had before adding more.
+const checkQuantity = async (productId, size, quantity, session, inCart = 0) => {
+  const product = await Product.findById(productId).session(session);
+  const stock = stockOf(product, size);
   if (stock === null) throw new AppError(409, "This product or size is no longer available");
   if (stock === 0) throw new AppError(409, "This size is out of stock");
   if (quantity > MAX_QUANTITY) throw new AppError(409, `You can buy up to ${MAX_QUANTITY} of each item`);
-  if (quantity > stock) throw new AppError(409, `Only ${stock} left in stock`);
+  if (quantity > stock) {
+    const reason = inCart ? `, and you already have ${inCart} in your bag` : "";
+    throw new AppError(409, `Only ${stock} left in stock${reason}`);
+  }
+  return product;
 };
 
 const findItem = (cart, itemId) => {
@@ -106,20 +114,21 @@ const addCartItem = (userId, { productId, size, quantity }) =>
   changeCart(userId, async (cart, session) => {
     const existing = cart.items.find((item) => item.product.equals(productId) && item.size === size);
     if (!existing && cart.items.length >= MAX_ITEMS) {
-      throw new AppError(409, `Your cart can hold up to ${MAX_ITEMS} different items`);
+      throw new AppError(409, `Your bag can hold up to ${MAX_ITEMS} different items`);
     }
 
-    const newQuantity = (existing?.quantity ?? 0) + quantity;
-    await checkQuantity(productId, size, newQuantity, session);
-    if (existing) existing.quantity = newQuantity;
-    else cart.items.push({ product: productId, size, quantity });
+    const inCart = existing?.quantity ?? 0;
+    const newQuantity = inCart + quantity;
+    const { discountedPrice: seenPrice } = await checkQuantity(productId, size, newQuantity, session, inCart);
+    if (existing) existing.set({ quantity: newQuantity, seenPrice });
+    else cart.items.push({ product: productId, size, quantity, seenPrice });
   });
 
 const updateCartItem = (userId, itemId, { quantity }) =>
   changeCart(userId, async (cart, session) => {
     const item = findItem(cart, itemId);
-    await checkQuantity(item.product, item.size, quantity, session);
-    item.quantity = quantity;
+    const { discountedPrice: seenPrice } = await checkQuantity(item.product, item.size, quantity, session);
+    item.set({ quantity, seenPrice });
   });
 
 const removeCartItem = (userId, itemId) =>
