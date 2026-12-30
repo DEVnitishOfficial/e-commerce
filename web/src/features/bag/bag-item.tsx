@@ -17,9 +17,10 @@ type BagItemRowProps = {
   /** Why the last change to this item did not work. */
   problem: string | undefined;
   onChange: (quantity: number) => void;
+  onRemove: () => void;
 };
 
-export function BagItemRow({ item, problem, onChange }: BagItemRowProps) {
+export function BagItemRow({ item, problem, onChange, onRemove }: BagItemRowProps) {
   const { product, size, quantity, maxQuantity, issue } = item;
   const known = product.title !== undefined;
   const title = known ? product.title : "A product we no longer sell";
@@ -70,11 +71,7 @@ export function BagItemRow({ item, problem, onChange }: BagItemRowProps) {
               onChange={onChange}
             />
           )}
-          <Button
-            variant="quiet"
-            className={cn("px-3", !canBuySome && "-ml-3")}
-            onClick={() => onChange(0)}
-          >
+          <Button variant="quiet" className={cn("px-3", !canBuySome && "-ml-3")} onClick={onRemove}>
             Remove <span className="sr-only">{title}</span>
           </Button>
         </div>

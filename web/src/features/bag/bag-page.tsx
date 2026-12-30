@@ -67,12 +67,23 @@ export function BagPage() {
 const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 
+type Removed = {
+  item: BagItem;
+  /** The place it had in the list. */
+  index: number;
+  /** Tells whether the removal worked, once that is known. */
+  done: Promise<boolean>;
+  undoing?: boolean;
+  problem?: string;
+};
+
 function FilledBag({ bag, className }: { bag: Bag; className: string }) {
   const change = useChangeItem();
   const add = useAddItem();
   const [problems, setProblems] = useState<Record<string, string>>({});
-  /** The last removed item, with the place it had, so it can be put back. */
-  const [removed, setRemoved] = useState<{ item: BagItem; index: number; problem?: string }>();
+  /** The last removed item, so it can be put back. */
+  const [removed, setRemoved] = useState<Removed>();
+  const lastChange = useRef(new Map<string, object>());
 
   // Next.js keeps this page in memory after leaving it. Old messages must not stay in it.
   useEffect(
@@ -83,25 +94,45 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
     [],
   );
 
-  const changeItem = async (item: BagItem, index: number, quantity: number) => {
-    setProblems((all) => ({ ...all, [item._id]: "" }));
-    if (quantity === 0) setRemoved({ item, index });
+  const showProblem = (itemId: string, problem: string) =>
+    setProblems((all) => ({ ...all, [itemId]: problem }));
+
+  // Another item may have been removed in the meantime. Its row must stay as it is.
+  const updateRemoved = (itemId: string, update: Partial<Removed> | undefined) =>
+    setRemoved((last) => (last?.item._id === itemId ? update && { ...last, ...update } : last));
+
+  /** Gives back whether it worked. */
+  const changeItem = async ({ _id: itemId }: BagItem, quantity: number) => {
+    const thisChange = {};
+    lastChange.current.set(itemId, thisChange);
+    showProblem(itemId, "");
     try {
-      await change.mutateAsync({ itemId: item._id, quantity });
+      await change({ itemId, quantity });
+      return true;
     } catch (error) {
-      setProblems((all) => ({ ...all, [item._id]: messageOf(error) }));
-      // The item is back in the list, so there is nothing to undo.
-      if (quantity === 0) setRemoved((last) => (last?.item._id === item._id ? undefined : last));
+      // A newer change to the same item has its own result.
+      if (lastChange.current.get(itemId) === thisChange) showProblem(itemId, messageOf(error));
+      return false;
     }
   };
 
-  const undo = async ({ item, index }: { item: BagItem; index: number }) => {
+  const removeItem = async (item: BagItem, index: number) => {
+    const done = changeItem(item, 0);
+    setRemoved({ item, index, done });
+    // The item is back in the list, so there is nothing to undo.
+    if (!(await done)) updateRemoved(item._id, undefined);
+  };
+
+  const undo = async ({ item, done }: Removed) => {
+    updateRemoved(item._id, { undoing: true, problem: undefined });
+    // Adding it while it is still in the bag would double it.
+    if (!(await done)) return;
     const { product, size, quantity } = item;
     try {
-      await add.mutateAsync({ productId: product._id, size, quantity });
-      setRemoved(undefined);
+      await add({ productId: product._id, size, quantity });
+      updateRemoved(item._id, undefined);
     } catch (error) {
-      setRemoved({ item, index, problem: messageOf(error) });
+      updateRemoved(item._id, { undoing: false, problem: messageOf(error) });
     }
   };
 
@@ -111,7 +142,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
         key={removed.item._id}
         item={removed.item}
         problem={removed.problem}
-        loading={add.isPending}
+        loading={removed.undoing ?? false}
         onUndo={() => void undo(removed)}
       />
     </li>
@@ -156,7 +187,8 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
                     <BagItemRow
                       item={item}
                       problem={problems[item._id]}
-                      onChange={(quantity) => void changeItem(item, index, quantity)}
+                      onChange={(quantity) => void changeItem(item, quantity)}
+                      onRemove={() => void removeItem(item, index)}
                     />
                   </li>
                 </Fragment>

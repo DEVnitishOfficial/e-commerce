@@ -80,6 +80,9 @@ const inTurn = async <T>(work: () => Promise<T>): Promise<T> => {
   return turn;
 };
 
+/** Marks the login of this moment, for a request that is sent later. See "forLogin" in sessionApi. */
+export const currentLogin = () => login;
+
 /** For requests that change the login cookie, such as logging in. */
 export const cookieApi = <T>(path: string, options: RequestOptions): Promise<T> =>
   inTurn(() => api<T>(path, { ...options, withCookie: true }));
@@ -124,9 +127,13 @@ const currentToken = async () => {
 /**
  * Calls the API as the logged-in customer, and renews the login when needed. An answer counts only for the
  * login that asked for it. Otherwise one customer's data could reach the next one at this computer.
+ * "forLogin" is for requests that waited in a queue: they are not sent when the login has changed.
  */
-export async function sessionApi<T>(path: string, options: ApiOptions = {}): Promise<T> {
-  const before = login;
+export async function sessionApi<T>(
+  path: string,
+  { forLogin: before = login, ...options }: ApiOptions & { forLogin?: number } = {},
+): Promise<T> {
+  checkSameLogin(before);
   const send = async (token: string) => {
     checkSameLogin(before);
     const call = options.withCookie ? cookieApi<T> : api<T>;

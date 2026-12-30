@@ -5,9 +5,9 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useUser, userKey, type User } from "@/features/account/user";
-import { sessionApi } from "@/lib/api/session";
+import { currentLogin, sessionApi } from "@/lib/api/session";
 import { applyChanges, type Bag, type BagChange } from "./bag";
 
 // Each customer has their own entry, so nobody can see the bag of the last one.
@@ -36,7 +36,8 @@ export function useBag() {
   return {
     data,
     isVisitor: user.data === null,
-    isError: user.isError || (bag.isError && !data),
+    // A failed update does not matter while we still have what was loaded before.
+    isError: !data && ((user.isError && !user.data) || bag.isError),
     isFetching: user.isFetching || bag.isFetching,
     refetch: () => void (user.data ? bag.refetch() : user.refetch()),
   };
@@ -54,28 +55,44 @@ const saveBag = (queries: QueryClient, bag: Bag) => {
 const reloadBag = (queries: QueryClient) =>
   void queries.invalidateQueries({ queryKey: currentKey(queries) });
 
+type NewItem = { productId: string; size: string; quantity?: number };
+// A change can wait behind another one. It must never be sent for a customer who logged in meanwhile.
+type Queued<T> = T & { forLogin: number };
+
 export function useAddItem() {
   const queries = useQueryClient();
-  return useMutation({
+  const { mutateAsync } = useMutation({
     scope,
-    mutationFn: (item: { productId: string; size: string; quantity?: number }) =>
-      sessionApi<Bag>("/api/cart/add", { method: "PUT", body: item }),
+    mutationFn: ({ forLogin, ...body }: Queued<NewItem>) =>
+      sessionApi<Bag>("/api/cart/add", { method: "PUT", body, forLogin }),
     onSuccess: (bag) => saveBag(queries, bag),
     onError: () => reloadBag(queries),
   });
+  return useCallback(
+    (item: NewItem) => mutateAsync({ ...item, forLogin: currentLogin() }),
+    [mutateAsync],
+  );
 }
 
 /** Changes a quantity or removes an item. useBag shows it at once, and takes it back when it fails. */
 export function useChangeItem() {
   const queries = useQueryClient();
-  return useMutation({
+  const { mutateAsync } = useMutation({
     scope,
     mutationKey: changeKey,
-    mutationFn: ({ itemId, quantity }: BagChange) =>
+    mutationFn: ({ itemId, quantity, forLogin }: Queued<BagChange>) =>
       quantity > 0
-        ? sessionApi<Bag>(`/api/cart_items/${itemId}`, { method: "PATCH", body: { quantity } })
-        : sessionApi<Bag>(`/api/cart_items/${itemId}`, { method: "DELETE" }),
+        ? sessionApi<Bag>(`/api/cart_items/${itemId}`, {
+            method: "PATCH",
+            body: { quantity },
+            forLogin,
+          })
+        : sessionApi<Bag>(`/api/cart_items/${itemId}`, { method: "DELETE", forLogin }),
     onSuccess: (bag) => saveBag(queries, bag),
     onError: () => reloadBag(queries),
   });
+  return useCallback(
+    (change: BagChange) => mutateAsync({ ...change, forLogin: currentLogin() }),
+    [mutateAsync],
+  );
 }

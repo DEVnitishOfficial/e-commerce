@@ -3,6 +3,7 @@ import { beforeEach, mock, test } from "node:test";
 import { ApiError } from "./client.ts";
 import {
   cookieApi,
+  currentLogin,
   endSession,
   forgetSession,
   forgetToken,
@@ -210,4 +211,14 @@ test("an answer that arrives after logging out is dropped", async () => {
   await endSession();
   answer();
   await assert.rejects(save, { status: 0 });
+});
+
+test("a request that waited is not sent for the next customer", async () => {
+  server(() => ({ status: 200, data: "saved" }));
+  startSession("customer A");
+  const forLogin = currentLogin();
+  assert.equal(await sessionApi("/api/cart/add", { forLogin }), "saved");
+  startSession("customer B");
+  await assert.rejects(sessionApi("/api/cart/add", { forLogin }), { status: 0 });
+  assert.equal(calls.length, 1);
 });

@@ -38,7 +38,7 @@ export function useAddToBag() {
 /** Puts products in the bag, and opens a panel that shows it worked. */
 export function BagPanel({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const { mutateAsync } = useAddItem();
+  const addItem = useAddItem();
   const [added, setAdded] = useState<Added>();
   const [open, setOpen] = useState(false);
   const opener = useRef<Element | null>(null);
@@ -55,7 +55,7 @@ export function BagPanel({ children }: { children: ReactNode }) {
       // The button is disabled while it works and loses the focus, so remember it first.
       opener.current = document.activeElement;
       try {
-        await mutateAsync({ productId, size });
+        await addItem({ productId, size });
         setAdded({ productId, size });
         setOpen(true);
       } catch (error) {
@@ -65,7 +65,7 @@ export function BagPanel({ children }: { children: ReactNode }) {
         router.push(routes.login(routes.product(productId), "bag"));
       }
     },
-    [mutateAsync, router],
+    [addItem, router],
   );
 
   return (
