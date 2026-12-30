@@ -66,6 +66,8 @@ One family, Archivo, in two widths. Headings use the wide cut, which gives the s
 
 Headings use sentence case, never all capitals.
 
+Use a heading (`h1` to `h3`) only for a real section of the page, one level below the section it belongs to. For text that only needs to look bold, use a paragraph. Screen reader users move through a page by its headings, so a false one misleads them.
+
 ## Space and shape
 
 - Spacing uses Tailwind's 4 px steps. `page-gutter` sets the page edges and `panel` the white blocks.
@@ -85,6 +87,24 @@ Headings use sentence case, never all capitals.
 - 150 ms for colour, 200 to 260 ms for menus and panels, and 500 to 700 ms for the slow zoom on photos.
 - Things move only in answer to the customer. Nothing plays by itself except loading.
 - If the device asks for less motion, almost all of it is removed.
+
+## Focus outline
+
+People who use a keyboard must always see where they are. The outline must stand out from the colour it is drawn on.
+
+| Drawn on | Outline | How |
+| --- | --- | --- |
+| White, `mist` or marigold | Indigo | Automatic |
+| Indigo or madder | Marigold | Put `on-dark` on the dark area |
+| A light or marigold control with the outline inside it, in a dark area | Indigo | Put `on-light` around the control, as the search bar does |
+
+## Sideways scrolling
+
+Anything that scrolls sideways follows these rules. `Rail` already does.
+
+- **Mouse:** always give it something visible to use, at every width. Use arrow buttons, or a thin scrollbar for small rows. Only touch screens may go without.
+- **Less motion:** use the `scroll-smooth` class, never `behavior: "smooth"` in code. The class is switched off when the device asks for less motion, and the code version is not.
+- **Keyboard:** everything in the row can be reached.
 
 ## Components
 

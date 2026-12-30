@@ -5,19 +5,22 @@ import { sections } from "./navigation";
 
 /**
  * A normal form, so searching works even before the page's scripts have loaded.
- * Its controls are light but sit in the dark header, so they need the indigo focus outline.
+ * Its controls are light but sit in the dark header, so "on-light" gives them the indigo focus outline.
  */
 export function SearchForm({ className }: { className?: string }) {
   return (
     <Form
       action="/products"
       role="search"
-      className={cn("flex h-11 min-w-0 overflow-hidden rounded-md bg-white text-ink", className)}
+      className={cn(
+        "on-light flex h-11 min-w-0 overflow-hidden rounded-md bg-white text-ink",
+        className,
+      )}
     >
       <select
         name="category"
         aria-label="Search in"
-        className="border-r border-line bg-mist px-3 type-small font-medium -outline-offset-4! focus-visible:outline-indigo max-md:hidden"
+        className="border-r border-line bg-mist px-3 type-small font-medium -outline-offset-4! max-md:hidden"
       >
         <option value="">All</option>
         {sections.map(({ label }) => (
@@ -34,12 +37,12 @@ export function SearchForm({ className }: { className?: string }) {
         maxLength={100}
         aria-label="Search for products"
         placeholder="Search for shirts, sarees, shoes and more"
-        className="min-w-0 flex-1 px-3.5 -outline-offset-4! placeholder:text-ink-soft focus-visible:outline-indigo"
+        className="min-w-0 flex-1 px-3.5 -outline-offset-4! placeholder:text-ink-soft"
       />
       <button
         type="submit"
         aria-label="Search"
-        className="grid w-13 shrink-0 place-items-center bg-marigold text-ink -outline-offset-4! transition-colors hover:bg-marigold-wash focus-visible:outline-indigo"
+        className="grid w-13 shrink-0 place-items-center bg-marigold text-ink -outline-offset-4! transition-colors hover:bg-marigold-wash"
       >
         <Search aria-hidden className="size-5" />
       </button>

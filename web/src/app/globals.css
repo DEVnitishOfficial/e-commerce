@@ -63,7 +63,7 @@
     line-height: 1.55;
   }
 
-  /* One focus style for the whole site. */
+  /* One focus style for the whole site. Its colour must stand out from what it is drawn on. */
   :focus-visible {
     outline: 2px solid var(--color-indigo);
     outline-offset: 2px;
@@ -71,6 +71,11 @@
 
   .on-dark :focus-visible {
     outline-color: var(--color-marigold);
+  }
+
+  /* For light or marigold controls inside a dark area. Must come after ".on-dark". */
+  .on-light :focus-visible {
+    outline-color: var(--color-indigo);
   }
 
   ::selection {
