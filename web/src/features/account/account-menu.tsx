@@ -43,6 +43,7 @@ function CurrentAccount() {
 const links = [
   { label: "My profile", href: routes.account },
   { label: "My orders", href: routes.orders },
+  { label: "My addresses", href: routes.addresses },
   { label: "Password", href: routes.password },
 ];
 const item =

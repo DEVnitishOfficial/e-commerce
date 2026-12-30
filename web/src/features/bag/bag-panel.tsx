@@ -15,7 +15,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, errorMessage } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { sizeText } from "@/lib/stock";
@@ -59,8 +59,7 @@ export function BagPanel({ children }: { children: ReactNode }) {
         setAdded({ productId, size });
         setOpen(true);
       } catch (error) {
-        if (!(error instanceof ApiError)) return "Something went wrong. Please try again.";
-        if (error.status !== 401) return error.message;
+        if (!(error instanceof ApiError && error.status === 401)) return errorMessage(error);
         keepWaiting(productId, size);
         router.push(routes.login(routes.product(productId), "bag"));
       }
@@ -111,7 +110,7 @@ function AddedItem({ added, close }: { added: Added; close: () => void }) {
     <div className="space-y-5 p-5">
       {item?.product.title !== undefined && (
         <div className="flex gap-4">
-          <ItemPhoto item={item} className="w-22" />
+          <ItemPhoto src={item.product.imageUrl} className="w-22" />
           <div className="min-w-0 space-y-1 type-small">
             <p className="line-clamp-2 font-semibold wrap-anywhere">{item.product.title}</p>
             <p className="text-ink-soft">

@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createContext, use, useEffect, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { createContext, use, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 import { useLogout } from "./use-logout";
-import { useUser, type User } from "./user";
+import { useRequireLogin } from "./use-require-login";
+import type { User } from "./user";
 
 const UserContext = createContext<User | null>(null);
 
@@ -22,21 +23,16 @@ export function useCustomer() {
 
 const pages = [
   { label: "My profile", href: routes.account },
+  { label: "My addresses", href: routes.addresses },
   { label: "Password", href: routes.password },
 ];
 
 /**
  * The frame of every account page. Visitors go to the login page first and then come back.
- * This is only for convenience: the API checks every request and never trusts the page.
  */
 export function AccountFrame({ children }: { children: ReactNode }) {
-  const { data: user, isError, isFetching, refetch } = useUser();
+  const { data: user, isError, isFetching, refetch } = useRequireLogin();
   const pathname = usePathname();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (user === null) router.replace(routes.login(pathname));
-  }, [user, pathname, router]);
 
   if (isError && !user) {
     return (

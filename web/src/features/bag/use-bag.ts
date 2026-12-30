@@ -14,7 +14,7 @@ import { applyChanges, type Bag, type BagChange } from "./bag";
 const bagKey = (userId?: string) => ["bag", userId];
 const changeKey = ["change-bag"];
 // Changes are sent one after another, in the order they were made.
-const scope = { id: "bag" };
+export const bagScope = { id: "bag" };
 
 /** The bag, including changes that are still being saved. */
 export function useBag() {
@@ -51,8 +51,8 @@ const saveBag = (queries: QueryClient, bag: Bag) => {
   void queries.cancelQueries({ queryKey });
   queries.setQueryData(queryKey, bag);
 };
-// The API said no, so what we show may be out of date.
-const reloadBag = (queries: QueryClient) =>
+/** For when what we show may be out of date, for example because the API said no. */
+export const reloadBag = (queries: QueryClient) =>
   void queries.invalidateQueries({ queryKey: currentKey(queries) });
 
 type NewItem = { productId: string; size: string; quantity?: number };
@@ -62,7 +62,7 @@ type Queued<T> = T & { forLogin: number };
 export function useAddItem() {
   const queries = useQueryClient();
   const { mutateAsync } = useMutation({
-    scope,
+    scope: bagScope,
     mutationFn: ({ forLogin, ...body }: Queued<NewItem>) =>
       sessionApi<Bag>("/api/cart/add", { method: "PUT", body, forLogin }),
     onSuccess: (bag) => saveBag(queries, bag),
@@ -78,7 +78,7 @@ export function useAddItem() {
 export function useChangeItem() {
   const queries = useQueryClient();
   const { mutateAsync } = useMutation({
-    scope,
+    scope: bagScope,
     mutationKey: changeKey,
     mutationFn: ({ itemId, quantity, forLogin }: Queued<BagChange>) =>
       quantity > 0

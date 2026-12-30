@@ -5,11 +5,11 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ApiError } from "@/lib/api/client";
-import { formatPrice } from "@/lib/format";
+import { errorMessage } from "@/lib/api/client";
 import { routes } from "@/lib/routes";
 import type { Bag, BagItem } from "./bag";
 import { BagItemRow } from "./bag-item";
+import { Summary, SummaryBar } from "./summary";
 import { useAddItem, useBag, useChangeItem } from "./use-bag";
 
 const frame = "grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4";
@@ -64,9 +64,6 @@ export function BagPage() {
   return <FilledBag bag={bag} className={page} />;
 }
 
-const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
-
 type Removed = {
   item: BagItem;
   /** The place it had in the list. */
@@ -111,7 +108,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
       return true;
     } catch (error) {
       // A newer change to the same item has its own result.
-      if (lastChange.current.get(itemId) === thisChange) showProblem(itemId, messageOf(error));
+      if (lastChange.current.get(itemId) === thisChange) showProblem(itemId, errorMessage(error));
       return false;
     }
   };
@@ -132,7 +129,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
       await add({ productId: product._id, size, quantity });
       updateRemoved(item._id, undefined);
     } catch (error) {
-      updateRemoved(item._id, { undoing: false, problem: messageOf(error) });
+      updateRemoved(item._id, { undoing: false, problem: errorMessage(error) });
     }
   };
 
@@ -170,6 +167,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
     );
   }
 
+  const checkout = <Checkout canCheckout={bag.canCheckout} />;
   const place = removed && Math.min(removed.index, bag.items.length);
   return (
     <>
@@ -196,10 +194,10 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
               {place === bag.items.length && undoRow}
             </ul>
           </section>
-          <Summary bag={bag} />
+          <Summary totals={bag}>{checkout}</Summary>
         </div>
       </div>
-      <CheckoutBar bag={bag} />
+      <SummaryBar total={bag.totalDiscountedPrice}>{checkout}</SummaryBar>
     </>
   );
 }
@@ -236,79 +234,21 @@ function RemovedRow({ item, problem, loading, onUndo }: RemovedRowProps) {
   );
 }
 
-const itemCount = (count: number) => (count === 1 ? "1 item" : `${count} items`);
-
-function Summary({ bag }: { bag: Bag }) {
-  return (
-    <section aria-labelledby="summary" className="panel lg:sticky lg:top-35">
-      <h2 id="summary" className="type-h3">
-        Order summary
-      </h2>
-      <dl className="mt-4 space-y-2.5 tabular-nums">
-        <Line label={`Price (${itemCount(bag.totalItems)})`} value={formatPrice(bag.totalPrice)} />
-        {bag.discount > 0 && (
-          <Line label="Discount" value={`−${formatPrice(bag.discount)}`} className="text-leaf" />
-        )}
-        <Line label="Delivery" value="Free" className="text-leaf" />
-        <div className="flex justify-between gap-4 border-t border-line pt-3 text-lg font-bold">
-          <dt>Total</dt>
-          <dd>
-            <span role="status">{formatPrice(bag.totalDiscountedPrice)}</span>
-          </dd>
-        </div>
-      </dl>
-      <Checkout bag={bag} className="mt-5 max-lg:hidden" />
-    </section>
-  );
-}
-
-type LineProps = { label: string; value: string; className?: string };
-
-const Line = ({ label, value, className }: LineProps) => (
-  <div className="flex justify-between gap-4">
-    <dt className="text-ink-soft">{label}</dt>
-    <dd className={className}>{value}</dd>
-  </div>
-);
-
-function Checkout({ bag, className }: { bag: Bag; className?: string }) {
-  const [notice, setNotice] = useState("");
-  useEffect(() => () => setNotice(""), []);
-  return (
-    <div className={className}>
-      {!bag.canCheckout && (
-        <p className="mb-3 type-small font-medium text-madder">
-          Change or remove the marked items first.
-        </p>
-      )}
-      <Button
-        size="lg"
-        className="w-full"
-        disabled={!bag.canCheckout}
-        // Step 14 replaces this with the real checkout.
-        onClick={() => setNotice("Checkout is not open yet. Your bag is saved.")}
-      >
+const Checkout = ({ canCheckout }: { canCheckout: boolean }) =>
+  canCheckout ? (
+    <Button asChild size="lg" className="w-full">
+      <Link href={routes.checkout}>Go to checkout</Link>
+    </Button>
+  ) : (
+    <>
+      <p className="mb-3 type-small font-medium text-madder">
+        Change or remove the marked items first.
+      </p>
+      <Button size="lg" className="w-full" disabled>
         Go to checkout
       </Button>
-      <p role="status" className="type-small font-medium not-empty:mt-2">
-        {notice}
-      </p>
-    </div>
+    </>
   );
-}
-
-/** On phones, the total and the button stay in reach of the thumb. */
-const CheckoutBar = ({ bag }: { bag: Bag }) => (
-  <div className="sticky bottom-0 z-20 flex items-end gap-4 border-t border-line bg-white px-3 py-2.5 shadow-float lg:hidden">
-    <p className="flex h-13 min-w-0 flex-1 flex-col justify-center tabular-nums">
-      <span className="type-caption text-ink-soft">Total</span>
-      <span className="text-lg leading-tight font-bold">
-        {formatPrice(bag.totalDiscountedPrice)}
-      </span>
-    </p>
-    <Checkout bag={bag} className="flex-[1.4]" />
-  </div>
-);
 
 const BagSkeleton = () => (
   <div role="status" className={frame}>
