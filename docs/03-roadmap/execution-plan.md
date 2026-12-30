@@ -7,7 +7,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | 0 | Run locally and audit the backend | Done |
 | A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
 | B | Test every section in Postman | Collection ready, except payment |
-| C | Build the new frontend in Next.js and TypeScript | Steps 10 and 11 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
+| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 12 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
 | D | Move the backend to TypeScript | After A to C work end to end |
 | E | Add-ons, one at a time | After D |
 
