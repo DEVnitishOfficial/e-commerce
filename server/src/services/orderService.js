@@ -109,17 +109,21 @@ const toOrderItem = ({ product, size, quantity }) => ({
 });
 
 // Saving the order, taking the stock and emptying the cart all happen, or none of them does.
-// Sending the request twice is safe: the second one finds an empty cart.
-const createOrder = (userId, { addressId, paymentMethod, expectedTotal }) =>
+// Sending the request twice is safe: the second one gets the same order back, or finds an empty cart when it
+// has no requestKey.
+const createOrder = (userId, { addressId, paymentMethod, expectedTotal, requestKey }) =>
   mongoose.connection.transaction(async (session) => {
+    const existing = requestKey && (await Order.findOne({ user: userId, requestKey }).session(session));
+    if (existing) return toPublicOrder(existing);
+
     const cart = await loadCart(userId, session);
     const priced = await priceCart(cart, session);
-    if (!priced.items.length) throw new AppError(409, "Your cart is empty");
+    if (!priced.items.length) throw new AppError(409, "Your bag is empty");
     if (!priced.canCheckout) {
-      throw new AppError(409, "Some items in your cart cannot be bought right now. Please check your cart");
+      throw new AppError(409, "Some items in your bag cannot be bought right now. Please check your bag");
     }
     if (priced.totalDiscountedPrice !== expectedTotal) {
-      throw new AppError(409, "The price of your cart has changed. Please check the new total");
+      throw new AppError(409, "The price of your bag has changed. Please check the new total");
     }
     const address = await findOwnAddress(userId, addressId, session);
 
@@ -130,6 +134,7 @@ const createOrder = (userId, { addressId, paymentMethod, expectedTotal }) =>
       [
         {
           user: userId,
+          requestKey,
           items: priced.items.map(toOrderItem),
           shippingAddress: addressDetails(address),
           totalItems: priced.totalItems,

@@ -10,6 +10,8 @@ const createOrderSchema = z.object({
   paymentMethod: z.enum(PAYMENT_METHODS),
   // The total the customer saw. It is only compared, never used as the price.
   expectedTotal: z.number().min(0),
+  // A new random text for each purchase. Sending the same one again gives the same order back.
+  requestKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/, "must be 16 to 64 letters, digits or dashes").optional(),
 });
 
 const orderHistorySchema = paginationSchema.extend({ status: z.enum(ORDER_STATUSES).optional() });

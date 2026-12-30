@@ -26,6 +26,8 @@ const orderSchema = new mongoose.Schema(
         unitDiscountedPrice: amount,
       },
     ],
+    // Chosen by the website for each purchase, so a repeated request finds the order it already made.
+    requestKey: String,
     shippingAddress: { type: new mongoose.Schema(addressFields, { _id: false }), required: true },
     totalItems: amount,
     totalPrice: amount,
@@ -57,6 +59,10 @@ const orderSchema = new mongoose.Schema(
 );
 
 orderSchema.index({ user: 1, createdAt: -1 });
+orderSchema.index(
+  { user: 1, requestKey: 1 },
+  { unique: true, partialFilterExpression: { requestKey: { $type: "string" } } }
+);
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 
