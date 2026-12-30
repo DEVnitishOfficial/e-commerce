@@ -1,5 +1,5 @@
 // Fills the local database with sample products, one customer and one admin. Safe to run again.
-// With --fresh it first deletes every product, category, cart, order and review. Accounts are kept.
+// With --fresh it first deletes every product, category, order and review, and empties the carts. Accounts are kept.
 import mongoose from "mongoose";
 import { readFile } from "node:fs/promises";
 import env from "../src/config/env.js";
@@ -39,10 +39,12 @@ try {
   }
 
   if (process.argv.includes("--fresh")) {
-    for (const model of [Review, Order, Cart, Product, Category]) {
+    for (const model of [Review, Order, Product, Category]) {
       const { deletedCount } = await model.deleteMany({});
       console.log(`Deleted ${deletedCount} from ${model.collection.name}`);
     }
+    // An account without a cart cannot shop, so carts are emptied, not deleted.
+    await Cart.updateMany({}, { items: [] });
   }
 
   if (await Product.exists({})) {
