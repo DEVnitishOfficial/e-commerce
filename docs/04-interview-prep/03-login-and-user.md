@@ -38,7 +38,13 @@ Any script on the page can read localStorage, including one injected through an 
 
 Each refresh token works once and is replaced by a new one. If an old token comes back, two people may be holding copies, and I cannot tell which is the real customer. So I end the session and both must log in again.
 
-**Follow-up: what if two browser tabs refresh at the same moment?** That looks like reuse but is normal. For 10 seconds after a rotation, the previous token gets a "try again" response instead of ending the session.
+**Follow-up: what if two browser tabs refresh at the same moment?** That looks like reuse but is normal. For 10 seconds after a rotation, the previous token gives the same new token again. After that, it ends the session.
+
+**Follow-up: why the same token, and not another new one?** With two different tokens, the browser keeps whichever arrives last, and the server may know only the other one. So the next token is not random. It is an HMAC of the previous token with the server's secret. Asking twice gives the same answer, and nobody can calculate it without the secret. An operation that can be repeated safely like this is called idempotent.
+
+**Follow-up: what is that needed for, besides two tabs?** A page can close, or the connection can drop, after the server has swapped the token but before the browser receives it. The browser then holds only the old token. My first version answered "try again" and later ended the login, so a quick reload on a slow connection could log a customer out.
+
+**Follow-up: what does it cost?** Someone who steals an old token can also use it in those 10 seconds. That is a small risk, because the stolen copy is still noticed as soon as an older token comes back later. Being logged out on a weak mobile connection happens far more often.
 
 **In the code:** `rotateSession` in `src/services/session.service.js`
 

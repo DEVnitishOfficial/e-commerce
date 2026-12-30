@@ -34,7 +34,7 @@ One refresh is sent and all five wait for the same promise. This matters because
 
 <details><summary>Answer</summary>
 
-The browser has a lock for this, `navigator.locks`, which works across tabs of the same website. The second tab waits, and by then the browser has the new cookie. For browsers without it, the API answers 409 to a token that was used a moment ago, and the page tries once more.
+The browser has a lock for this, `navigator.locks`, which works across tabs of the same website. The second tab waits, and by then the browser has the new cookie. For browsers without it, the API helps: a token that was used a moment ago gives the same new token again, so both tabs get the same answer.
 
 </details>
 
