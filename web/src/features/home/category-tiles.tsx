@@ -5,7 +5,8 @@ import { categoryTiles } from "./content";
 export function CategoryTiles() {
   return (
     <nav aria-label="Popular categories" className="border-b border-line bg-white">
-      <ul className="page-gutter scrollbar-none flex justify-between gap-4 overflow-x-auto py-4">
+      {/* A mouse cannot swipe, so it gets a thin scrollbar when the photos do not fit. */}
+      <ul className="page-gutter flex [scrollbar-width:thin] justify-between gap-4 overflow-x-auto py-4 pointer-coarse:scrollbar-none">
         {categoryTiles.map(({ label, href, image }) => (
           <li key={label} className="shrink-0">
             <Link href={href} className="group block w-18 text-center lg:w-24">

@@ -31,11 +31,11 @@ export function Rail({ label, children, className }: RailProps) {
 
   const move = (direction: 1 | -1) => {
     const element = list.current;
-    element?.scrollBy({ left: direction * element.clientWidth * 0.85, behavior: "smooth" });
+    element?.scrollBy({ left: direction * element.clientWidth * 0.85 });
   };
 
   const arrow =
-    "absolute top-[38%] z-10 grid h-20 w-11 -translate-y-1/2 place-items-center bg-white text-ink shadow-float transition-opacity hover:bg-marigold disabled:pointer-events-none disabled:opacity-0 max-md:hidden";
+    "absolute top-[38%] z-10 grid h-20 w-11 -translate-y-1/2 place-items-center bg-white text-ink shadow-float transition-opacity hover:bg-marigold disabled:pointer-events-none disabled:opacity-0 max-md:pointer-coarse:hidden";
 
   return (
     <div className="relative">
@@ -44,7 +44,7 @@ export function Rail({ label, children, className }: RailProps) {
         tabIndex={0}
         aria-label={label}
         className={cn(
-          "scrollbar-none flex snap-x snap-proximity gap-3 overflow-x-auto lg:gap-4",
+          "scrollbar-none flex snap-x snap-proximity gap-3 overflow-x-auto scroll-smooth lg:gap-4",
           className,
         )}
       >

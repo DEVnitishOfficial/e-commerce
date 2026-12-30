@@ -17,7 +17,7 @@ export function Promises() {
             <Icon aria-hidden className="size-5.5" />
           </span>
           <div>
-            <h3 className="font-semibold">{title}</h3>
+            <p className="font-semibold">{title}</p>
             <p className="type-small text-ink-soft">{text}</p>
           </div>
         </li>

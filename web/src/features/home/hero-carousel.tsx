@@ -21,7 +21,7 @@ export function HeroCarousel() {
 
   const show = (index: number) => {
     const element = track.current;
-    element?.scrollTo({ left: index * element.clientWidth, behavior: "smooth" });
+    element?.scrollTo({ left: index * element.clientWidth });
   };
   const control = "grid size-11 place-items-center transition-colors hover:bg-marigold";
 
@@ -32,7 +32,7 @@ export function HeroCarousel() {
         onScroll={({ currentTarget: { scrollLeft, clientWidth } }) =>
           setCurrent(Math.round(scrollLeft / clientWidth))
         }
-        className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden rounded-md"
+        className="scrollbar-none flex snap-x snap-mandatory overflow-x-auto overflow-y-hidden scroll-smooth rounded-md"
       >
         {slides.map(({ title, text, action, look, images }, index) => (
           <li
