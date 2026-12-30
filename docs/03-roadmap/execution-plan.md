@@ -7,7 +7,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | 0 | Run locally and audit the backend | Done |
 | A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
 | B | Test every section in Postman | Collection ready, except payment |
-| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 13 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
+| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 14 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
 | D | Move the backend to TypeScript | After A to C work end to end |
 | E | Add-ons, one at a time | After D |
 
@@ -134,6 +134,8 @@ Creating an order saves it, reduces stock and empties the cart in one transactio
 
 To place an order, send `addressId`, `paymentMethod` (only `COD` until step 7) and `expectedTotal`. The last one is the `totalDiscountedPrice` from the preview. If the price has changed since then, the order is refused so the customer can check the new total.
 
+`requestKey` is optional and was added in step 14: a new random text for each purchase. Sending the same one again gives the same order back and never creates a second one, even after the cart is filled again.
+
 Delivery is free for every order for now. The payment routes answer 503 until step 7, because the old code could mark any order as paid.
 
 ### Step 7. Payment
@@ -144,7 +146,7 @@ Delivery is free for every order for now. The payment routes answer 503 until st
 | POST | `/api/payments/verify` | Owner | Replaces `GET /api/payments`; check signature, order and amount (C7, F2) |
 | POST | `/api/payments/webhook` | Razorpay | New: records payment even if the customer closes the page |
 
-Also included: a startup check that all unique database indexes exist, an idempotency key for placing orders, so a repeated request can never create a second order even after the cart is filled again, refunds for cancelled paid orders, and returning stock when a payment is never completed.
+Also included: a startup check that all unique database indexes exist, refunds for cancelled paid orders, and returning stock when a payment is never completed.
 
 ### Step 8. Admin orders and delivery (done)
 
