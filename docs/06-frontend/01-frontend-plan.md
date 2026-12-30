@@ -54,7 +54,7 @@ One branch and one pull request per step.
 | Step | Contents | Status |
 | --- | --- | --- |
 | 10 | Design system, layout, home page, demo catalogue | Done |
-| 11 | Product list, filters, search, product page | |
+| 11 | Product list, filters, search, product page | Done. "Add to bag" starts working in step 13 |
 | 12 | Sign up, log in, profile, password | |
 | 13 | Shopping bag | |
 | 14 | Addresses and checkout, cash on delivery | |
@@ -71,7 +71,7 @@ One branch and one pull request per step.
 - Search with a clear result when nothing matches.
 - Product page: photo gallery, sizes, stock, price, delivery facts, description and similar products. On phones, "Add to bag" stays in reach.
 - Title, description and photo for search engines and shared links.
-- **Backend change:** products have one photo today. Add an `images` list for the gallery.
+- **Backend change:** an `images` list for the gallery, and `GET /api/products/filters` for the values and counts in each filter.
 
 ### Step 12. Account
 
@@ -115,6 +115,7 @@ One branch and one pull request per step.
 
 - Playwright: the full customer journey and the admin delivery journey.
 - Sitemap, robots file, product data for search engines, and a security policy header.
+- The API limits requests per address, and the website's server is one address for all visitors. Give it its own, higher limit before going live.
 - Error reporting, hosting, and removing `client/`.
 
 ## A step is finished when

@@ -7,7 +7,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | 0 | Run locally and audit the backend | Done |
 | A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
 | B | Test every section in Postman | Collection ready, except payment |
-| C | Build the new frontend in Next.js and TypeScript | Step 10 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
+| C | Build the new frontend in Next.js and TypeScript | Steps 10 and 11 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
 | D | Move the backend to TypeScript | After A to C work end to end |
 | E | Add-ons, one at a time | After D |
 
@@ -72,6 +72,7 @@ Rules: up to 20 addresses per customer, Indian 6-digit PIN codes only, and one d
 | GET | `/api/products` | Public | Fix filters, sorting and pages |
 | GET | `/api/products/id/:id` | Public | Return 404 when missing |
 | GET | `/api/products/search` | Public | Rebuild |
+| GET | `/api/products/filters` | Public | Added in step 11. What can still be chosen in each filter, with counts |
 | GET | `/api/categories` | Public | New, for the menu |
 | POST | `/api/admin/products` | Admin | Validate (C3, C5) |
 | POST | `/api/admin/products/creates` | Admin | Make it respond |
@@ -88,6 +89,8 @@ Filters for the list and for search, all optional:
 | `stock` | `in_stock` or `out_of_stock` |
 | `sort` | `newest`, `price_low`, `price_high` or `discount` |
 | `pageNumber`, `pageSize` | `1`, `10` (at most 100) |
+
+A product has one main photo (`imageUrl`) and up to 8 more in `images`, added in step 11 for the product page.
 
 Search also needs `query`.
 

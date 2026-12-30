@@ -10,6 +10,8 @@ The shop sells cloth, so the design comes from cloth: indigo dye, marigold and m
 
 - **Header:** indigo, always visible, with a large search bar. Under it, menus and shortcuts. On phones the search bar gets its own row.
 - **Page:** light grey (`mist`) with white blocks (`panel`) on it. Gaps between blocks are 12 to 16 px, so more products fit on the screen.
+- **Product list:** filters on the left, products on the right. On phones, filters open from a button.
+- **Product page:** photos on the left, buying on the right, similar products below.
 - **Home:** category photos, highlights, offers, collections, then more product rows.
 - **Product rows** scroll sideways. Fingers swipe, and a mouse gets arrow buttons.
 - The highlights move only when the visitor moves them. Moving banners hide what people are reading.
@@ -121,6 +123,13 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `SizePicker` | Sold-out sizes stay visible but cannot be chosen |
 | `ProductCard` | One link per card. The photo carries a label only for sold out or low stock |
 | `Rail` | A row that scrolls sideways, with arrow buttons |
+| `Breadcrumbs` | The way back up, on every page below the home page |
+| `FilterColumn`, `FilterDialog` | The same filters twice: beside the list on wide screens, where changes show at once, and over the list on phones, where one button applies them |
+| `ActiveFilters` | One label for each chosen filter. Pressing it removes the filter |
+| `Pagination` | Page numbers, not endless scrolling, so the footer can be reached and a page can be shared |
+| `Gallery` | Swipe, small photos, and a large view |
+| `PurchaseBar` | Keeps the price and "Add to bag" in reach on phones |
+| `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
 
 ## Words
 
@@ -131,4 +140,4 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 
 ## Photos
 
-Demo photos come from Unsplash and are free for commercial use. Choose photos without another brand's logo. Replace them with the client's own before going live.
+Demo photos come from Unsplash and are free for commercial use. Choose photos without another brand's logo. Replace them with the client's own before going live. The extra photos on product pages are close-ups cut from the same photo, so they always show the real product.
