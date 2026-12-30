@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { PasswordField } from "@/components/ui/password-field";
-import { api, ApiError } from "@/lib/api/client";
+import { ApiError } from "@/lib/api/client";
+import { cookieApi } from "@/lib/api/session";
 import { routes } from "@/lib/routes";
 import { showApiError } from "./form-errors";
 import { loginSchema } from "./schemas";
@@ -29,7 +30,7 @@ export function LoginForm({ next }: { next: string }) {
 
   const submit = form.handleSubmit(async (body) => {
     try {
-      start(await api<NewSession>("/auth/login", { method: "POST", body, withCookie: true }));
+      start(await cookieApi<NewSession>("/auth/login", { method: "POST", body }));
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         // Never say which of the two is wrong. That would show who has an account.

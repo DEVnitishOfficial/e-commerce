@@ -20,7 +20,7 @@ export class ApiError extends Error {
 }
 
 type Query = Record<string, string | number | undefined>;
-type Options = {
+export type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   query?: Query;
   body?: unknown;
@@ -30,12 +30,12 @@ type Options = {
   withCookie?: boolean;
 };
 
-export type ApiOptions = Omit<Options, "token">;
+export type ApiOptions = Omit<RequestOptions, "token">;
 
 /** Calls the API and returns the "data" part of its answer. */
 export async function api<T>(
   path: string,
-  { method = "GET", query = {}, body, token, withCookie }: Options = {},
+  { method = "GET", query = {}, body, token, withCookie }: RequestOptions = {},
 ): Promise<T> {
   const url = new URL(path, API_URL);
   for (const [key, value] of Object.entries(query)) {

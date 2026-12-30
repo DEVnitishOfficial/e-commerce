@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, mock, test } from "node:test";
 import { ApiError } from "./client.ts";
 import {
+  cookieApi,
   endSession,
   forgetSession,
   forgetToken,
@@ -114,7 +115,7 @@ test("logging out waits for a refresh, and needs the server to agree", async () 
   server(({ path }) => (path === "/auth/refresh" ? refreshed : { status: 200 }));
   startSession("old");
   forgetToken();
-  const request = sessionApi("/a");
+  const request = sessionApi("/a").catch(() => null);
   await endSession();
   await request;
   assert.equal(mayBeSignedIn(), false);
@@ -148,4 +149,76 @@ test("waits and tries again when another tab refreshed first", async () => {
   forgetToken();
   assert.equal(await sessionApi("/a"), "me");
   assert.deepEqual(paths(), ["/auth/refresh", "/auth/refresh", "/a"]);
+});
+
+/** A server whose answer to one path waits until "answer" is called. */
+const slowServer = (slowPath: string, status = 200) => {
+  let answer = () => {};
+  const wait = new Promise<void>((done) => (answer = done));
+  calls = [];
+  mock.method(globalThis, "fetch", async (url: URL, init: RequestInit) => {
+    const token = new Headers(init.headers).get("authorization")?.replace("Bearer ", "") ?? null;
+    const isFirst = !paths().includes(url.pathname);
+    calls.push({ path: url.pathname, token, cookie: init.credentials === "include" });
+    const slow = url.pathname === slowPath && isFirst;
+    if (slow) await wait;
+    const code = slow ? status : 200;
+    return Response.json(
+      { success: code < 400, message: "m", data: { jwt: "new" } },
+      { status: code },
+    );
+  });
+  return answer;
+};
+const settle = () => new Promise((done) => setTimeout(done, 5));
+
+// Without browser locks, and with a simple stand-in for them.
+for (const locks of [false, true]) {
+  test(`requests that change the login take turns, ${locks ? "with" : "without"} locks`, async (t) => {
+    let last: Promise<unknown> = Promise.resolve();
+    const request = (_: string, work: () => Promise<unknown>) => (last = last.then(work, work));
+    const before = Object.getOwnPropertyDescriptor(globalThis, "navigator");
+    t.after(() => before && Object.defineProperty(globalThis, "navigator", before));
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: locks ? { locks: { request } } : {},
+    });
+
+    const answer = slowServer("/auth/refresh", 401);
+    startSession("old");
+    forgetToken();
+    const old = sessionApi("/a").catch(() => null);
+    const login = cookieApi("/auth/login", { method: "POST" }).then(() => startSession("mine"));
+    await settle();
+    assert.deepEqual(paths(), ["/auth/refresh"], "the login waits");
+    answer();
+    await Promise.all([old, login]);
+    assert.equal(mayBeSignedIn(), true, "the old refusal does not end the new login");
+    await sessionApi("/b");
+    assert.equal(calls.at(-1)?.token, "mine");
+  });
+}
+
+test("a request is never repeated as another customer", async () => {
+  const answer = slowServer("/user/profile", 401);
+  startSession("customer A");
+  const save = sessionApi("/user/profile", { method: "PATCH", body: { firstName: "A" } });
+  await settle();
+  startSession("customer B");
+  answer();
+  await assert.rejects(save, { status: 0 });
+  assert.deepEqual(
+    calls.map(({ token }) => token),
+    ["customer A"],
+  );
+});
+
+test("an answer that arrives after logging out is dropped", async () => {
+  const answer = slowServer("/user/profile");
+  startSession("old");
+  const save = sessionApi("/user/profile", { method: "PATCH", body: {} });
+  await settle();
+  await endSession();
+  answer();
+  await assert.rejects(save, { status: 0 });
 });

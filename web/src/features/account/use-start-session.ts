@@ -13,6 +13,8 @@ export function useStartSession() {
   const queries = useQueryClient();
   return ({ jwt, user }: NewSession) => {
     startSession(jwt);
+    // An older profile that is still on its way must not replace this one.
+    void queries.cancelQueries({ queryKey: userKey });
     queries.setQueryData(userKey, user);
   };
 }

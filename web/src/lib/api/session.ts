@@ -1,4 +1,4 @@
-import { api, ApiError, type ApiOptions } from "./client.ts";
+import { api, ApiError, type ApiOptions, type RequestOptions } from "./client.ts";
 
 /*
  * The customer's login in the browser.
@@ -17,6 +17,9 @@ export const SIGNED_IN_KEY = "signed-in";
 
 let token: { value: string; until: number } | undefined;
 let refreshing: Promise<string | null> | undefined;
+let queue: Promise<unknown> = Promise.resolve();
+// Goes up whenever someone logs in or out, here or in another tab. Renewing the same login does not count.
+let login = 0;
 const listeners = new Set<() => void>();
 
 // Storage can be switched off in the browser. The shop still works then, until the page is reloaded.
@@ -36,11 +39,14 @@ const saveToken = (value: string) => {
 };
 
 export function startSession(value: string) {
+  login++;
   saveToken(value);
-  storage((local) => local.setItem(SIGNED_IN_KEY, "1"));
+  // Other tabs only hear about a value that is different, so every login needs its own.
+  storage((local) => local.setItem(SIGNED_IN_KEY, String(Date.now())));
 }
 
 export function forgetSession() {
+  login++;
   token = undefined;
   storage((local) => local.removeItem(SIGNED_IN_KEY));
   for (const listener of listeners) listener();
@@ -48,14 +54,13 @@ export function forgetSession() {
 
 /** Ends the login on the server as well. Fails without a connection, because the cookie would stay valid. */
 export async function endSession() {
-  // A refresh that finishes after logging out would bring the login back.
-  await refreshing?.catch(() => null);
-  await oneTabAtATime(() => api("/auth/logout", { method: "POST", withCookie: true }));
+  await cookieApi("/auth/logout", { method: "POST" });
   forgetSession();
 }
 
 /** Drops the token, so the next request asks for a new one. For when another tab changed the login. */
 export const forgetToken = () => {
+  login++;
   token = undefined;
 };
 
@@ -65,11 +70,26 @@ export function onSessionEnd(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-// Each refresh token works once, so two tabs must not use the same one at the same time.
-const oneTabAtATime = async <T>(work: () => Promise<T>): Promise<T> =>
-  typeof navigator !== "undefined" && navigator.locks
-    ? await navigator.locks.request("refresh-login", work)
-    : work();
+// The browser keeps the cookie of whichever answer arrives last, and each refresh token works only once.
+// So requests that change the login take turns: across all tabs, or within this tab in older browsers.
+const inTurn = async <T>(work: () => Promise<T>): Promise<T> => {
+  if (typeof navigator !== "undefined" && navigator.locks) {
+    return await navigator.locks.request("refresh-login", work);
+  }
+  const turn = queue.then(work, work);
+  queue = turn;
+  return turn;
+};
+
+/** For requests that change the login cookie, such as logging in. */
+export const cookieApi = <T>(path: string, options: RequestOptions): Promise<T> =>
+  inTurn(() => api<T>(path, { ...options, withCookie: true }));
+
+const checkSameLogin = (before: number) => {
+  if (before !== login) {
+    throw new ApiError(0, "Your login changed in the meantime. Please try again.");
+  }
+};
 
 const requestToken = async () => {
   const refresh = () => api<{ jwt: string }>("/auth/refresh", { method: "POST", withCookie: true });
@@ -86,14 +106,17 @@ const requestToken = async () => {
 /** A new access token, or null when the customer must log in again. */
 function refreshToken(): Promise<string | null> {
   // Several requests can need a new token at once. They all wait for the same one.
-  refreshing ??= oneTabAtATime(requestToken)
+  const before = login;
+  refreshing ??= inTurn(requestToken)
     .then(({ jwt }) => {
+      checkSameLogin(before);
       saveToken(jwt);
       return jwt;
     })
     .catch((error: unknown) => {
       // Only a clear "no" ends the login. A lost connection must not log anyone out.
       if (!(error instanceof ApiError) || error.status !== 401) throw error;
+      checkSameLogin(before);
       forgetSession();
       return null;
     })
@@ -108,17 +131,30 @@ const currentToken = async () => {
   return mayBeSignedIn() ? refreshToken() : null;
 };
 
-/** Calls the API as the logged-in customer, and renews the login when needed. */
+/**
+ * Calls the API as the logged-in customer, and renews the login when needed. An answer counts only for the
+ * login that asked for it. Otherwise one customer's data could reach the next one at this computer.
+ */
 export async function sessionApi<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const before = login;
+  const send = async (token: string) => {
+    checkSameLogin(before);
+    const call = options.withCookie ? cookieApi<T> : api<T>;
+    const data = await call(path, { ...options, token });
+    checkSameLogin(before);
+    return data;
+  };
+
   const first = await currentToken();
   if (!first) throw new ApiError(401, "Please log in");
   try {
-    return await api<T>(path, { ...options, token: first });
+    return await send(first);
   } catch (error) {
     if (!(error instanceof ApiError) || error.status !== 401) throw error;
     // The token was refused, for example after a password change on another device. Try once more.
+    checkSameLogin(before);
     const second = await refreshToken();
     if (!second) throw error;
-    return api<T>(path, { ...options, token: second });
+    return send(second);
   }
 }

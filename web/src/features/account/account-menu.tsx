@@ -4,7 +4,7 @@ import { ChevronDown, User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Popover } from "radix-ui";
-import { Suspense, useState } from "react";
+import { Suspense } from "react";
 import { headerAction } from "@/components/layout/header";
 import { routes } from "@/lib/routes";
 import { useLogout } from "./use-logout";
@@ -49,17 +49,10 @@ const item =
   "flex min-h-11 w-full cursor-pointer items-center rounded-sm px-3 text-left hover:bg-mist";
 
 function CustomerMenu({ user }: { user: User }) {
-  const [open, setOpen] = useState(false);
   const logout = useLogout();
 
   return (
-    <Popover.Root
-      open={open}
-      onOpenChange={(next) => {
-        logout.reset();
-        setOpen(next);
-      }}
-    >
+    <Popover.Root>
       <Popover.Trigger className={`${headerAction} data-[state=open]:bg-white/12`}>
         <UserIcon aria-hidden className="size-5.5" />
         <span className="sr-only">Account of </span>
@@ -94,6 +87,7 @@ function CustomerMenu({ user }: { user: User }) {
           {/* The panel stays open until it has worked, so a problem can be shown here. */}
           <button
             type="button"
+            aria-disabled={logout.isPending}
             className={`mt-1 ${item}`}
             onClick={() => !logout.isPending && logout.mutate()}
           >

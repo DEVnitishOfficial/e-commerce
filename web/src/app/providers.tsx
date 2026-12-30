@@ -32,6 +32,8 @@ export function Providers({ children }: { children: ReactNode }) {
     // Nothing of the customer may stay behind for the next person at this computer.
     const showVisitor = () => {
       client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== userKey[0] });
+      // A profile that is still on its way must not come back after this.
+      void client.cancelQueries({ queryKey: userKey });
       client.setQueryData(userKey, null);
     };
     // Another tab logged in or out. "key" is null when all storage was cleared.

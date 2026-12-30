@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useSyncExternalStore } from "react";
 import { ApiError } from "@/lib/api/client";
 import { mayBeSignedIn, sessionApi } from "@/lib/api/session";
 
@@ -24,6 +25,24 @@ const loadUser = async () => {
   }
 };
 
+// React takes over the server's page in parts, and this can be known before the last part. Until then,
+// each part must draw what the server drew, which never knows who is logged in.
+const nothingToWatch = () => () => {};
+const useIsHydrated = () =>
+  useSyncExternalStore(
+    nothingToWatch,
+    () => true,
+    () => false,
+  );
+
 /** The logged-in customer. "data" is undefined while we do not know yet, and null for a visitor. */
-export const useUser = () =>
-  useQuery({ queryKey: userKey, queryFn: loadUser, staleTime: 5 * 60 * 1000 });
+export function useUser() {
+  const isHydrated = useIsHydrated();
+  const query = useQuery({ queryKey: userKey, queryFn: loadUser, staleTime: 5 * 60 * 1000 });
+  return {
+    data: isHydrated ? query.data : undefined,
+    isError: isHydrated && query.isError,
+    isFetching: query.isFetching,
+    refetch: query.refetch,
+  };
+}

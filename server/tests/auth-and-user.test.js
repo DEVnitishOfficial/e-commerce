@@ -172,6 +172,8 @@ describe("profile", () => {
     const update = async (body) => (await api("PATCH", "/user/profile", { token, body })).body.data.mobileNo;
     assert.equal(await update({ firstName: "Meera" }), "9876543210");
     assert.equal(await update({ mobileNo: null }), undefined);
+    const saved = await api("GET", "/user/profile", { token });
+    assert.equal("mobileNo" in saved.body.data, false, "it is gone from the database as well");
     assert.equal(await update({ mobileNo: "9876500000" }), "9876500000");
   });
 

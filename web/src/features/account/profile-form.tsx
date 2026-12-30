@@ -23,7 +23,13 @@ const toValues = ({ firstName, lastName, mobileNo }: User) => ({
 export function ProfileForm() {
   const user = useCustomer();
   const queries = useQueryClient();
-  const form = useForm({ resolver: zodResolver(profileSchema), defaultValues: toValues(user) });
+  const form = useForm({
+    resolver: zodResolver(profileSchema),
+    defaultValues: toValues(user),
+    // Follows changes from another tab or device, but never replaces what the customer is typing.
+    values: toValues(user),
+    resetOptions: { keepDirtyValues: true },
+  });
   const { reset } = form;
   const { errors, isSubmitting } = form.formState;
   const [saved, setSaved] = useState(false);
@@ -76,6 +82,7 @@ export function ProfileForm() {
             autoComplete="given-name"
             required
             error={errors.firstName?.message}
+            readOnly={isSubmitting}
             {...form.register("firstName")}
           />
           <Field
@@ -83,6 +90,7 @@ export function ProfileForm() {
             autoComplete="family-name"
             required
             error={errors.lastName?.message}
+            readOnly={isSubmitting}
             {...form.register("lastName")}
           />
         </div>
@@ -91,6 +99,7 @@ export function ProfileForm() {
           type="tel"
           autoComplete="tel"
           error={errors.mobileNo?.message}
+          readOnly={isSubmitting}
           {...form.register("mobileNo")}
         />
         <div className="flex flex-wrap items-center gap-4">
