@@ -28,12 +28,20 @@ const buttonStyles = cva(
 );
 
 type ButtonProps = ComponentProps<"button"> &
-  VariantProps<typeof buttonStyles> & {
-    /** Gives the button's look to its child, usually a link. */
-    asChild?: boolean;
-    /** Shows a spinner and blocks further clicks. */
-    loading?: boolean;
-  };
+  VariantProps<typeof buttonStyles> &
+  (
+    | {
+        asChild?: false;
+        /** Shows a spinner and blocks further clicks. */
+        loading?: boolean;
+      }
+    | {
+        /** Gives the button's look to its child, usually a link. A link cannot load or be disabled. */
+        asChild: true;
+        loading?: never;
+        disabled?: never;
+      }
+  );
 
 export function Button({
   className,

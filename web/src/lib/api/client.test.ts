@@ -13,10 +13,8 @@ test("returns only the data, and leaves out empty filters", async () => {
     await api("/api/products", { query: { sort: "newest", color: undefined } }),
     [1],
   );
-  assert.equal(
-    String(fetchMock.mock.calls[0]?.arguments[0]),
-    "http://localhost:5000/api/products?sort=newest",
-  );
+  const { pathname, search } = new URL(String(fetchMock.mock.calls[0]?.arguments[0]));
+  assert.equal(pathname + search, "/api/products?sort=newest");
 });
 
 test("keeps the status and field messages of a refused request", async () => {
