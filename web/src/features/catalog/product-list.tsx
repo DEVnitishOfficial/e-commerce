@@ -20,7 +20,10 @@ const PAGE_SIZE = 24;
 
 const Columns = ({ side, children }: { side: ReactNode; children: ReactNode }) => (
   <div
-    className={cn("grid items-start gap-3 lg:gap-4", side && "lg:grid-cols-[17rem_minmax(0,1fr)]")}
+    className={cn(
+      "grid grid-cols-1 items-start gap-3 lg:gap-4",
+      side && "lg:grid-cols-[17rem_minmax(0,1fr)]",
+    )}
   >
     {side}
     {children}

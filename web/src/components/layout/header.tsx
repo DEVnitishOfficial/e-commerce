@@ -1,18 +1,23 @@
-import { Package, ShoppingBag, User } from "lucide-react";
+import { Package, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { routes } from "@/lib/routes";
 import { Logo } from "./logo";
 import { MainNav } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
 import { SearchForm } from "./search-form";
 
+/** The look of every control on the right of the header. */
+export const headerAction =
+  "flex h-11 items-center gap-2 rounded-sm px-2.5 font-medium transition-colors hover:bg-white/12 lg:px-3";
+
 const actions = [
-  { label: "Account", href: routes.account, icon: User, className: "" },
   { label: "Orders", href: routes.orders, icon: Package, className: "max-lg:hidden" },
   { label: "Bag", href: routes.cart, icon: ShoppingBag, className: "" },
 ];
 
-export function Header() {
+/** "account" depends on who is logged in, so the page passes it in. */
+export function Header({ account }: { account: ReactNode }) {
   return (
     <header className="sticky top-0 z-30">
       <div className="on-dark bg-indigo-deep text-white">
@@ -21,12 +26,9 @@ export function Header() {
           <Logo className="max-md:py-4" />
           <SearchForm className="order-last w-full md:order-none md:w-auto md:flex-1 lg:mx-4" />
           <nav aria-label="Shortcuts" className="-mr-2 flex max-md:ml-auto">
+            {account}
             {actions.map(({ label, href, icon: Icon, className }) => (
-              <Link
-                key={label}
-                href={href}
-                className={`flex h-11 items-center gap-2 rounded-sm px-2.5 font-medium transition-colors hover:bg-white/12 lg:px-3 ${className}`}
-              >
+              <Link key={label} href={href} className={`${headerAction} ${className}`}>
                 <Icon aria-hidden className="size-5.5" />
                 <span className="max-md:sr-only">{label}</span>
               </Link>

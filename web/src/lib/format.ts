@@ -7,3 +7,9 @@ const money = new Intl.NumberFormat(site.locale, {
 });
 
 export const formatPrice = (amount: number) => money.format(amount);
+
+// Without a fixed time zone, the server and the browser could show different days.
+const day = new Intl.DateTimeFormat(site.locale, { dateStyle: "long", timeZone: "Asia/Kolkata" });
+
+/** Such as "30 December 2026". */
+export const formatDate = (date: string) => day.format(new Date(date));

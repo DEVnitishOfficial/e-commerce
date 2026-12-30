@@ -55,7 +55,7 @@ One branch and one pull request per step.
 | --- | --- | --- |
 | 10 | Design system, layout, home page, demo catalogue | Done |
 | 11 | Product list, filters, search, product page | Done. "Add to bag" starts working in step 13 |
-| 12 | Sign up, log in, profile, password | |
+| 12 | Sign up, log in, profile, password | Done |
 | 13 | Shopping bag | |
 | 14 | Addresses and checkout, cash on delivery | |
 | 15 | Order history, tracking, cancelling | |
@@ -78,6 +78,10 @@ One branch and one pull request per step.
 - Sign up, log in and log out. After logging in, the customer returns to where they were.
 - The login is renewed without the customer noticing, and only once when several requests need it at the same time.
 - Messages from the API appear beside the right field.
+- Profile and password pages. Changing the password logs out every other device.
+- Logging in or out in one tab also changes the other tabs.
+- **Backend change:** `mobileNo: null` in `PATCH /user/profile` removes the phone number.
+- Resetting a forgotten password needs email, so it comes later with the add-ons.
 
 ### Step 13. Shopping bag
 

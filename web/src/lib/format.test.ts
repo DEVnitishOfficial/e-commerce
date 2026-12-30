@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatPrice } from "./format.ts";
+import { formatDate, formatPrice } from "./format.ts";
 import { routes } from "./routes.ts";
 
 test("prices use Indian grouping and no decimals", () => {
@@ -15,4 +15,8 @@ test("product links leave out filters that are not set", () => {
     routes.products({ category: "women/clothing", sort: "discount" }),
     "/products?category=women/clothing&sort=discount",
   );
+});
+
+test("dates are written out, in Indian time", () => {
+  assert.equal(formatDate("2026-12-30T20:00:00.000Z"), "31 December 2026");
 });

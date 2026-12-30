@@ -114,6 +114,8 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | --- | --- |
 | `Button` | `primary`, `secondary`, `quiet`, `danger`, and `accent` for indigo backgrounds. `loading` also blocks a second click |
 | `Field` | Label, hint and error are connected for screen readers. Optional fields say so |
+| `PasswordField` | A `Field` with Show and Hide |
+| `FormAlert` | A problem with the whole form, above the first field. Problems with one field go beside that field |
 | `Badge` | Status and offers |
 | `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
 | `Rating` | Hidden until there is a rating |
@@ -129,6 +131,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `Pagination` | Page numbers, not endless scrolling, so the footer can be reached and a page can be shared |
 | `Gallery` | Swipe, small photos, and a large view |
 | `PurchaseBar` | Keeps the price and "Add to bag" in reach on phones |
+| `AuthPage` | Log in and sign up: the form, and beside it a photo on wide screens |
+| `AccountMenu` | In the header: "Log in" for visitors, a panel for customers |
+| `AccountFrame` | Every account page: name, links and log out beside the content. Sends visitors to log in |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
 
 ## Words
