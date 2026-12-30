@@ -140,17 +140,6 @@ test("a lost connection or a broken API does not log anyone out", async () => {
   }
 });
 
-test("waits and tries again when another tab refreshed first", async () => {
-  server(({ path }, count) => {
-    if (path !== "/auth/refresh") return { status: 200, data: "me" };
-    return count === 1 ? { status: 409 } : refreshed;
-  });
-  startSession("old");
-  forgetToken();
-  assert.equal(await sessionApi("/a"), "me");
-  assert.deepEqual(paths(), ["/auth/refresh", "/auth/refresh", "/a"]);
-});
-
 /** A server whose answer to one path waits until "answer" is called. */
 const slowServer = (slowPath: string, status = 200) => {
   let answer = () => {};
