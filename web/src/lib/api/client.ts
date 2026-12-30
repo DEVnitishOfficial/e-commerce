@@ -24,12 +24,18 @@ type Options = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   query?: Query;
   body?: unknown;
+  /** Proves who the customer is. */
+  token?: string;
+  /** Sends and accepts the login cookie. Only the login routes need it. */
+  withCookie?: boolean;
 };
+
+export type ApiOptions = Omit<Options, "token">;
 
 /** Calls the API and returns the "data" part of its answer. */
 export async function api<T>(
   path: string,
-  { method = "GET", query = {}, body }: Options = {},
+  { method = "GET", query = {}, body, token, withCookie }: Options = {},
 ): Promise<T> {
   const url = new URL(path, API_URL);
   for (const [key, value] of Object.entries(query)) {
@@ -40,10 +46,12 @@ export async function api<T>(
   try {
     response = await fetch(url, {
       method,
-      ...(body !== undefined && {
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      }),
+      headers: {
+        ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      ...(body !== undefined && { body: JSON.stringify(body) }),
+      ...(withCookie && { credentials: "include" }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {

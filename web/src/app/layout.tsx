@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { AccountMenu } from "@/features/account/account-menu";
 import { site } from "@/lib/site";
+import { Providers } from "./providers";
 import "./globals.css";
 
 // "wdth" gives the wide cut used in headings. "latin-ext" contains the ₹ sign.
@@ -31,11 +33,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <Header />
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
-        <Footer />
+        <Providers>
+          <Header account={<AccountMenu />} />
+          <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+            {children}
+          </main>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

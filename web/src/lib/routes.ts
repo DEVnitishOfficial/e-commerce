@@ -15,6 +15,10 @@ export type ProductQuery = {
   page?: number;
 };
 
+/** "next" is the page to return to after logging in. The home page is the default. */
+const withNext = (path: string, next?: string) =>
+  next && next !== "/" ? `${path}?next=${encodeURIComponent(next).replaceAll("%2F", "/")}` : path;
+
 /** Every address in the shop, so a link can never be mistyped. */
 export const routes = {
   home: "/",
@@ -31,6 +35,9 @@ export const routes = {
   },
   product: (id: string) => `/products/${id}`,
   cart: "/cart",
+  login: (next?: string) => withNext("/login", next),
+  signup: (next?: string) => withNext("/signup", next),
   account: "/account",
+  password: "/account/password",
   orders: "/account/orders",
 } as const;
