@@ -18,6 +18,8 @@ I never change the saved copy. The page shows "the server's last answer plus the
 
 The usual way is to save a snapshot before each change and restore it on an error. With several changes at once, that can restore a snapshot that already contains another change that failed, or lose one that worked.
 
+**Follow-up: does that solve everything?** No. An "Undo" that is pressed while the removal is still on its way must wait for the result. If the removal fails, the item never left, and adding it would double the quantity.
+
 **In the code:** `applyChanges` in `web/src/features/bag/bag.ts` and `useBag` in `use-bag.ts`
 
 </details>
@@ -60,7 +62,7 @@ It is better for sales, but it is a feature of its own: where to keep that bag, 
 
 <details><summary>Answer</summary>
 
-Always the current one. The cart also stores the price the customer last saw, but only to be able to say "The price went up from ₹600 to ₹750". Silently charging more would be bad, and promising every old price forever would cost the shop money.
+Always the current one. The cart also stores the price at the moment the customer added or last changed the item, but only to be able to say "The price went up from ₹600 to ₹750". Silently charging more would be bad, and promising every old price forever would cost the shop money.
 
 </details>
 
@@ -77,6 +79,8 @@ No. Many bags are never bought, and reserved stock would look sold out to everyo
 <details><summary>Answer</summary>
 
 The customer's id is part of the key in the cache, so another customer looks in another place. Logging out also removes everything. And the API reads the customer from the token, never from the request.
+
+**Follow-up: what about changes that are still waiting?** This was a real gap that the review found. Changes wait behind each other, and a waiting one was sent with whatever login was active when its turn came. So a customer could press "Undo", log out, and add the item to the next customer's bag. Now each change carries the login it was made with, and is dropped when the login has changed.
 
 </details>
 
