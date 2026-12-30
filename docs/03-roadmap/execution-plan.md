@@ -226,6 +226,7 @@ These start only after the basic flow works end to end. The order is a suggestio
 | 10 | Courier integration with live tracking | A courier account |
 | 11 | SMS or WhatsApp updates | A messaging provider |
 | 12 | Recently viewed and recommended products | |
+| 13 | A bag for visitors without an account, joined with their own bag after login | |
 
 ## Agreed choices
 
