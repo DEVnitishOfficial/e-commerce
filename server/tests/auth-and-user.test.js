@@ -115,12 +115,39 @@ describe("refresh and logout", () => {
     }
   });
 
-  it("lets two tabs refresh at once without ending the session", async () => {
+  it("gives two tabs that refresh at once the same new token", async () => {
     const { cookie } = await newUser();
     const results = await Promise.all([refresh(cookie), refresh(cookie)]);
-    assert.deepEqual(results.map(({ status }) => status).sort(), [200, 409]);
-    const winner = results.find(({ status }) => status === 200);
-    assert.equal((await refresh(cookieValue(winner))).status, 200);
+    assert.deepEqual(results.map(({ status }) => status), [200, 200]);
+    assert.equal(cookieValue(results[0]), cookieValue(results[1]));
+    assert.equal((await refresh(cookieValue(results[0]))).status, 200);
+  });
+
+  it("keeps the login when the new token never reached the browser", async () => {
+    const { cookie } = await newUser();
+    await refresh(cookie);
+    const again = await refresh(cookie);
+    assert.equal(again.status, 200);
+    assert.equal((await profile(again.body.data.jwt)).status, 200);
+    assert.equal((await refresh(cookieValue(again))).status, 200);
+  });
+
+  it("repeats only the last step, and does not extend the time for it", async () => {
+    const { cookie } = await newUser();
+    const id = cookie.slice("refreshToken=".length).split(".")[0];
+    const second = cookieValue(await refresh(cookie));
+    const { rotatedAt } = await model("sessions").findById(id);
+    await refresh(cookie);
+    assert.deepEqual((await model("sessions").findById(id)).rotatedAt, rotatedAt);
+    await refresh(second);
+    assert.equal((await refresh(cookie)).status, 401, "two steps old");
+  });
+
+  it("does not bring a login back after logging out", async () => {
+    const { cookie } = await newUser();
+    const current = cookieValue(await refresh(cookie));
+    await api("POST", "/auth/logout", { headers: { cookie: current } });
+    assert.equal((await refresh(cookie)).status, 401);
   });
 
   it("ends the session when an old token is used again", async () => {

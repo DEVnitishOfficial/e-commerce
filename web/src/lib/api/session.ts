@@ -10,7 +10,6 @@ import { api, ApiError, type ApiOptions, type RequestOptions } from "./client.ts
 
 // The API's tokens last 15 minutes. A minute less, so one never expires on its way to the API.
 const TOKEN_LIFETIME_MS = 14 * 60 * 1000;
-const RETRY_AFTER_MS = 300;
 
 /** Says only that this browser has a login. Without it, every visitor would cause a failed request. */
 export const SIGNED_IN_KEY = "signed-in";
@@ -91,17 +90,8 @@ const checkSameLogin = (before: number) => {
   }
 };
 
-const requestToken = async () => {
-  const refresh = () => api<{ jwt: string }>("/auth/refresh", { method: "POST", withCookie: true });
-  try {
-    return await refresh();
-  } catch (error) {
-    // Another tab was faster. Its new cookie works for this tab as well.
-    if (!(error instanceof ApiError) || error.status !== 409) throw error;
-    await new Promise((done) => setTimeout(done, RETRY_AFTER_MS));
-    return refresh();
-  }
-};
+const requestToken = () =>
+  api<{ jwt: string }>("/auth/refresh", { method: "POST", withCookie: true });
 
 /** A new access token, or null when the customer must log in again. */
 function refreshToken(): Promise<string | null> {
