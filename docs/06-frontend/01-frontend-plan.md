@@ -54,9 +54,9 @@ One branch and one pull request per step.
 | Step | Contents | Status |
 | --- | --- | --- |
 | 10 | Design system, layout, home page, demo catalogue | Done |
-| 11 | Product list, filters, search, product page | Done. "Add to bag" starts working in step 13 |
+| 11 | Product list, filters, search, product page | Done |
 | 12 | Sign up, log in, profile, password | Done |
-| 13 | Shopping bag | |
+| 13 | Shopping bag | Done. "Go to checkout" starts working in step 14 |
 | 14 | Addresses and checkout, cash on delivery | |
 | 15 | Order history, tracking, cancelling | |
 | 16 | Reviews and ratings | |
@@ -88,7 +88,9 @@ One branch and one pull request per step.
 - A panel opens after adding a product, plus a full bag page. The number in the header is always right.
 - Changes show at once and are undone if the API refuses them.
 - Clear messages when stock or price changed after the product was added.
-- **To decide:** visitors who are not logged in. The API needs a login for the bag. The simplest option is to ask them to log in when they add something, then finish adding it.
+- A removed item can be put back with "Undo".
+- **Decided:** visitors who add something are asked to log in, and then it is added for them. This works once, on the same product page, for half an hour. A bag for visitors without an account can come later as an add-on.
+- **Backend change:** the cart remembers the price a customer last saw, and returns it as `previousPrice` when it has changed.
 
 ### Step 14. Checkout
 

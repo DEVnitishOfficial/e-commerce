@@ -134,6 +134,10 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `AuthPage` | Log in and sign up: the form, and beside it a photo on wide screens |
 | `AccountMenu` | In the header: "Log in" for visitors, a panel for customers |
 | `AccountFrame` | Every account page: name, links and log out beside the content. Sends visitors to log in |
+| `BagLink` | The bag in the header, with the number of items |
+| `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
+| `BagItemRow` | One item: photo, notices, quantity, remove. The quantity is a normal select, because one choice is one request and phones show their own list |
+| `CheckoutBar` | Keeps the total and the button in reach on phones |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
 
 ## Words
