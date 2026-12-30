@@ -43,6 +43,7 @@ const checkCredentials = async ({ email, password }) => {
 
 const updateProfile = async (user, changes) => {
   user.set(changes);
+  if (changes.mobileNo === null) user.mobileNo = undefined;
   return user.save();
 };
 

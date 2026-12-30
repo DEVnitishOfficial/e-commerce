@@ -167,6 +167,14 @@ describe("profile", () => {
     assert.deepEqual({ firstName, lastName }, { firstName: "Meera", lastName: "Rao" });
   });
 
+  it("removes the mobile number with null, and only then", async () => {
+    const { token } = await newUser({ mobileNo: "9876543210" });
+    const update = async (body) => (await api("PATCH", "/user/profile", { token, body })).body.data.mobileNo;
+    assert.equal(await update({ firstName: "Meera" }), "9876543210");
+    assert.equal(await update({ mobileNo: null }), undefined);
+    assert.equal(await update({ mobileNo: "9876500000" }), "9876500000");
+  });
+
   it("refuses role, email, empty and anonymous changes", async () => {
     const { token } = await newUser();
     for (const body of [{ role: "ADMIN" }, { firstName: "X", email: "new@example.com" }, {}, { firstName: "" }]) {

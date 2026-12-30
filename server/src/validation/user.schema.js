@@ -22,7 +22,8 @@ const signupSchema = z.object({
 const loginSchema = z.object({ email, password: existingPassword });
 
 const updateProfileSchema = z
-  .strictObject({ firstName: name.optional(), lastName: name.optional(), mobileNo: mobileNo.optional() })
+  // "mobileNo": null removes the saved number.
+  .strictObject({ firstName: name.optional(), lastName: name.optional(), mobileNo: mobileNo.nullable().optional() })
   .refine((value) => Object.keys(value).length > 0, "Send at least one field to update");
 
 const changePasswordSchema = z
