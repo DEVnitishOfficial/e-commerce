@@ -1,20 +1,33 @@
+export const sortOrders = ["newest", "price_low", "price_high", "discount"] as const;
+export type SortOrder = (typeof sortOrders)[number];
+
+/** Everything a product list can be narrowed down by. It is kept in the page's address. */
+export type ProductQuery = {
+  query?: string;
+  category?: string;
+  color?: string[];
+  size?: string[];
+  minPrice?: number;
+  maxPrice?: number;
+  minDiscount?: number;
+  stock?: "in_stock";
+  sort?: SortOrder;
+  page?: number;
+};
+
 /** Every address in the shop, so a link can never be mistyped. */
 export const routes = {
   home: "/",
-  products: (
-    filters: {
-      query?: string;
-      category?: string;
-      sort?: "newest" | "discount";
-      minDiscount?: number;
-      maxPrice?: number;
-    } = {},
-  ) => {
-    const query = new URLSearchParams();
+  products: ({ page, ...filters }: ProductQuery = {}) => {
+    const params = new URLSearchParams();
     for (const [key, value] of Object.entries(filters)) {
-      if (value !== undefined) query.set(key, String(value));
+      const text = String(value ?? "");
+      if (text) params.set(key, text);
     }
-    return query.size ? `/products?${query}` : "/products";
+    if (page && page > 1) params.set("page", String(page));
+    // Slashes and commas are allowed here, and are easier to read in a shared link.
+    const query = String(params).replaceAll("%2F", "/").replaceAll("%2C", ",");
+    return query ? `/products?${query}` : "/products";
   },
   product: (id: string) => `/products/${id}`,
   cart: "/cart",

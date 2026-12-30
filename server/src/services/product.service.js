@@ -24,6 +24,7 @@ const toPublicProduct = (product) => ({
   brand: product.brand,
   color: product.color,
   imageUrl: product.imageUrl,
+  images: product.images ?? [],
   price: product.price,
   discountedPrice: product.discountedPrice,
   discountPercent: product.discountPercent,
@@ -105,13 +106,13 @@ const searchFilter = async (query) => {
   };
 };
 
-const getAllProducts = async (options) => {
-  const { query, category, color, size, minPrice, maxPrice, minDiscount, stock, sort, pageNumber, pageSize } = options;
+// The database filter for the customer's choices, or null when the search text cannot match anything.
+const buildFilter = async ({ query, category, color, size, minPrice, maxPrice, minDiscount, stock }) => {
   const filter = { deletedAt: null };
 
   if (query) {
     const search = await searchFilter(query);
-    if (!search) return { content: [], currentPage: pageNumber, totalPages: 0, totalItems: 0 };
+    if (!search) return null;
     Object.assign(filter, search);
   }
   if (category) filter.category = { $in: await findCategoryIds(category) };
@@ -129,6 +130,12 @@ const getAllProducts = async (options) => {
   }
   if (minDiscount !== undefined) filter.discountPercent = { $gte: minDiscount };
   if (stock) filter.quantity = stock === "in_stock" ? { $gt: 0 } : 0;
+  return filter;
+};
+
+const getAllProducts = async ({ sort, pageNumber, pageSize, ...choices }) => {
+  const filter = await buildFilter(choices);
+  if (!filter) return { content: [], currentPage: pageNumber, totalPages: 0, totalItems: 0 };
 
   const [products, totalItems] = await Promise.all([
     Product.find(filter)
@@ -147,6 +154,70 @@ const getAllProducts = async (options) => {
   };
 };
 
+// "Light Blue" and "Dark Blue" are both offered as "Blue". The filter finds them by the same word.
+const groupColors = (groups) => {
+  const wordsOf = (color) => color.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const families = new Set(groups.map(({ _id }) => wordsOf(_id).at(-1)).filter(Boolean));
+  return [...families].sort().map((family) => ({
+    name: family[0].toUpperCase() + family.slice(1),
+    count: groups.reduce((total, { _id, count }) => total + (wordsOf(_id).includes(family) ? count : 0), 0),
+  }));
+};
+
+const LETTER_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"];
+// Letters from small to large, then numbers, then the rest, such as "ONE SIZE".
+const sizeOrder = (name) => {
+  if (LETTER_SIZES.includes(name)) return LETTER_SIZES.indexOf(name);
+  return Number.isNaN(Number(name)) ? Infinity : 100 + Number(name);
+};
+const bySize = (a, b) => {
+  const [first, second] = [sizeOrder(a.name), sizeOrder(b.name)];
+  return first === second ? a.name.localeCompare(b.name) : first - second;
+};
+
+/**
+ * What can still be chosen in each filter, and how many products each choice would show.
+ * Every filter ignores its own value, so someone who chose "Red" still sees the other colours.
+ */
+const getFilterValues = async (options) => {
+  const count = async (ignored, ...stages) => {
+    const filter = await buildFilter({ ...options, ...Object.fromEntries(ignored.map((key) => [key, undefined])) });
+    return filter ? Product.aggregate([{ $match: filter }, ...stages]) : [];
+  };
+  const sizeInStock = options.stock === "in_stock" ? [{ $match: { "sizes.quantity": { $gt: 0 } } }] : [];
+
+  const [categories, colors, sizes, [prices], [discounts]] = await Promise.all([
+    count(
+      ["category"],
+      { $group: { _id: "$category", count: { $sum: 1 } } },
+      { $lookup: { from: Category.collection.name, localField: "_id", foreignField: "_id", as: "category" } },
+      { $unwind: "$category" },
+      { $project: { _id: 0, path: "$category.path", count: 1 } },
+      { $sort: { path: 1 } }
+    ),
+    count(["color"], { $group: { _id: "$color", count: { $sum: 1 } } }),
+    count(
+      ["size"],
+      { $unwind: "$sizes" },
+      ...sizeInStock,
+      { $group: { _id: "$sizes.name", count: { $sum: 1 } } },
+      { $project: { _id: 0, name: "$_id", count: 1 } }
+    ),
+    count(["minPrice", "maxPrice"], {
+      $group: { _id: null, min: { $min: "$discountedPrice" }, max: { $max: "$discountedPrice" } },
+    }),
+    count(["minDiscount"], { $group: { _id: null, max: { $max: "$discountPercent" } } }),
+  ]);
+
+  return {
+    categories,
+    colors: groupColors(colors),
+    sizes: sizes.sort(bySize),
+    price: prices ? { min: prices.min, max: prices.max } : null,
+    maxDiscount: discounts?.max ?? 0,
+  };
+};
+
 export {
   averageOf,
   createProduct,
@@ -155,4 +226,5 @@ export {
   updateProduct,
   deleteProduct,
   getAllProducts,
+  getFilterValues,
 };

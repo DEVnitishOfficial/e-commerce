@@ -5,6 +5,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2699,
     "discountedPrice": 2159,
     "sizes": [
@@ -37,6 +41,10 @@
     "brand": "Taana",
     "color": "Dark Blue",
     "imageUrl": "https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3299,
     "discountedPrice": 3299,
     "sizes": [
@@ -69,6 +77,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2199,
     "discountedPrice": 2199,
     "sizes": [
@@ -105,6 +117,10 @@
     "brand": "Taana",
     "color": "Pink",
     "imageUrl": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2499,
     "discountedPrice": 1999,
     "sizes": [
@@ -141,6 +157,10 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3299,
     "discountedPrice": 3299,
     "sizes": [
@@ -177,6 +197,10 @@
     "brand": "Taana",
     "color": "Light Blue",
     "imageUrl": "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 5499,
     "discountedPrice": 4399,
     "sizes": [
@@ -213,6 +237,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3499,
     "discountedPrice": 3499,
     "sizes": [
@@ -249,6 +277,10 @@
     "brand": "Taana",
     "color": "Red",
     "imageUrl": "https://images.unsplash.com/photo-1612336307429-8a898d10e223?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1612336307429-8a898d10e223?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1612336307429-8a898d10e223?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 18999,
     "discountedPrice": 18999,
     "sizes": [
@@ -285,6 +317,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1525450824786-227cbef70703?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1525450824786-227cbef70703?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1525450824786-227cbef70703?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 9499,
     "discountedPrice": 9499,
     "sizes": [
@@ -321,6 +357,10 @@
     "brand": "Taana",
     "color": "Beige",
     "imageUrl": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 12999,
     "discountedPrice": 10399,
     "sizes": [
@@ -357,6 +397,10 @@
     "brand": "Taana",
     "color": "Light Blue",
     "imageUrl": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 14999,
     "discountedPrice": 14999,
     "sizes": [
@@ -393,6 +437,10 @@
     "brand": "Taana",
     "color": "Green",
     "imageUrl": "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 5999,
     "discountedPrice": 4799,
     "sizes": [
@@ -429,6 +477,10 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1541101767792-f9b2b1c4f127?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1541101767792-f9b2b1c4f127?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1541101767792-f9b2b1c4f127?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2199,
     "discountedPrice": 2199,
     "sizes": [
@@ -465,6 +517,10 @@
     "brand": "Taana",
     "color": "Beige",
     "imageUrl": "https://images.unsplash.com/photo-1603344797033-f0f4f587ab60?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1603344797033-f0f4f587ab60?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1603344797033-f0f4f587ab60?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2799,
     "discountedPrice": 2239,
     "sizes": [
@@ -501,6 +557,10 @@
     "brand": "Taana",
     "color": "Orange",
     "imageUrl": "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2499,
     "discountedPrice": 2499,
     "sizes": [
@@ -537,6 +597,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1610189012906-4c0aa9b9781e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1610189012906-4c0aa9b9781e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1610189012906-4c0aa9b9781e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 18999,
     "discountedPrice": 15199,
     "sizes": [
@@ -557,6 +621,10 @@
     "brand": "Taana",
     "color": "Red",
     "imageUrl": "https://images.unsplash.com/photo-1618901185975-d59f7091bcfe?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1618901185975-d59f7091bcfe?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1618901185975-d59f7091bcfe?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 13999,
     "discountedPrice": 13999,
     "sizes": [
@@ -577,6 +645,10 @@
     "brand": "Taana",
     "color": "Green",
     "imageUrl": "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 5999,
     "discountedPrice": 4799,
     "sizes": [
@@ -613,6 +685,9 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 799,
     "discountedPrice": 799,
     "sizes": [
@@ -649,6 +724,9 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1620799139834-6b8f844fbe61?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1620799139834-6b8f844fbe61?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 1799,
     "discountedPrice": 1439,
     "sizes": [
@@ -685,6 +763,10 @@
     "brand": "Taana",
     "color": "Light Blue",
     "imageUrl": "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2699,
     "discountedPrice": 2699,
     "sizes": [
@@ -721,6 +803,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 5499,
     "discountedPrice": 4399,
     "sizes": [
@@ -757,6 +843,10 @@
     "brand": "Taana",
     "color": "Dark Blue",
     "imageUrl": "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 6499,
     "discountedPrice": 6499,
     "sizes": [
@@ -793,6 +883,10 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 16999,
     "discountedPrice": 13599,
     "sizes": [
@@ -829,6 +923,10 @@
     "brand": "Taana",
     "color": "Dark Blue",
     "imageUrl": "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4999,
     "discountedPrice": 4999,
     "sizes": [
@@ -861,6 +959,9 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 7999,
     "discountedPrice": 6399,
     "sizes": [
@@ -893,6 +994,10 @@
     "brand": "Taana",
     "color": "Maroon",
     "imageUrl": "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 6999,
     "discountedPrice": 6999,
     "sizes": [
@@ -925,6 +1030,9 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 7499,
     "discountedPrice": 7499,
     "sizes": [
@@ -957,6 +1065,10 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 8999,
     "discountedPrice": 7199,
     "sizes": [
@@ -989,6 +1101,9 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 6499,
     "discountedPrice": 6499,
     "sizes": [
@@ -1021,6 +1136,10 @@
     "brand": "Taana",
     "color": "Beige",
     "imageUrl": "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4799,
     "discountedPrice": 4799,
     "sizes": [
@@ -1053,6 +1172,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4999,
     "discountedPrice": 3999,
     "sizes": [
@@ -1085,6 +1208,9 @@
     "brand": "Taana",
     "color": "Grey",
     "imageUrl": "https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 8499,
     "discountedPrice": 8499,
     "sizes": [
@@ -1117,6 +1243,10 @@
     "brand": "Taana",
     "color": "Green",
     "imageUrl": "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 6999,
     "discountedPrice": 6999,
     "sizes": [
@@ -1137,6 +1267,9 @@
     "brand": "Taana",
     "color": "Pink",
     "imageUrl": "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4499,
     "discountedPrice": 3599,
     "sizes": [
@@ -1157,6 +1290,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2999,
     "discountedPrice": 2999,
     "sizes": [
@@ -1177,6 +1314,10 @@
     "brand": "Taana",
     "color": "Maroon",
     "imageUrl": "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 9999,
     "discountedPrice": 9999,
     "sizes": [
@@ -1197,6 +1338,10 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2499,
     "discountedPrice": 1999,
     "sizes": [
@@ -1217,6 +1362,10 @@
     "brand": "Taana",
     "color": "Pink",
     "imageUrl": "https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2299,
     "discountedPrice": 2299,
     "sizes": [
@@ -1237,6 +1386,10 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1622445275576-721325763afe?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1622445275576-721325763afe?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1622445275576-721325763afe?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 999,
     "discountedPrice": 999,
     "sizes": [
@@ -1257,6 +1410,10 @@
     "brand": "Taana",
     "color": "Yellow",
     "imageUrl": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4999,
     "discountedPrice": 3499,
     "sizes": [
@@ -1293,6 +1450,10 @@
     "brand": "Taana",
     "color": "Green",
     "imageUrl": "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 8999,
     "discountedPrice": 8999,
     "sizes": [
@@ -1329,6 +1490,10 @@
     "brand": "Taana",
     "color": "Orange",
     "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 12999,
     "discountedPrice": 12999,
     "sizes": [
@@ -1349,6 +1514,10 @@
     "brand": "Taana",
     "color": "Purple",
     "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 15999,
     "discountedPrice": 15999,
     "sizes": [
@@ -1369,6 +1538,10 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 6499,
     "discountedPrice": 6499,
     "sizes": [
@@ -1401,6 +1574,10 @@
     "brand": "Taana",
     "color": "Grey",
     "imageUrl": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2799,
     "discountedPrice": 2799,
     "sizes": [
@@ -1433,6 +1610,10 @@
     "brand": "Taana",
     "color": "Beige",
     "imageUrl": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3499,
     "discountedPrice": 3499,
     "sizes": [
@@ -1453,6 +1634,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2999,
     "discountedPrice": 2399,
     "sizes": [
@@ -1485,6 +1670,10 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2299,
     "discountedPrice": 1839,
     "sizes": [
@@ -1521,6 +1710,9 @@
     "brand": "Taana",
     "color": "Green",
     "imageUrl": "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 5999,
     "discountedPrice": 4799,
     "sizes": [
@@ -1553,6 +1745,10 @@
     "brand": "Taana",
     "color": "Beige",
     "imageUrl": "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2499,
     "discountedPrice": 2499,
     "sizes": [
@@ -1585,6 +1781,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 1999,
     "discountedPrice": 1999,
     "sizes": [
@@ -1621,6 +1821,9 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 999,
     "discountedPrice": 999,
     "sizes": [
@@ -1657,6 +1860,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3299,
     "discountedPrice": 2639,
     "sizes": [
@@ -1693,6 +1900,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4999,
     "discountedPrice": 4999,
     "sizes": [
@@ -1725,6 +1936,9 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2199,
     "discountedPrice": 1759,
     "sizes": [
@@ -1761,6 +1975,10 @@
     "brand": "Taana",
     "color": "Red",
     "imageUrl": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 6999,
     "discountedPrice": 5599,
     "sizes": [
@@ -1797,6 +2015,10 @@
     "brand": "Taana",
     "color": "Grey",
     "imageUrl": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2799,
     "discountedPrice": 2799,
     "sizes": [
@@ -1833,6 +2055,10 @@
     "brand": "Taana",
     "color": "Purple",
     "imageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 7499,
     "discountedPrice": 7499,
     "sizes": [
@@ -1869,6 +2095,9 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3999,
     "discountedPrice": 3199,
     "sizes": [
@@ -1889,6 +2118,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2299,
     "discountedPrice": 1839,
     "sizes": [
@@ -1925,6 +2158,10 @@
     "brand": "Taana",
     "color": "Maroon",
     "imageUrl": "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4299,
     "discountedPrice": 3439,
     "sizes": [
@@ -1961,6 +2198,10 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2499,
     "discountedPrice": 2499,
     "sizes": [
@@ -1997,6 +2238,10 @@
     "brand": "Taana",
     "color": "Red",
     "imageUrl": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 3799,
     "discountedPrice": 3799,
     "sizes": [
@@ -2033,6 +2278,10 @@
     "brand": "Taana",
     "color": "Beige",
     "imageUrl": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 5499,
     "discountedPrice": 5499,
     "sizes": [
@@ -2053,6 +2302,10 @@
     "brand": "Taana",
     "color": "Yellow",
     "imageUrl": "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2899,
     "discountedPrice": 2319,
     "sizes": [
@@ -2089,6 +2342,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1610652492500-ded49ceeb378?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1610652492500-ded49ceeb378?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1610652492500-ded49ceeb378?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 16999,
     "discountedPrice": 16999,
     "sizes": [
@@ -2125,6 +2382,10 @@
     "brand": "Taana",
     "color": "Maroon",
     "imageUrl": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 11999,
     "discountedPrice": 11999,
     "sizes": [
@@ -2161,6 +2422,9 @@
     "brand": "Taana",
     "color": "White",
     "imageUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 7999,
     "discountedPrice": 6399,
     "sizes": [
@@ -2181,6 +2445,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 17999,
     "discountedPrice": 14399,
     "sizes": [
@@ -2217,6 +2485,10 @@
     "brand": "Taana",
     "color": "Green",
     "imageUrl": "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 10499,
     "discountedPrice": 8399,
     "sizes": [
@@ -2253,6 +2525,10 @@
     "brand": "Taana",
     "color": "Blue",
     "imageUrl": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 21999,
     "discountedPrice": 21999,
     "sizes": [
@@ -2289,6 +2565,9 @@
     "brand": "Taana",
     "color": "Gold",
     "imageUrl": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 2999,
     "discountedPrice": 2999,
     "sizes": [
@@ -2309,6 +2588,10 @@
     "brand": "Taana",
     "color": "Black",
     "imageUrl": "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 14999,
     "discountedPrice": 14999,
     "sizes": [
@@ -2345,6 +2628,10 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 4999,
     "discountedPrice": 3999,
     "sizes": [
@@ -2381,6 +2668,10 @@
     "brand": "Taana",
     "color": "Brown",
     "imageUrl": "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "images": [
+      "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.38&fp-z=2&w=1200&h=1500&q=80",
+      "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&crop=focalpoint&fp-x=0.5&fp-y=0.65&fp-z=2&w=1200&h=1500&q=80"
+    ],
     "price": 13999,
     "discountedPrice": 11199,
     "sizes": [

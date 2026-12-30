@@ -5,9 +5,7 @@ import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
 import { routes } from "@/lib/routes";
-import type { Product } from "./types";
-
-const LOW_STOCK = 6;
+import { LOW_STOCK, type Product } from "./types";
 
 function CardBadge({ product }: { product: Product }) {
   if (product.quantity === 0) return <Badge className="bg-white">Sold out</Badge>;
@@ -16,13 +14,22 @@ function CardBadge({ product }: { product: Product }) {
   return null;
 }
 
-export function ProductCard({ product }: { product: Product }) {
+type ProductCardProps = {
+  product: Product;
+  /** For the first photos on a page: loads them at once instead of when they come into view. */
+  preload?: boolean;
+  /** One level below the section that the card is in. */
+  heading?: "h2" | "h3";
+};
+
+export function ProductCard({ product, preload, heading: Heading = "h3" }: ProductCardProps) {
   return (
     <article className="group relative">
       <div className="relative aspect-4/5 overflow-hidden rounded-md bg-mist">
         <SmartImage
           src={product.imageUrl}
           alt=""
+          preload={preload}
           sizes="(min-width: 1440px) 320px, (min-width: 1024px) 23vw, (min-width: 640px) 31vw, 46vw"
           className="transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
@@ -30,7 +37,7 @@ export function ProductCard({ product }: { product: Product }) {
           <CardBadge product={product} />
         </div>
       </div>
-      <h3 className="mt-3 line-clamp-2 leading-snug font-medium">
+      <Heading className="mt-3 line-clamp-2 leading-snug font-medium">
         {/* The link covers the whole card, but is read out as the product's name only. */}
         <Link
           href={routes.product(product._id)}
@@ -38,7 +45,7 @@ export function ProductCard({ product }: { product: Product }) {
         >
           {product.title}
         </Link>
-      </h3>
+      </Heading>
       <Rating average={product.averageRating} count={product.ratingCount} />
       <Price
         price={product.price}
