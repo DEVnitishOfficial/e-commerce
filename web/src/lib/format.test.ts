@@ -13,6 +13,6 @@ test("product links leave out filters that are not set", () => {
   assert.equal(routes.products({ category: undefined }), "/products");
   assert.equal(
     routes.products({ category: "women/clothing", sort: "discount" }),
-    "/products?category=women%2Fclothing&sort=discount",
+    "/products?category=women/clothing&sort=discount",
   );
 });

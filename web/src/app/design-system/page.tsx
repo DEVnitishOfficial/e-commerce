@@ -48,6 +48,7 @@ const example: Product = {
   color: "Maroon",
   imageUrl:
     "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=1200&h=1500&q=80",
+  images: [],
   price: 4299,
   discountedPrice: 3439,
   discountPercent: 20,
