@@ -8,7 +8,7 @@ Try answering aloud before opening each answer.
 
 There are two tokens. The access token lasts 15 minutes and lives only in a variable in memory. The refresh token is in an `httpOnly` cookie, which scripts cannot read at all. Any script on the page can read localStorage, so one bad script could steal a token kept there and use it somewhere else.
 
-This does not make a bad script harmless. It could still send requests while the page is open. But it cannot take the login away with it.
+This does not make a bad script harmless. It can call `/auth/refresh`, send the new access token elsewhere, and that token works until its 15 minutes are over, even after the page is closed. What it cannot do is read the refresh token and keep the login for weeks. So the real protection is still to keep bad scripts off the page, and the short lifetime limits the damage.
 
 </details>
 
@@ -18,7 +18,7 @@ This does not make a bad script harmless. It could still send requests while the
 
 The browser still has the cookie. The page calls `POST /auth/refresh`, gets a new access token and then loads the profile.
 
-For visitors that request would always fail. So localStorage has one small note, `signed-in: 1`, which says only that this browser has a login. It is not a secret and gives no access. Without it, the website sends no login request.
+For visitors that request would always fail. So localStorage has one small note, `signed-in`, which says only that this browser has a login. It is not a secret and gives no access. Without it, the website sends no login request.
 
 </details>
 
@@ -119,5 +119,35 @@ The `menu` role is for commands, as in a desktop program, and it may contain onl
 <details><summary>Answer</summary>
 
 In a `PATCH` request, a missing field means "do not change it", so leaving the number out cannot remove it. We send `null`, which means "remove it". An empty text would be a third meaning, and the API refuses it.
+
+</details>
+
+### Q15. A customer logs out while a profile request is still on its way. What can go wrong?
+
+<details><summary>Answer</summary>
+
+The late answer can put the customer's name and email back on the screen, for the next person at that computer. Worse, a refused save can be tried again after someone else has logged in, and then changes the wrong account.
+
+We count logins. Every request remembers the count it started with. If the count is different when the answer arrives, the answer is dropped and nothing is sent again. The profile query is also cancelled before its data is cleared.
+
+</details>
+
+### Q16. Why must login, refresh, password change and logout wait for each other?
+
+<details><summary>Answer</summary>
+
+Each of them changes the same cookie, and the browser keeps the one that arrives last, not the one that was asked for last. If a slow refresh ends after a password change, the browser keeps the old cookie, which the server has already ended. The customer is logged out a few minutes later for no visible reason. So these requests take turns, with the same lock across all tabs.
+
+Counting logins cannot solve this one, because JavaScript never sees the cookie. Only the order of the requests helps.
+
+</details>
+
+### Q17. The same profile form is open on two devices. How do you avoid undoing the other device's change?
+
+<details><summary>Answer</summary>
+
+When newer data arrives, the form updates every field the customer has not touched and keeps what they are typing. Without that, a phone number removed on one device would come back when the other device saves only a new first name. While a save is running the fields are read-only, so nothing typed in that moment gets lost.
+
+One gap stays: between two loads the form can still be out of date. Sending only the changed fields, or a version number the API compares, would close it.
 
 </details>
