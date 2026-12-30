@@ -7,8 +7,9 @@ Goal: complete every API from login to delivery, test them section by section, t
 | 0 | Run locally and audit the backend | Done |
 | A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
 | B | Test every section in Postman | Collection ready, except payment |
-| C | Redesign the frontend and connect it | |
-| D | Add-ons, one at a time | After A to C work end to end |
+| C | Build the new frontend in Next.js and TypeScript | Step 10 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
+| D | Move the backend to TypeScript | After A to C work end to end |
+| E | Add-ons, one at a time | After D |
 
 ## How each step works
 
@@ -192,13 +193,19 @@ It ends with one full run: sign up, find a product, add to cart, add an address,
 
 ## Stage C: new frontend
 
-1. Agree the design system (colours, type, components) and the code structure.
-2. Build the shared parts: API client, login state, layout, components.
-3. Connect the customer pages: login, products, product detail, cart, checkout, orders, reviews.
-4. Connect the admin pages: products, orders and delivery, users.
-5. Test the full journey in the browser, on desktop and mobile.
+Steps 10 to 19 are in the [frontend plan](../06-frontend/01-frontend-plan.md). The colours, type and components are in the [design system](../06-frontend/02-design-system.md).
 
-## Stage D: add-ons
+## Stage D: TypeScript in the backend
+
+One pull request per layer, with all server tests passing after each one:
+
+1. Compiler setup, so JavaScript and TypeScript files can run side by side.
+2. Validation schemas. The request types come from them, so they are never written twice.
+3. Models and services.
+4. Controllers, routes and middleware, then turn on strict checking everywhere.
+5. Share the response types with the website, replacing the ones written by hand in step 11 onwards.
+
+## Stage E: add-ons
 
 These start only after the basic flow works end to end. The order is a suggestion and can change.
 

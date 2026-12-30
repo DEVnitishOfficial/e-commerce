@@ -1,0 +1,134 @@
+# Design system
+
+These rules keep every page looking like the same shop. See them live at `http://localhost:3001/design-system`.
+
+## The idea
+
+The shop sells cloth, so the design comes from cloth: indigo dye, marigold and madder red, square-cut edges, and stitched lines. The layout follows large marketplaces such as Amazon and Flipkart: search first, many ways in, and a lot to see without feeling crowded.
+
+## Page layout
+
+- **Header:** indigo, always visible, with a large search bar. Under it, menus and shortcuts. On phones the search bar gets its own row.
+- **Page:** light grey (`mist`) with white blocks (`panel`) on it. Gaps between blocks are 12 to 16 px, so more products fit on the screen.
+- **Home:** category photos, highlights, offers, collections, then more product rows.
+- **Product rows** scroll sideways. Fingers swipe, and a mouse gets arrow buttons.
+- The highlights move only when the visitor moves them. Moving banners hide what people are reading.
+
+## Colour
+
+Colours are defined once, in [globals.css](../../web/src/app/globals.css). Tailwind's own colours are switched off, so an off-palette colour cannot slip in.
+
+| Name | Value | Use |
+| --- | --- | --- |
+| `ink` | `#16182D` | Text, strong borders |
+| `ink-soft` | `#51546B` | Secondary text |
+| `line-strong` | `#7F839C` | Borders of inputs |
+| `line` | `#DCDEEA` | Dividers |
+| `mist` | `#F3F4F9` | Quiet backgrounds, loading |
+| `indigo` | `#2C2F8F` | Main actions |
+| `indigo-deep` | `#1D1F63` | Header strip, footer, hover |
+| `indigo-wash` | `#E8E9F8` | Information |
+| `marigold` | `#F5AE1B` | Offers, and actions on indigo |
+| `marigold-wash` | `#FEF2D5` | Warm sections, warnings |
+| `madder`, `madder-wash` | `#B0202C`, `#FBE9EA` | Errors, the Sale link |
+| `leaf`, `leaf-wash` | `#1B6843`, `#E4F3EB` | Savings, success |
+
+- One main action in each area. Only that one is indigo.
+- Marigold never carries white text.
+- Colour never says something alone. "Cancelled" is written, not only red.
+
+Measured contrast. Text needs 4.5 and input borders need 3:
+
+| Pair | Contrast |
+| --- | --- |
+| Ink on white | 17.5 |
+| Ink soft on white | 7.4 |
+| White on indigo | 11.0 |
+| Ink on marigold | 9.1 |
+| Madder on white | 6.8 |
+| Leaf on leaf wash | 5.9 |
+| Input border on white | 3.7 |
+
+## Type
+
+One family, Archivo, in two widths. Headings use the wide cut, which gives the shop its voice. Everything else uses the normal cut. The font is served from our own site and includes the ₹ sign.
+
+| Class | Size | Use |
+| --- | --- | --- |
+| `type-display` | 40 to 72 px | One per section at most |
+| `type-h1` | 32 to 44 px | Page and section titles |
+| `type-h2` | 24 to 30 px | Parts of a page |
+| `type-h3` | 18 px | Small groups, dialogs |
+| `type-lead` | 18 px | Introductions |
+| (none) | 16 px | Body, and all inputs, so iPhones do not zoom in |
+| `type-small` | 14 px | Supporting text |
+| `type-caption` | 13 px | Labels. Nothing is smaller |
+
+Headings use sentence case, never all capitals.
+
+Use a heading (`h1` to `h3`) only for a real section of the page, one level below the section it belongs to. For text that only needs to look bold, use a paragraph. Screen reader users move through a page by its headings, so a false one misleads them.
+
+## Space and shape
+
+- Spacing uses Tailwind's 4 px steps. `page-gutter` sets the page edges and `panel` the white blocks.
+- Corners are 2 px on controls and 4 px on photos.
+- Only things that float above the page have a shadow. Cards have no border or shadow.
+- Product photos are always 4:5.
+- Everything you tap is at least 44 px high. Small links in the footer and small buttons are the exception.
+
+## Signature
+
+- **Selvedge:** the finished edge of cloth, with a marigold thread. It marks the top of the page and of the footer, and nowhere else.
+- **Stitched underline** (`link-stitch`): for links that stand alone. It becomes solid on hover.
+- The order timeline in step 15 will use the same stitch.
+
+## Motion
+
+- 150 ms for colour, 200 to 260 ms for menus and panels, and 500 to 700 ms for the slow zoom on photos.
+- Things move only in answer to the customer. Nothing plays by itself except loading.
+- If the device asks for less motion, almost all of it is removed.
+
+## Focus outline
+
+People who use a keyboard must always see where they are. The outline must stand out from the colour it is drawn on.
+
+| Drawn on | Outline | How |
+| --- | --- | --- |
+| White, `mist` or marigold | Indigo | Automatic |
+| Indigo or madder | Marigold | Put `on-dark` on the dark area |
+| A light or marigold control with the outline inside it, in a dark area | Indigo | Put `on-light` around the control, as the search bar does |
+
+## Sideways scrolling
+
+Anything that scrolls sideways follows these rules. `Rail` already does.
+
+- **Mouse:** always give it something visible to use, at every width. Use arrow buttons, or a thin scrollbar for small rows. Only touch screens may go without.
+- **Less motion:** use the `scroll-smooth` class, never `behavior: "smooth"` in code. The class is switched off when the device asks for less motion, and the code version is not.
+- **Keyboard:** everything in the row can be reached.
+
+## Components
+
+| Component | Notes |
+| --- | --- |
+| `Button` | `primary`, `secondary`, `quiet`, `danger`, and `accent` for indigo backgrounds. `loading` also blocks a second click |
+| `Field` | Label, hint and error are connected for screen readers. Optional fields say so |
+| `Badge` | Status and offers |
+| `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
+| `Rating` | Hidden until there is a rating |
+| `Message` | Empty, missing and error states, always with a next step where one exists |
+| `Skeleton` | Same shape as what is loading, so the page does not jump |
+| `SmartImage` | Replaces a photo that fails to load |
+| `SizePicker` | Sold-out sizes stay visible but cannot be chosen |
+| `ProductCard` | One link per card. The photo carries a label only for sold out or low stock |
+| `Rail` | A row that scrolls sideways, with arrow buttons |
+
+## Words
+
+- A button says what happens: "Add to bag", "Place order". The same words appear in the confirmation.
+- We say "bag" everywhere, never "cart".
+- Errors say what to do next and never blame the customer.
+- We promise only what the shop does. No invented reviews, timers or "14 people are looking".
+
+## Photos
+
+Demo photos come from Unsplash and are free for commercial use. Choose photos without another brand's logo. Replace them with the client's own before going live.

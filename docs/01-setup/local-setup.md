@@ -8,7 +8,8 @@ Requires Node.js (tested on v26) and Docker Desktop. Run commands from the repo 
 docker compose up -d --wait
 Copy-Item server/.env.example server/.env
 npm --prefix server ci
-npm --prefix client ci
+Copy-Item web/.env.example web/.env.local
+npm --prefix web ci
 ```
 
 Generate a login secret and paste it after `JWT_SECRET=` in `server/.env`:
@@ -28,6 +29,8 @@ npm --prefix server run seed
 | Customer | `demo@example.com` | `password123` |
 | Admin | `admin@example.com` | `password123` |
 
+To replace all products with the sample catalogue, run `npm --prefix server run seed -- --fresh`. This also deletes every category, order and review in the local database, and empties the bags. Accounts are kept.
+
 `server/.env` is ignored by git. Razorpay keys are optional; without them, payment routes answer 503.
 
 ## Every day
@@ -42,18 +45,23 @@ npm --prefix server run dev
 
 ```powershell
 # Terminal 2: website on http://localhost:3001
-$env:PORT = 3001; npm --prefix client start
+npm --prefix web run dev
 ```
 
-Port 3001 avoids a clash with other projects on 3000. To use another port, change `CLIENT_URLS` in `server/.env` too.
+The old website in `client/` no longer works with the API and will be removed in step 19.
+
+Port 3001 avoids a clash with other projects on 3000. To use another port, change it in `web/package.json`, and `CLIENT_URLS` in `server/.env` too.
 
 ## Tests
 
 ```powershell
 npm --prefix server test
+npm --prefix web test
+npm --prefix web run typecheck
+npm --prefix web run lint
 ```
 
-The database must be running. Tests use their own temporary database, so development data is safe.
+The database must be running for the server tests. They use their own temporary database, so development data is safe.
 
 ## Common problems
 

@@ -1,1104 +1,1628 @@
 [
   {
-    "title": "Men Printed Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Majestic Man",
-    "color": "Green",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/l5h2xe80/kurta/x/6/n/xl-kast-tile-green-majestic-man-original-imagg4z33hu4kzpv.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 499,
+    "title": "Light-wash slim jeans",
+    "description": "Soft stretch denim in a sun-faded blue, slim through the leg with a clean ankle.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1475178626620-a4d074967452?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2699,
+    "discountedPrice": 2159,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "26",
+        "quantity": 7
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "28",
+        "quantity": 12
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "30",
+        "quantity": 10
+      },
+      {
+        "name": "32",
+        "quantity": 5
       }
     ],
     "category": [
-      "Men",
+      "Women",
       "Clothing",
-      "Kurtas"
+      "Jeans"
     ]
   },
   {
-    "title": "Men Embroidered Jacquard Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "SG LEMAN",
-    "color": "Yellow",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/l/f/r/xl-k-spl668-yellow-sg-leman-original-imagznqcrahgq9rf.jpeg?q=70",
+    "title": "High-rise rigid jeans",
+    "description": "Heavy denim with no stretch, a high waist and a straight leg. It takes your shape over time.",
+    "brand": "Taana",
+    "color": "Dark Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1604176354204-9268737828e4?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3299,
+    "discountedPrice": 3299,
+    "sizes": [
+      {
+        "name": "26",
+        "quantity": 5
+      },
+      {
+        "name": "28",
+        "quantity": 9
+      },
+      {
+        "name": "30",
+        "quantity": 8
+      },
+      {
+        "name": "32",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Jeans"
+    ]
+  },
+  {
+    "title": "Easy pull-on trousers",
+    "description": "Washed blue cotton with a gathered waist and deep side pockets.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1506629082955-511b1aa562c8?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2199,
+    "discountedPrice": 2199,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 6
+      },
+      {
+        "name": "S",
+        "quantity": 10
+      },
+      {
+        "name": "M",
+        "quantity": 12
+      },
+      {
+        "name": "L",
+        "quantity": 8
+      },
+      {
+        "name": "XL",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Trousers"
+    ]
+  },
+  {
+    "title": "Rose crepe joggers",
+    "description": "Light crepe trousers with a drawn waist and gathered ankles. Dress them up with heels.",
+    "brand": "Taana",
+    "color": "Pink",
+    "imageUrl": "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=1200&h=1500&q=80",
     "price": 2499,
+    "discountedPrice": 1999,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 5
+      },
+      {
+        "name": "S",
+        "quantity": 9
+      },
+      {
+        "name": "M",
+        "quantity": 10
+      },
+      {
+        "name": "L",
+        "quantity": 6
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Trousers"
+    ]
+  },
+  {
+    "title": "White ruffle playsuit",
+    "description": "An off-shoulder playsuit in crisp cotton, with a double ruffle and a tiered hem.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3299,
+    "discountedPrice": 3299,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 4
+      },
+      {
+        "name": "S",
+        "quantity": 8
+      },
+      {
+        "name": "M",
+        "quantity": 8
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Sky wrap maxi dress",
+    "description": "A long wrap dress in washed viscose that opens as you walk. Ties at the waist.",
+    "brand": "Taana",
+    "color": "Light Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 5499,
+    "discountedPrice": 4399,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 3
+      },
+      {
+        "name": "S",
+        "quantity": 7
+      },
+      {
+        "name": "M",
+        "quantity": 9
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Denim shirt dress",
+    "description": "A buttoned dress in soft mid-blue denim, with chest pockets and a full skirt.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1591369822096-ffd140ec948f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3499,
+    "discountedPrice": 3499,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 6
+      },
+      {
+        "name": "S",
+        "quantity": 11
+      },
+      {
+        "name": "M",
+        "quantity": 10
+      },
+      {
+        "name": "L",
+        "quantity": 6
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Scarlet draped couture gown",
+    "description": "A high-neck gown with long sleeves, a short front and a floor-length draped train.",
+    "brand": "Taana",
+    "color": "Red",
+    "imageUrl": "https://images.unsplash.com/photo-1612336307429-8a898d10e223?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 18999,
+    "discountedPrice": 18999,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 1
+      },
+      {
+        "name": "S",
+        "quantity": 2
+      },
+      {
+        "name": "M",
+        "quantity": 3
+      },
+      {
+        "name": "L",
+        "quantity": 2
+      },
+      {
+        "name": "XL",
+        "quantity": 0
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Gingham wool overcoat",
+    "description": "A soft wool-blend coat in black and white check, cut loose enough for a thick knit.",
+    "brand": "Taana",
+    "color": "Black",
+    "imageUrl": "https://images.unsplash.com/photo-1525450824786-227cbef70703?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 9499,
+    "discountedPrice": 9499,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 5
+      },
+      {
+        "name": "M",
+        "quantity": 6
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Coats"
+    ]
+  },
+  {
+    "title": "Camel belted wrap coat",
+    "description": "A classic wrap coat in camel wool blend with wide lapels and a tie belt.",
+    "brand": "Taana",
+    "color": "Beige",
+    "imageUrl": "https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 12999,
+    "discountedPrice": 10399,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 5
+      },
+      {
+        "name": "M",
+        "quantity": 7
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Coats"
+    ]
+  },
+  {
+    "title": "Powder blue long coat",
+    "description": "A calf-length coat in brushed wool blend, softly tailored, with a matching belt.",
+    "brand": "Taana",
+    "color": "Light Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 14999,
+    "discountedPrice": 14999,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 4
+      },
+      {
+        "name": "M",
+        "quantity": 5
+      },
+      {
+        "name": "L",
+        "quantity": 3
+      },
+      {
+        "name": "XL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Coats"
+    ]
+  },
+  {
+    "title": "Olive field jacket",
+    "description": "A roomy cotton jacket with four big pockets, a drawn waist and a stand collar.",
+    "brand": "Taana",
+    "color": "Green",
+    "imageUrl": "https://images.unsplash.com/photo-1544022613-e87ca75a784a?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 5999,
+    "discountedPrice": 4799,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 4
+      },
+      {
+        "name": "S",
+        "quantity": 8
+      },
+      {
+        "name": "M",
+        "quantity": 9
+      },
+      {
+        "name": "L",
+        "quantity": 6
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Coats"
+    ]
+  },
+  {
+    "title": "Relaxed white shirt",
+    "description": "An easy cotton shirt with a longer back and side slits. Made to be worn untucked.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1541101767792-f9b2b1c4f127?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2199,
+    "discountedPrice": 2199,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 7
+      },
+      {
+        "name": "S",
+        "quantity": 13
+      },
+      {
+        "name": "M",
+        "quantity": 14
+      },
+      {
+        "name": "L",
+        "quantity": 9
+      },
+      {
+        "name": "XL",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Tops"
+    ]
+  },
+  {
+    "title": "Cream wrap blouse",
+    "description": "A fluid satin-finish blouse with a crossed front and gathered shoulders.",
+    "brand": "Taana",
+    "color": "Beige",
+    "imageUrl": "https://images.unsplash.com/photo-1603344797033-f0f4f587ab60?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2799,
+    "discountedPrice": 2239,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 5
+      },
+      {
+        "name": "S",
+        "quantity": 9
+      },
+      {
+        "name": "M",
+        "quantity": 10
+      },
+      {
+        "name": "L",
+        "quantity": 6
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Tops"
+    ]
+  },
+  {
+    "title": "Tangerine sweatshirt",
+    "description": "A slouchy sweatshirt in garment-dyed cotton, with dropped shoulders and wide cuffs.",
+    "brand": "Taana",
+    "color": "Orange",
+    "imageUrl": "https://images.unsplash.com/photo-1578587018452-892bacefd3f2?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2499,
+    "discountedPrice": 2499,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 6
+      },
+      {
+        "name": "S",
+        "quantity": 12
+      },
+      {
+        "name": "M",
+        "quantity": 13
+      },
+      {
+        "name": "L",
+        "quantity": 8
+      },
+      {
+        "name": "XL",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Sweatshirts"
+    ]
+  },
+  {
+    "title": "Indigo Paithani silk saree",
+    "description": "Deep indigo silk with woven peacock motifs and a broad silver border. Comes with an unstitched blouse piece.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1610189012906-4c0aa9b9781e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 18999,
+    "discountedPrice": 15199,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 5
+      }
+    ],
+    "category": [
+      "Women",
+      "Ethnic wear",
+      "Sarees"
+    ]
+  },
+  {
+    "title": "Vermilion silk saree",
+    "description": "Plain vermilion silk with a narrow gold edge. Comes with an unstitched blouse piece.",
+    "brand": "Taana",
+    "color": "Red",
+    "imageUrl": "https://images.unsplash.com/photo-1618901185975-d59f7091bcfe?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 13999,
+    "discountedPrice": 13999,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 7
+      }
+    ],
+    "category": [
+      "Women",
+      "Ethnic wear",
+      "Sarees"
+    ]
+  },
+  {
+    "title": "Phulkari kurta set",
+    "description": "A cream kurta with bright embroidered bands, and a parrot green dupatta to match.",
+    "brand": "Taana",
+    "color": "Green",
+    "imageUrl": "https://images.unsplash.com/photo-1597983073493-88cd35cf93b0?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 5999,
+    "discountedPrice": 4799,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 3
+      },
+      {
+        "name": "S",
+        "quantity": 7
+      },
+      {
+        "name": "M",
+        "quantity": 8
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Ethnic wear",
+      "Kurta sets"
+    ]
+  },
+  {
+    "title": "Everyday white T-shirt",
+    "description": "A mid-weight cotton T-shirt with a clean neckline. Good alone, better under a jacket.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 799,
     "discountedPrice": 799,
     "sizes": [
       {
         "name": "S",
-        "quantity": 20
+        "quantity": 25
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 38
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 36
+      },
+      {
+        "name": "XL",
+        "quantity": 24
+      },
+      {
+        "name": "XXL",
+        "quantity": 14
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "T-shirts"
     ]
   },
   {
-    "title": "Men Printed Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FUBAR",
-    "color": "Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/g/6/k/m-sksh-dt1105-pcbl-fubar-original-imafux247zhqym2z-bb.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 399,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "ALY JOHN",
+    "title": "White T-shirt, pack of two",
+    "description": "Two of our softest combed cotton T-shirts, cut a little longer in the body.",
+    "brand": "Taana",
     "color": "White",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/i/v/x/xxl-br-ad-kt-105-adwyn-peter-original-imagj4zyd2q7t6cg.jpeg?q=70",
-    "price": 1999,
-    "discountedPrice": 474,
+    "imageUrl": "https://images.unsplash.com/photo-1620799139834-6b8f844fbe61?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 1799,
+    "discountedPrice": 1439,
     "sizes": [
       {
         "name": "S",
-        "quantity": 20
+        "quantity": 14
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 22
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 20
+      },
+      {
+        "name": "XL",
+        "quantity": 15
+      },
+      {
+        "name": "XXL",
+        "quantity": 8
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "T-shirts"
     ]
   },
   {
-    "title": "Men Woven Design Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "PETER ENGLAND",
-    "color": "Grey",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/j/a/r/l-poch521835-peter-england-original-imag7jg47g7cxhg3-bb.jpeg?q=70",
-    "price": 1049,
-    "discountedPrice": 524,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Majestic Man",
-    "color": "Pink",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/y/c/x/xl-kast107hp-majestic-man-original-imafw49u5uty4agx-bb.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 499,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "WRODSS",
-    "color": "Black",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/kpodocw0/t-shirt/x/o/4/xl-wr-64-wrodss-original-imag3upwgq9n9fbv.jpeg?q=70",
-    "price": 999,
-    "discountedPrice": 277,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Printed Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Manthan",
-    "color": "Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/l4zxn680/kurta/i/g/u/s-mtml0039-341-manthan-original-imagfrz3gwgdtczm.jpeg?q=70",
-    "price": 1049,
-    "discountedPrice": 765,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "RAHUL LOOK",
-    "color": "Green",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/m/e/e/s-kurta-rahul-look-original-imaga2g6qmhbywdf-bb.jpeg?q=70",
-    "price": 1599,
-    "discountedPrice": 499,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Printed Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FRELURO",
-    "color": "Yellow",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/u/v/m/l-grey-106-yellow-freluro-original-imagc26vdpwxgztu-bb.jpeg?q=70",
-    "price": 999,
-    "discountedPrice": 429,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Self Design Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Manthan",
+    "title": "Sky blue formal shirt",
+    "description": "A fine twill shirt with a semi-spread collar. It works with or without a tie.",
+    "brand": "Taana",
     "color": "Light Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/jsj90280/kurta/j/z/g/l-mtmkos0004-326-manthan-original-imafe35wha5ry36p.jpeg?q=70",
-    "price": 909,
-    "discountedPrice": 729,
+    "imageUrl": "https://images.unsplash.com/photo-1620012253295-c15cc3e65df4?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2699,
+    "discountedPrice": 2699,
     "sizes": [
       {
         "name": "S",
-        "quantity": 20
+        "quantity": 8
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 13
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 14
+      },
+      {
+        "name": "XL",
+        "quantity": 9
+      },
+      {
+        "name": "XXL",
+        "quantity": 4
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "Shirts"
     ]
   },
   {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "allan peter",
-    "color": "Green",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/g/f/f/xl-grey-sws4503-allan-peter-original-imag6xxgvvh59gh5-bb.jpeg?q=70",
-    "price": 1749,
-    "discountedPrice": 449,
+    "title": "Fleece-collar denim jacket",
+    "description": "Washed blue denim, lined and finished with a thick cream fleece collar.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1543076447-215ad9ba6923?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 5499,
+    "discountedPrice": 4399,
     "sizes": [
       {
         "name": "S",
-        "quantity": 20
+        "quantity": 5
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 9
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 10
+      },
+      {
+        "name": "XL",
+        "quantity": 6
+      },
+      {
+        "name": "XXL",
+        "quantity": 3
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "Jackets"
     ]
   },
   {
-    "title": "Men Solid Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "COMBRAIDED",
+    "title": "Raw denim work jacket",
+    "description": "Dark raw denim with a brown corduroy collar and copper buttons.",
+    "brand": "Taana",
     "color": "Dark Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/u/g/z/xl-8button-kurta-elepants-original-imagk57kfg2bwvhd.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 449,
+    "imageUrl": "https://images.unsplash.com/photo-1611312449408-fcece27cdbb7?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 6499,
+    "discountedPrice": 6499,
     "sizes": [
       {
         "name": "S",
-        "quantity": 20
+        "quantity": 3
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 7
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 8
+      },
+      {
+        "name": "XL",
+        "quantity": 5
+      },
+      {
+        "name": "XXL",
+        "quantity": 2
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "Jackets"
     ]
   },
   {
-    "title": "Men Solid Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FOLGEN",
-    "color": "Yellow",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/7/b/q/xl-short-button-yellow-101-deal4mens-original-imagf6nzhwufyygg.jpeg?q=70",
-    "price": 1299,
-    "discountedPrice": 385,
+    "title": "Tan leather racer jacket",
+    "description": "Smooth tan leather with ribbed shoulder panels and a short stand collar.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 16999,
+    "discountedPrice": 13599,
     "sizes": [
       {
         "name": "S",
-        "quantity": 20
+        "quantity": 1
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 3
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      },
+      {
+        "name": "XXL",
+        "quantity": 1
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "Jackets"
     ]
   },
   {
-    "title": "Men Solid Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Tap in",
-    "color": "Orange",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/l3lx8cw0/kurta/d/o/m/l-kurta-mr-button-tap-in-original-imagezztuysgufsh.jpeg?q=70",
-    "price": 1495,
-    "discountedPrice": 395,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Printed Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FUBAR",
+    "title": "Dark selvedge jeans",
+    "description": "Deep indigo selvedge denim in a straight cut. Turn up the hem to show the edge.",
+    "brand": "Taana",
     "color": "Dark Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/a/m/4/xl-sksh-dt1105-navy-fubar-original-imafuyzzh7fx6kaw-bb.jpeg?q=70",
-    "price": 1648,
-    "discountedPrice": 399,
+    "imageUrl": "https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4999,
+    "discountedPrice": 4999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "30",
+        "quantity": 6
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "32",
+        "quantity": 10
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "34",
+        "quantity": 9
+      },
+      {
+        "name": "36",
+        "quantity": 5
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "Jeans"
     ]
   },
   {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Vida Loca",
-    "color": "White",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/7/m/3/xxl-vlsd-a0ltpk-vida-loca-original-imagk5ggvxf97dwz.jpeg?q=70",
-    "price": 2499,
-    "discountedPrice": 599,
+    "title": "Double monk-strap shoes",
+    "description": "Burnished brown leather with two buckles and a slim, stitched sole.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 7999,
+    "discountedPrice": 6399,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "7",
+        "quantity": 3
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "8",
+        "quantity": 6
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "9",
+        "quantity": 7
+      },
+      {
+        "name": "10",
+        "quantity": 4
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Shoes"
     ]
   },
   {
-    "title": "Men Self Design Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Vida Loca",
-    "color": "White",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/kxkqavk0/kurta/l/w/t/xxl-vlsd-a0lt-vida-loca-original-imagay8hcrqax2uv.jpeg?q=70",
-    "price": 2499,
-    "discountedPrice": 629,
+    "title": "Oxblood lace-up shoes",
+    "description": "Polished oxblood leather with a rounded toe and contrast stitching.",
+    "brand": "Taana",
+    "color": "Maroon",
+    "imageUrl": "https://images.unsplash.com/photo-1449505278894-297fdb3edbc1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 6999,
+    "discountedPrice": 6999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "7",
+        "quantity": 4
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "8",
+        "quantity": 7
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "9",
+        "quantity": 7
+      },
+      {
+        "name": "10",
+        "quantity": 5
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Shoes"
     ]
   },
   {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Nofilter",
-    "color": "White",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/n/p/q/xxl-white-kurta-lilen-spoque-original-imagnk2zzcgqst3r.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 370,
+    "title": "Rugged tan work boots",
+    "description": "Oiled nubuck boots with a padded collar and a deep-tread rubber sole.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 7499,
+    "discountedPrice": 7499,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "7",
+        "quantity": 4
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "8",
+        "quantity": 8
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "9",
+        "quantity": 9
+      },
+      {
+        "name": "10",
+        "quantity": 5
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Boots"
     ]
   },
   {
-    "title": "Men Solid Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "KSH Trendz",
-    "color": "Yellow",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/l/9/r/xxl-ksh-p-kurta-yellow-ksh-trendz-original-imafyq4h7q5gpkzk-bb.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 363,
+    "title": "Dark brown service boots",
+    "description": "A plain-toe boot in thick waxed leather, with speed hooks and a welted sole.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 8999,
+    "discountedPrice": 7199,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "7",
+        "quantity": 3
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "8",
+        "quantity": 6
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "9",
+        "quantity": 8
+      },
+      {
+        "name": "10",
+        "quantity": 4
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Boots"
     ]
   },
   {
-    "title": "Men Self Design Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Vida Loca",
+    "title": "Tan ankle boots",
+    "description": "Soft tan leather with a low stacked heel and an elastic side panel.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1531310197839-ccf54634509e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 6499,
+    "discountedPrice": 6499,
+    "sizes": [
+      {
+        "name": "4",
+        "quantity": 4
+      },
+      {
+        "name": "5",
+        "quantity": 7
+      },
+      {
+        "name": "6",
+        "quantity": 7
+      },
+      {
+        "name": "7",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Footwear",
+      "Boots"
+    ]
+  },
+  {
+    "title": "Nude pointed pumps",
+    "description": "A pointed pump in grained leather with a slim heel and a cushioned insole.",
+    "brand": "Taana",
     "color": "Beige",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/kxkqavk0/kurta/c/p/f/xxl-vlsd-a0lt-vida-loca-original-imagay8hjdc9cdzh.jpeg?q=70",
-    "price": 2499,
-    "discountedPrice": 629,
+    "imageUrl": "https://images.unsplash.com/photo-1535043934128-cf0b28d52f95?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4799,
+    "discountedPrice": 4799,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "4",
+        "quantity": 3
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "5",
+        "quantity": 7
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "6",
+        "quantity": 8
+      },
+      {
+        "name": "7",
+        "quantity": 4
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Heels"
     ]
   },
   {
-    "title": "Men Self Design Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Vida Loca",
-    "color": "Light Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/5/w/o/l-vlsd-a0lt-vida-loca-original-imagay8hg3nydjuh-bb.jpeg?q=70",
-    "price": 2499,
-    "discountedPrice": 629,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Printed Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FUBAR",
-    "color": "Purple",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/v/7/w/xl-sksh-dt1105-pur-fubar-original-imafuy3z57uqgdrp-bb.jpeg?q=70",
-    "price": 1648,
-    "discountedPrice": 399,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Majestic Man",
-    "color": "Pink",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/kfpq5jk0-0/kurta/e/g/i/m-kast109pp-majestic-man-original-imafw49u8vyzygpn.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 499,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "KSH Trendz",
-    "color": "Yellow",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/y/r/m/xxs-sada-plain-kurta-ksh-trendz-original-imag4baggdt7txju-bb.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 265,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Self Design Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "ARMAAN ETHNIC",
+    "title": "Navy suede heels",
+    "description": "Rounded suede pumps on a gold-tone heel. Comfortable enough for a long evening.",
+    "brand": "Taana",
     "color": "Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/t/g/w/xxl-ae08sk42-blue-aew-designs-original-imagg8npatfky9wg.jpeg?q=70",
-    "price": 1999,
-    "discountedPrice": 483,
+    "imageUrl": "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4999,
+    "discountedPrice": 3999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "4",
+        "quantity": 3
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "5",
+        "quantity": 6
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "6",
+        "quantity": 6
+      },
+      {
+        "name": "7",
+        "quantity": 2
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Heels"
     ]
   },
   {
-    "title": "Men Printed Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Majestic Man",
-    "color": "Light Green",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/b/0/5/m-kast-fern-lit-green-majestic-man-original-imagzrafzhtbnz7s.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 499,
+    "title": "Crystal mesh pumps",
+    "description": "Fine mesh covered in small crystals, made for weddings and late nights.",
+    "brand": "Taana",
+    "color": "Grey",
+    "imageUrl": "https://images.unsplash.com/photo-1518049362265-d5b2a6467637?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 8499,
+    "discountedPrice": 8499,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
+        "name": "4",
+        "quantity": 2
       },
       {
-        "name": "M",
-        "quantity": 30
+        "name": "5",
+        "quantity": 4
       },
       {
-        "name": "L",
-        "quantity": 50
+        "name": "6",
+        "quantity": 3
+      },
+      {
+        "name": "7",
+        "quantity": 1
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Footwear",
+      "Heels"
     ]
   },
   {
-    "title": "Men Printed Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Majestic Man",
-    "color": "Orange",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/e/o/4/m-kast-hukum-orange-majestic-man-original-imagzra2fzadkyrz.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 499,
+    "title": "Teal satchel bag",
+    "description": "A structured satchel in grained teal leather with a brass clasp and a long strap.",
+    "brand": "Taana",
+    "color": "Green",
+    "imageUrl": "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 6999,
+    "discountedPrice": 6999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
+        "name": "ONE SIZE",
+        "quantity": 8
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Carry",
+      "Handbags"
     ]
   },
   {
-    "title": "Men Printed Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FUBAR",
-    "color": "Maroon",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/s/p/a/l-kcsh-krt-103-mao-fubar-original-imag7fpesvngbwyy-bb.jpeg?q=70",
-    "price": 1648,
-    "discountedPrice": 399,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "allan peter",
+    "title": "Blush chain-strap bag",
+    "description": "A small flap bag in blush leather with a chevron stripe and a silver chain.",
+    "brand": "Taana",
     "color": "Pink",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/8/u/r/xl-sws2701-allan-peter-original-imafvxcfcsg4dzab-bb.jpeg?q=70",
-    "price": 1749,
-    "discountedPrice": 449,
+    "imageUrl": "https://images.unsplash.com/photo-1566150905458-1bf1fc113f0d?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4499,
+    "discountedPrice": 3599,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
+        "name": "ONE SIZE",
+        "quantity": 12
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Carry",
+      "Handbags"
     ]
   },
   {
-    "title": "Men Floral Print Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "DEEMOON",
-    "color": "Dark Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/x/u/y/s-smpl04-deemoon-original-imagk5mnr9ufeha2.jpeg?q=70",
-    "price": 1599,
-    "discountedPrice": 468,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Printed Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "allan peter",
-    "color": "Dark Blue",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/z/l/b/xl-grey-sws2902-allan-peter-original-imag3y6tzaaxwkhy-bb.jpeg?q=70",
-    "price": 1749,
-    "discountedPrice": 499,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Self Design Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "More & More",
-    "color": "Yellow",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/e/j/j/l-jcardkurta-yellow-divra-clothing-original-imaggjhfgjqhuwtk.jpeg?q=70",
-    "price": 2199,
-    "discountedPrice": 467,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Printed Pure Silk Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "SG LEMAN",
-    "color": "Gold",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/o/u/d/s-up-kurta-31035-phone-sg-leman-original-imagzu7tgzgtmnvb.jpeg?q=70",
-    "price": 2499,
-    "discountedPrice": 810,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "ALY JOHN",
-    "color": "Maroon",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/kybvo280/kurta/v/i/i/xxl-aly2502-aly-john-original-imagah6me94dugrs.jpeg?q=70",
-    "price": 1279,
-    "discountedPrice": 478,
-    "sizes": [
-      {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
-      }
-    ],
-    "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
-    ]
-  },
-  {
-    "title": "Men Striped Cotton Blend Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "FUBAR",
+    "title": "Black day backpack",
+    "description": "A light, unlined backpack in matte black with one big pocket and one small one.",
+    "brand": "Taana",
     "color": "Black",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/6/y/v/m-sksh-dt1105-black-fubar-original-imag4cpwzmhbufg4-bb.jpeg?q=70",
-    "price": 1648,
-    "discountedPrice": 399,
+    "imageUrl": "https://images.unsplash.com/photo-1581605405669-fcdf81165afa?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2999,
+    "discountedPrice": 2999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
+        "name": "ONE SIZE",
+        "quantity": 22
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Carry",
+      "Backpacks"
     ]
   },
   {
-    "title": "Men Printed Cotton Blend Ethnic Dress",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Manthan",
-    "color": "Orange",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/l3khsi80/kurta/1/c/6/l-mtml0042-328-manthan-original-imagenvzkm3v9vxh.jpeg?q=70",
-    "price": 1299,
-    "discountedPrice": 948,
+    "title": "Oxblood leather backpack",
+    "description": "Full-grain leather that darkens with use, with a padded back and side pockets.",
+    "brand": "Taana",
+    "color": "Maroon",
+    "imageUrl": "https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 9999,
+    "discountedPrice": 9999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
+        "name": "ONE SIZE",
+        "quantity": 6
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Carry",
+      "Backpacks"
     ]
   },
   {
-    "title": "Pack of 2 Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Vida Loca",
-    "color": "Multicolor",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/s/w/c/xl-vlmk-combzip02-vida-loca-original-imagkc4hhm4fxhjb.jpeg?q=70",
+    "title": "Clear-frame sunglasses",
+    "description": "Warm brown lenses in a light, clear frame. Full UV protection.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1577803645773-f96470509666?auto=format&fit=crop&w=1200&h=1500&q=80",
     "price": 2499,
-    "discountedPrice": 994,
+    "discountedPrice": 1999,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
+        "name": "ONE SIZE",
+        "quantity": 15
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Extras",
+      "Sunglasses"
     ]
   },
   {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "SPOQUE",
+    "title": "Peach round sunglasses",
+    "description": "Gradient lenses in a milky peach frame, with a hard case included.",
+    "brand": "Taana",
     "color": "Pink",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/t/j/u/s-pink-kurta-lilen-spoque-original-imagnfkwk5gpfmzx.jpeg?q=70",
-    "price": 1499,
-    "discountedPrice": 362,
+    "imageUrl": "https://images.unsplash.com/photo-1509695507497-903c140c43b0?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2299,
+    "discountedPrice": 2299,
     "sizes": [
       {
-        "name": "S",
-        "quantity": 20
-      },
-      {
-        "name": "M",
-        "quantity": 30
-      },
-      {
-        "name": "L",
-        "quantity": 50
+        "name": "ONE SIZE",
+        "quantity": 13
       }
     ],
     "category": [
-      "Men",
-      "Clothing",
-      "Kurtas"
+      "Accessories",
+      "Extras",
+      "Sunglasses"
     ]
   },
   {
-    "title": "Men Solid Pure Cotton Straight Kurta",
-    "description": "A traditional garment embodying elegance and grace. Crafted from fine fabrics, it features intricate embroidery and a relaxed fit, providing comfort and style.",
-    "brand": "Nofilter",
+    "title": "White canvas cap",
+    "description": "A clean five-panel cap in thick white canvas with an adjustable strap.",
+    "brand": "Taana",
     "color": "White",
-    "imageUrl": "https://rukminim1.flixcart.com/image/612/612/xif0q/kurta/x/f/6/xxl-new-white-nofilter-original-imaghzggudfezpr8.jpeg?q=70",
-    "price": 1599,
-    "discountedPrice": 393,
+    "imageUrl": "https://images.unsplash.com/photo-1622445275576-721325763afe?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 999,
+    "discountedPrice": 999,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 30
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Extras",
+      "Caps"
+    ]
+  },
+  {
+    "title": "Cropped fleece tracksuit",
+    "description": "A cropped hoodie and matching joggers in brushed cotton fleece. Sold as a set.",
+    "brand": "Taana",
+    "color": "Yellow",
+    "imageUrl": "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4999,
+    "discountedPrice": 3499,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 3
+      },
+      {
+        "name": "S",
+        "quantity": 7
+      },
+      {
+        "name": "M",
+        "quantity": 9
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Sweatshirts"
+    ]
+  },
+  {
+    "title": "Mint Chikankari anarkali set",
+    "description": "A floor-length anarkali with tonal embroidery, and a sheer dupatta to match.",
+    "brand": "Taana",
+    "color": "Green",
+    "imageUrl": "https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 8999,
+    "discountedPrice": 8999,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 5
+      },
+      {
+        "name": "M",
+        "quantity": 6
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Ethnic wear",
+      "Anarkalis"
+    ]
+  },
+  {
+    "title": "Coral bandhani silk saree",
+    "description": "Fine tie-dyed dots on coral silk with a gold border. Comes with an unstitched blouse piece.",
+    "brand": "Taana",
+    "color": "Orange",
+    "imageUrl": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 12999,
+    "discountedPrice": 12999,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 6
+      }
+    ],
+    "category": [
+      "Women",
+      "Ethnic wear",
+      "Sarees"
+    ]
+  },
+  {
+    "title": "Aubergine zari silk saree",
+    "description": "Deep aubergine silk with a wide woven gold border and pallu. Comes with an unstitched blouse piece.",
+    "brand": "Taana",
+    "color": "Purple",
+    "imageUrl": "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 15999,
+    "discountedPrice": 15999,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Women",
+      "Ethnic wear",
+      "Sarees"
+    ]
+  },
+  {
+    "title": "Tan leather derby shoes",
+    "description": "Pebbled leather derbies with a stitched welt and a leather lining.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 6499,
+    "discountedPrice": 6499,
+    "sizes": [
+      {
+        "name": "7",
+        "quantity": 4
+      },
+      {
+        "name": "8",
+        "quantity": 7
+      },
+      {
+        "name": "9",
+        "quantity": 8
+      },
+      {
+        "name": "10",
+        "quantity": 5
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Footwear",
+      "Shoes"
+    ]
+  },
+  {
+    "title": "Straight-leg charcoal jeans",
+    "description": "Mid-rise jeans in washed charcoal denim, cut straight from hip to hem.",
+    "brand": "Taana",
+    "color": "Grey",
+    "imageUrl": "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2799,
+    "discountedPrice": 2799,
+    "sizes": [
+      {
+        "name": "30",
+        "quantity": 9
+      },
+      {
+        "name": "32",
+        "quantity": 14
+      },
+      {
+        "name": "34",
+        "quantity": 12
+      },
+      {
+        "name": "36",
+        "quantity": 6
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Jeans"
+    ]
+  },
+  {
+    "title": "Hand-knit fringe poncho",
+    "description": "An open cotton knit with a V-neck and a long fringed hem. Light enough to layer over a shirt.",
+    "brand": "Taana",
+    "color": "Beige",
+    "imageUrl": "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3499,
+    "discountedPrice": 3499,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 14
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Knitwear"
+    ]
+  },
+  {
+    "title": "Black utility trousers",
+    "description": "Cotton twill trousers with flat cargo pockets and a slightly tapered leg.",
+    "brand": "Taana",
+    "color": "Black",
+    "imageUrl": "https://images.unsplash.com/photo-1548883354-7622d03aca27?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2999,
+    "discountedPrice": 2399,
+    "sizes": [
+      {
+        "name": "30",
+        "quantity": 6
+      },
+      {
+        "name": "32",
+        "quantity": 11
+      },
+      {
+        "name": "34",
+        "quantity": 9
+      },
+      {
+        "name": "36",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Trousers"
+    ]
+  },
+  {
+    "title": "Embroidered tie-front shirt",
+    "description": "White cotton shirt with small flowers stitched down the front. Wear it loose or tie it at the waist.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2299,
+    "discountedPrice": 1839,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 4
+      },
+      {
+        "name": "S",
+        "quantity": 9
+      },
+      {
+        "name": "M",
+        "quantity": 12
+      },
+      {
+        "name": "L",
+        "quantity": 8
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Tops"
+    ]
+  },
+  {
+    "title": "Green suede brogues",
+    "description": "Punched suede brogues in sea green, on a flexible leather sole.",
+    "brand": "Taana",
+    "color": "Green",
+    "imageUrl": "https://images.unsplash.com/photo-1560343090-f0409e92791a?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 5999,
+    "discountedPrice": 4799,
+    "sizes": [
+      {
+        "name": "7",
+        "quantity": 3
+      },
+      {
+        "name": "8",
+        "quantity": 6
+      },
+      {
+        "name": "9",
+        "quantity": 6
+      },
+      {
+        "name": "10",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Footwear",
+      "Shoes"
+    ]
+  },
+  {
+    "title": "Tapered khaki chinos",
+    "description": "Stretch cotton chinos that taper to a neat cuff. Easy to wear with trainers.",
+    "brand": "Taana",
+    "color": "Beige",
+    "imageUrl": "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2499,
+    "discountedPrice": 2499,
+    "sizes": [
+      {
+        "name": "30",
+        "quantity": 10
+      },
+      {
+        "name": "32",
+        "quantity": 15
+      },
+      {
+        "name": "34",
+        "quantity": 13
+      },
+      {
+        "name": "36",
+        "quantity": 7
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Trousers"
+    ]
+  },
+  {
+    "title": "Striped cotton shirt",
+    "description": "A crisp shirt in narrow black and white stripes, with full sleeves and buttoned cuffs.",
+    "brand": "Taana",
+    "color": "Black",
+    "imageUrl": "https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 1999,
+    "discountedPrice": 1999,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 6
+      },
+      {
+        "name": "S",
+        "quantity": 10
+      },
+      {
+        "name": "M",
+        "quantity": 11
+      },
+      {
+        "name": "L",
+        "quantity": 7
+      },
+      {
+        "name": "XL",
+        "quantity": 0
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Tops"
+    ]
+  },
+  {
+    "title": "Heavyweight white T-shirt",
+    "description": "A thick cotton T-shirt with a close crew neck that keeps its shape after washing.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 999,
+    "discountedPrice": 999,
     "sizes": [
       {
         "name": "S",
@@ -1106,17 +1630,785 @@
       },
       {
         "name": "M",
-        "quantity": 30
+        "quantity": 32
       },
       {
         "name": "L",
-        "quantity": 50
+        "quantity": 30
+      },
+      {
+        "name": "XL",
+        "quantity": 22
+      },
+      {
+        "name": "XXL",
+        "quantity": 12
       }
     ],
     "category": [
       "Men",
       "Clothing",
-      "Kurtas"
+      "T-shirts"
+    ]
+  },
+  {
+    "title": "Pinstripe wide-leg trousers",
+    "description": "High-waisted trousers with a long, wide leg and a fine white pinstripe.",
+    "brand": "Taana",
+    "color": "Black",
+    "imageUrl": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3299,
+    "discountedPrice": 2639,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 5
+      },
+      {
+        "name": "S",
+        "quantity": 8
+      },
+      {
+        "name": "M",
+        "quantity": 9
+      },
+      {
+        "name": "L",
+        "quantity": 6
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Trousers"
+    ]
+  },
+  {
+    "title": "Floral print stilettos",
+    "description": "Pointed heels covered in a bright blue floral print, with a cushioned insole.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4999,
+    "discountedPrice": 4999,
+    "sizes": [
+      {
+        "name": "4",
+        "quantity": 2
+      },
+      {
+        "name": "5",
+        "quantity": 4
+      },
+      {
+        "name": "6",
+        "quantity": 4
+      },
+      {
+        "name": "7",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Footwear",
+      "Heels"
+    ]
+  },
+  {
+    "title": "Loopback crew sweatshirt",
+    "description": "A plain white sweatshirt in loopback cotton, with ribbed cuffs and hem.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2199,
+    "discountedPrice": 1759,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 8
+      },
+      {
+        "name": "M",
+        "quantity": 12
+      },
+      {
+        "name": "L",
+        "quantity": 14
+      },
+      {
+        "name": "XL",
+        "quantity": 9
+      },
+      {
+        "name": "XXL",
+        "quantity": 4
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Sweatshirts"
+    ]
+  },
+  {
+    "title": "Red sweep maxi dress",
+    "description": "A sleeveless floor-length dress with a full skirt that moves as you walk.",
+    "brand": "Taana",
+    "color": "Red",
+    "imageUrl": "https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 6999,
+    "discountedPrice": 5599,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 5
+      },
+      {
+        "name": "M",
+        "quantity": 6
+      },
+      {
+        "name": "L",
+        "quantity": 3
+      },
+      {
+        "name": "XL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Grey marl hoodie",
+    "description": "A mid-weight hoodie with a double-layer hood and a soft brushed inside.",
+    "brand": "Taana",
+    "color": "Grey",
+    "imageUrl": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2799,
+    "discountedPrice": 2799,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 7
+      },
+      {
+        "name": "M",
+        "quantity": 13
+      },
+      {
+        "name": "L",
+        "quantity": 15
+      },
+      {
+        "name": "XL",
+        "quantity": 10
+      },
+      {
+        "name": "XXL",
+        "quantity": 5
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Sweatshirts"
+    ]
+  },
+  {
+    "title": "Off-shoulder evening dress",
+    "description": "A fitted evening dress in deep plum, with a folded off-shoulder neckline.",
+    "brand": "Taana",
+    "color": "Purple",
+    "imageUrl": "https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 7499,
+    "discountedPrice": 7499,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 4
+      },
+      {
+        "name": "M",
+        "quantity": 4
+      },
+      {
+        "name": "L",
+        "quantity": 2
+      },
+      {
+        "name": "XL",
+        "quantity": 0
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Navy commuter backpack",
+    "description": "A structured 20-litre backpack with a padded laptop sleeve and a wipe-clean base.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3999,
+    "discountedPrice": 3199,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 18
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Carry",
+      "Backpacks"
+    ]
+  },
+  {
+    "title": "Dotted chambray shirt",
+    "description": "Light chambray with a small printed dot. It softens with every wash.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2299,
+    "discountedPrice": 1839,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 5
+      },
+      {
+        "name": "M",
+        "quantity": 9
+      },
+      {
+        "name": "L",
+        "quantity": 11
+      },
+      {
+        "name": "XL",
+        "quantity": 7
+      },
+      {
+        "name": "XXL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Shirts"
+    ]
+  },
+  {
+    "title": "Corduroy button dress",
+    "description": "Soft fine corduroy with a buttoned neck, three-quarter sleeves and a gathered skirt.",
+    "brand": "Taana",
+    "color": "Maroon",
+    "imageUrl": "https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4299,
+    "discountedPrice": 3439,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 7
+      },
+      {
+        "name": "S",
+        "quantity": 9
+      },
+      {
+        "name": "M",
+        "quantity": 8
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "White poplin formal shirt",
+    "description": "A smooth cotton poplin shirt with a firm collar that holds up under a tie.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2499,
+    "discountedPrice": 2499,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 9
+      },
+      {
+        "name": "M",
+        "quantity": 14
+      },
+      {
+        "name": "L",
+        "quantity": 16
+      },
+      {
+        "name": "XL",
+        "quantity": 10
+      },
+      {
+        "name": "XXL",
+        "quantity": 6
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Shirts"
+    ]
+  },
+  {
+    "title": "Belted floral day dress",
+    "description": "A flutter-sleeve dress in a small red floral print, gathered at the waist with a woven belt.",
+    "brand": "Taana",
+    "color": "Red",
+    "imageUrl": "https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 3799,
+    "discountedPrice": 3799,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 8
+      },
+      {
+        "name": "S",
+        "quantity": 12
+      },
+      {
+        "name": "M",
+        "quantity": 10
+      },
+      {
+        "name": "L",
+        "quantity": 6
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Dresses"
+    ]
+  },
+  {
+    "title": "Slim leather-strap watch",
+    "description": "A thin steel case and a plain white dial, on a taupe leather strap.",
+    "brand": "Taana",
+    "color": "Beige",
+    "imageUrl": "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 5499,
+    "discountedPrice": 5499,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 11
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Extras",
+      "Watches"
+    ]
+  },
+  {
+    "title": "Checked flannel overshirt",
+    "description": "Brushed cotton flannel in black and mustard check. Wear it buttoned or open over a T-shirt.",
+    "brand": "Taana",
+    "color": "Yellow",
+    "imageUrl": "https://images.unsplash.com/photo-1607345366928-199ea26cfe3e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2899,
+    "discountedPrice": 2319,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 4
+      },
+      {
+        "name": "M",
+        "quantity": 8
+      },
+      {
+        "name": "L",
+        "quantity": 10
+      },
+      {
+        "name": "XL",
+        "quantity": 6
+      },
+      {
+        "name": "XXL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Shirts"
+    ]
+  },
+  {
+    "title": "Black two-button suit",
+    "description": "A slim two-button suit in black wool blend. Includes the jacket and trousers.",
+    "brand": "Taana",
+    "color": "Black",
+    "imageUrl": "https://images.unsplash.com/photo-1610652492500-ded49ceeb378?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 16999,
+    "discountedPrice": 16999,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 2
+      },
+      {
+        "name": "M",
+        "quantity": 4
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      },
+      {
+        "name": "XXL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Suits"
+    ]
+  },
+  {
+    "title": "High-collar wool coat",
+    "description": "A tailored wool-blend coat with a tall collar and a zipped front. Fully lined.",
+    "brand": "Taana",
+    "color": "Maroon",
+    "imageUrl": "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 11999,
+    "discountedPrice": 11999,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 2
+      },
+      {
+        "name": "S",
+        "quantity": 4
+      },
+      {
+        "name": "M",
+        "quantity": 5
+      },
+      {
+        "name": "L",
+        "quantity": 3
+      },
+      {
+        "name": "XL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Coats"
+    ]
+  },
+  {
+    "title": "White minimal sports watch",
+    "description": "A round black display on a soft white silicone strap. Water-resistant to 50 metres.",
+    "brand": "Taana",
+    "color": "White",
+    "imageUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 7999,
+    "discountedPrice": 6399,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 9
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Extras",
+      "Watches"
+    ]
+  },
+  {
+    "title": "Royal blue suit",
+    "description": "A sharp single-breasted suit in clear blue. Includes the jacket and trousers.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 17999,
+    "discountedPrice": 14399,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 2
+      },
+      {
+        "name": "M",
+        "quantity": 5
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      },
+      {
+        "name": "XXL",
+        "quantity": 0
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Suits"
+    ]
+  },
+  {
+    "title": "Windowpane check coat",
+    "description": "A relaxed double-breasted coat in dark green and navy, with a large window check.",
+    "brand": "Taana",
+    "color": "Green",
+    "imageUrl": "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 10499,
+    "discountedPrice": 8399,
+    "sizes": [
+      {
+        "name": "XS",
+        "quantity": 1
+      },
+      {
+        "name": "S",
+        "quantity": 4
+      },
+      {
+        "name": "M",
+        "quantity": 6
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      }
+    ],
+    "category": [
+      "Women",
+      "Clothing",
+      "Coats"
+    ]
+  },
+  {
+    "title": "Windowpane three-piece suit",
+    "description": "Jacket, waistcoat and trousers in blue wool blend with a pale window check.",
+    "brand": "Taana",
+    "color": "Blue",
+    "imageUrl": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 21999,
+    "discountedPrice": 21999,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 1
+      },
+      {
+        "name": "M",
+        "quantity": 3
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      },
+      {
+        "name": "XXL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Suits"
+    ]
+  },
+  {
+    "title": "Round gold-frame sunglasses",
+    "description": "Green lenses with full UV protection, in a fine gold-tone metal frame.",
+    "brand": "Taana",
+    "color": "Gold",
+    "imageUrl": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 2999,
+    "discountedPrice": 2999,
+    "sizes": [
+      {
+        "name": "ONE SIZE",
+        "quantity": 16
+      }
+    ],
+    "category": [
+      "Accessories",
+      "Extras",
+      "Sunglasses"
+    ]
+  },
+  {
+    "title": "Black leather biker jacket",
+    "description": "Full-grain leather with an angled zip, wide lapels and a belted hem.",
+    "brand": "Taana",
+    "color": "Black",
+    "imageUrl": "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 14999,
+    "discountedPrice": 14999,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 2
+      },
+      {
+        "name": "M",
+        "quantity": 4
+      },
+      {
+        "name": "L",
+        "quantity": 4
+      },
+      {
+        "name": "XL",
+        "quantity": 3
+      },
+      {
+        "name": "XXL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Jackets"
+    ]
+  },
+  {
+    "title": "Rust bomber jacket",
+    "description": "A light, water-resistant bomber with ribbed trims and a zipped sleeve pocket.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 4999,
+    "discountedPrice": 3999,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 5
+      },
+      {
+        "name": "M",
+        "quantity": 9
+      },
+      {
+        "name": "L",
+        "quantity": 10
+      },
+      {
+        "name": "XL",
+        "quantity": 6
+      },
+      {
+        "name": "XXL",
+        "quantity": 3
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Jackets"
+    ]
+  },
+  {
+    "title": "Brown suede-finish biker jacket",
+    "description": "A softly finished leather jacket in warm brown, with zipped cuffs and notched lapels.",
+    "brand": "Taana",
+    "color": "Brown",
+    "imageUrl": "https://images.unsplash.com/photo-1487222477894-8943e31ef7b2?auto=format&fit=crop&w=1200&h=1500&q=80",
+    "price": 13999,
+    "discountedPrice": 11199,
+    "sizes": [
+      {
+        "name": "S",
+        "quantity": 2
+      },
+      {
+        "name": "M",
+        "quantity": 3
+      },
+      {
+        "name": "L",
+        "quantity": 5
+      },
+      {
+        "name": "XL",
+        "quantity": 2
+      },
+      {
+        "name": "XXL",
+        "quantity": 1
+      }
+    ],
+    "category": [
+      "Men",
+      "Clothing",
+      "Jackets"
     ]
   }
 ]

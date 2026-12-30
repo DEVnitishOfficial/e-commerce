@@ -1,0 +1,136 @@
+# Frontend plan
+
+Goal: a shop that a client in India or abroad can open and think, "I want this for my business." It has the range and speed of use of large marketplaces such as Amazon and Flipkart. It must look consistent, load fast, work on any phone, and handle errors as carefully as the normal case.
+
+The new website lives in `web/`. The old one in `client/` stays until step 19, then we delete it.
+
+## Technology
+
+| Need | Choice | Why |
+| --- | --- | --- |
+| Framework | Next.js 16, App Router | Pages arrive ready to read, which helps speed, search engines and shared links |
+| Language | TypeScript, strict | Mistakes show while writing code, not in front of a customer |
+| Styling | Tailwind CSS 4 with our own tokens | One list of colours and sizes for the whole site |
+| Menus, dialogs, choices | Radix UI | Keyboard and screen reader behaviour is already correct; the look is ours |
+| Customer data in the browser | TanStack Query (from step 12) | Loading, retry and refresh for the bag and orders, without Redux |
+| Forms | React Hook Form and Zod (from step 12) | The same validation library as the backend |
+| Tests | Node's test runner, and Playwright from step 19 | Fast unit tests, plus full journeys in a real browser |
+
+## How the code is organised
+
+```text
+web/src/
+  app/          One folder per page. Pages only put sections together.
+  features/     One folder per part of the business: home, catalog, later cart, orders
+  components/
+    ui/         Buttons, fields, labels. They know nothing about the shop.
+    layout/     Header, menus, footer
+  lib/          API client, routes, prices, shop name
+```
+
+Rules:
+
+1. `app` uses `features`, and `features` use `components` and `lib`. Never the other way round.
+2. Components run on the server unless they need clicks or typing.
+3. Every API call goes through `lib/api/client.ts`, so errors always look the same.
+4. Links come from `lib/routes.ts`, and prices from `lib/format.ts`.
+5. The shop's name is only in `lib/site.ts`.
+
+## Where data is loaded
+
+| Data | Loaded by | Kept for |
+| --- | --- | --- |
+| Products, categories, reviews | The Next.js server | About a minute, shared by all visitors |
+| Bag, orders, addresses, profile | The browser, with the customer's token | Never shared |
+
+The access token stays in memory and the refresh token in an HttpOnly cookie, so a script on the page cannot steal a long-lived login.
+
+The live website and API must share a main domain, such as `shop.com` and `api.shop.com`. The refresh cookie is not sent between unrelated domains.
+
+## Steps
+
+One branch and one pull request per step.
+
+| Step | Contents | Status |
+| --- | --- | --- |
+| 10 | Design system, layout, home page, demo catalogue | Done |
+| 11 | Product list, filters, search, product page | |
+| 12 | Sign up, log in, profile, password | |
+| 13 | Shopping bag | |
+| 14 | Addresses and checkout, cash on delivery | |
+| 15 | Order history, tracking, cancelling | |
+| 16 | Reviews and ratings | |
+| 17 | Online payment, with backend step 7 | Needs Razorpay test keys |
+| 18 | Admin: products, orders, delivery, customers | |
+| 19 | Full browser tests, speed, search engines, going live | |
+
+### Step 11. Product list and product page
+
+- Filters for category, size, colour, price, discount and stock. They are kept in the address, so a filtered list can be shared and the Back button works.
+- Sorting, page numbers, number of results, and removable filter labels. On phones, filters open in a panel.
+- Search with a clear result when nothing matches.
+- Product page: photo gallery, sizes, stock, price, delivery facts, description and similar products. On phones, "Add to bag" stays in reach.
+- Title, description and photo for search engines and shared links.
+- **Backend change:** products have one photo today. Add an `images` list for the gallery.
+
+### Step 12. Account
+
+- Sign up, log in and log out. After logging in, the customer returns to where they were.
+- The login is renewed without the customer noticing, and only once when several requests need it at the same time.
+- Messages from the API appear beside the right field.
+
+### Step 13. Shopping bag
+
+- A panel opens after adding a product, plus a full bag page. The number in the header is always right.
+- Changes show at once and are undone if the API refuses them.
+- Clear messages when stock or price changed after the product was added.
+- **To decide:** visitors who are not logged in. The API needs a login for the bag. The simplest option is to ask them to log in when they add something, then finish adding it.
+
+### Step 14. Checkout
+
+- Address, review, then place order. Totals come from the API preview, never from the browser.
+- The button cannot place the same order twice.
+- A confirmation page with the order number and next steps.
+
+### Step 15. Orders
+
+- History with filters, and an order page with the delivery timeline, courier and tracking number.
+- Cancelling, with a reason, while it is still allowed.
+
+### Step 16. Reviews
+
+- Average, number of ratings and a list. Only customers who received the product see the form.
+
+### Step 17. Online payment
+
+- Razorpay in test mode, including failed and abandoned payments.
+
+### Step 18. Admin
+
+- Product table with add, edit, hide and stock.
+- Orders by status, with only the next allowed action offered.
+- Customer list. Plain layout with the same components, made for speed.
+
+### Step 19. Ready to show
+
+- Playwright: the full customer journey and the admin delivery journey.
+- Sitemap, robots file, product data for search engines, and a security policy header.
+- Error reporting, hosting, and removing `client/`.
+
+## A step is finished when
+
+- [ ] It works at 320, 390, 820 and 1440 pixels wide, with no sideways scrolling
+- [ ] Loading, empty, error and success are all designed
+- [ ] Everything works with only the keyboard, and the automatic accessibility check finds no real problem
+- [ ] Only design system colours, type and components are used
+- [ ] Types, lint, tests and the production build pass
+- [ ] The production build was opened and looked at in a browser
+
+Targets for step 19, measured on a mid-range phone: main content visible within 2.5 seconds, response to a tap within 200 ms, and layout shift under 0.1.
+
+## Still to decide
+
+| Question | Until you decide |
+| --- | --- |
+| The shop's name | "Taana", which means the long threads of a woven cloth |
+| Currency for clients abroad | Rupees, because orders and Razorpay use them |
