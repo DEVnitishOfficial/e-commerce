@@ -15,7 +15,8 @@ import { showApiError } from "./form-errors";
 import { loginSchema } from "./schemas";
 import { useLeaveWhenSignedIn, useStartSession, type NewSession } from "./use-start-session";
 
-export function LoginForm({ next }: { next: string }) {
+/** "note" tells the customer why they have to log in. */
+export function LoginForm({ next, note }: { next: string; note?: string }) {
   const start = useStartSession();
   useLeaveWhenSignedIn(next);
   const form = useForm({
@@ -44,6 +45,11 @@ export function LoginForm({ next }: { next: string }) {
 
   return (
     <form method="post" noValidate onSubmit={submit} className="space-y-5">
+      {note && (
+        <p className="rounded-sm bg-indigo-wash px-4 py-3 type-small font-medium text-indigo">
+          {note}
+        </p>
+      )}
       <FormAlert>{errors.root?.message}</FormAlert>
       <Field
         label="Email"

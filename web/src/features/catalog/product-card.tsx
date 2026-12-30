@@ -5,7 +5,8 @@ import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
 import { routes } from "@/lib/routes";
-import { LOW_STOCK, type Product } from "./types";
+import type { Product } from "./types";
+import { LOW_STOCK } from "@/lib/stock";
 
 function CardBadge({ product }: { product: Product }) {
   if (product.quantity === 0) return <Badge className="bg-white">Sold out</Badge>;

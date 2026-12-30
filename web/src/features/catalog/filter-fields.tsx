@@ -6,7 +6,8 @@ import { formatPrice } from "@/lib/format";
 import type { ProductQuery } from "@/lib/routes";
 import { capitalise, toggle } from "./filters";
 import { Swatch } from "./swatch";
-import { sizeLabel, type FilterValues } from "./types";
+import type { FilterValues } from "./types";
+import { sizeLabel } from "@/lib/stock";
 
 type FilterFieldsProps = {
   values: FilterValues;

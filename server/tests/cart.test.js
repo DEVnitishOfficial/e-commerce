@@ -57,6 +57,24 @@ describe("cart", () => {
     assert.deepEqual(await customer.get(), cart);
   });
 
+  it("tells when the price changed, until the customer changes the item", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const previous = ({ items }) => items[0].previousPrice;
+    const added = (await customer.add(product, "M")).body.data;
+    assert.equal(previous(added), null);
+
+    await Product().updateOne({ _id: product._id }, { discountedPrice: 700 });
+    const cart = await customer.get();
+    assert.equal(previous(cart), 600);
+    assert.equal(cart.totalDiscountedPrice, 700, "the current price counts");
+    assert.equal(previous((await customer.set(cart.items[0]._id, 2)).body.data), null);
+
+    // Items from before this was stored.
+    await mongoose.model("cart").updateOne({ "items._id": cart.items[0]._id }, { $unset: { "items.$.seenPrice": 1 } });
+    assert.equal(previous(await customer.get()), null);
+  });
+
   it("changes, removes and empties", async () => {
     const customer = await newCustomer();
     const product = await newProduct();
@@ -94,7 +112,7 @@ describe("cart", () => {
     assert.match((await customer.add(product, "XL")).body.message, /out of stock/);
     assert.match((await customer.add(product, "L", 4)).body.message, /Only 3 left/);
     await customer.add(product, "L", 2);
-    assert.equal((await customer.add(product, "L", 2)).status, 409, "2 + 2 is more than 3");
+    assert.match((await customer.add(product, "L", 2)).body.message, /Only 3 left in stock, and you already have 2 in your bag/);
     const { items } = (await customer.add(product, "M", 10)).body.data;
     assert.match((await customer.add(product, "M")).body.message, /up to 10/);
     assert.equal((await customer.set(items[1]._id, 11)).status, 409);

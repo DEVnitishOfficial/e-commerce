@@ -3,6 +3,8 @@ import { Archivo } from "next/font/google";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { AccountMenu } from "@/features/account/account-menu";
+import { BagLink } from "@/features/bag/bag-link";
+import { BagPanel } from "@/features/bag/bag-panel";
 import { site } from "@/lib/site";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -34,11 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           Skip to content
         </a>
         <Providers>
-          <Header account={<AccountMenu />} />
-          <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-            {children}
-          </main>
-          <Footer />
+          <BagPanel>
+            <Header account={<AccountMenu />} bag={<BagLink />} />
+            <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+              {children}
+            </main>
+            <Footer />
+          </BagPanel>
         </Providers>
       </body>
     </html>
