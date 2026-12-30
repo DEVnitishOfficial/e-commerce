@@ -301,4 +301,23 @@ describe("order history and ownership", () => {
     assert.equal((await remove()).status, 200);
     assert.equal((await remove()).status, 404);
   });
+
+  it("does not order again when the request of a deleted order is repeated", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const requestKey = "purchase-0000000004";
+    await customer.add(product);
+    const { _id } = (await customer.order(600, { requestKey })).body.data;
+    await customer.cancel(_id);
+    assert.equal((await customer.order(600, { requestKey })).body.data.status, "CANCELLED");
+    assert.equal((await admin.call("DELETE", `/api/admin/orders/${_id}/delete`)).status, 200);
+
+    await customer.add(product);
+    const late = await customer.order(600, { requestKey });
+    assert.equal(late.status, 409);
+    assert.match(late.body.message, /was cancelled/);
+    assert.equal((await customer.cart()).totalItems, 1);
+    assert.deepEqual(await stock(product), [5, 3, 8]);
+    assert.equal((await customer.order(600, { requestKey: "purchase-0000000005" })).status, 201);
+  });
 });

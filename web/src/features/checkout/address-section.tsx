@@ -13,6 +13,8 @@ type AddressSectionProps = {
   addresses: Address[];
   chosen: Address | undefined;
   onChoose: (id: string) => void;
+  /** Nothing can be changed while an order is on its way. */
+  disabled: boolean;
   /** Open while there is no address, or while one is being written. */
   form: RefObject<HTMLDivElement | null>;
 };
@@ -22,12 +24,16 @@ export function AddressSection({
   addresses,
   chosen,
   onChoose,
+  disabled,
   form,
 }: AddressSectionProps) {
   const [editing, setEditing] = useState<Address | "new">();
   const heading = useRef<HTMLHeadingElement>(null);
   const name = useId();
   const isFirst = addresses.length === 0;
+  // From here on it is open like any other form. An address that arrives from elsewhere, such as
+  // another tab, must not close it and throw away what was typed.
+  if (isFirst && !editing) setEditing("new");
 
   const close = () => {
     setEditing(undefined);
@@ -39,7 +45,7 @@ export function AddressSection({
       <h2 ref={heading} id={`${name}-title`} tabIndex={-1} className="type-h3 outline-none">
         Delivery address
       </h2>
-      {editing || isFirst ? (
+      {editing ? (
         <div ref={form} className="mt-4">
           <AddressForm
             address={editing === "new" ? undefined : editing}
@@ -53,7 +59,7 @@ export function AddressSection({
           />
         </div>
       ) : (
-        <>
+        <fieldset disabled={disabled} className="min-w-0">
           <ul className="mt-4 grid gap-3">
             {addresses.map((address) => (
               <li
@@ -90,7 +96,7 @@ export function AddressSection({
               Add a new address
             </Button>
           )}
-        </>
+        </fieldset>
       )}
     </section>
   );

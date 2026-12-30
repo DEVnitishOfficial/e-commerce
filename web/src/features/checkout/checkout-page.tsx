@@ -21,6 +21,7 @@ import {
   useCheckoutPreview,
   usePlaceOrder,
   type CheckoutPreview,
+  type Purchase,
 } from "./use-checkout";
 
 const page = "page-gutter flex-1 py-3 lg:py-4";
@@ -74,38 +75,60 @@ function CheckoutVisit({ visit }: { visit: number }) {
 
 type CheckoutProps = { customer: User; addresses: Address[]; preview: CheckoutPreview };
 
-function Checkout({ customer, addresses, preview }: CheckoutProps) {
+/** An order that was sent, with everything the customer saw then. */
+type Sent = Pick<CheckoutProps, "addresses" | "preview"> & { purchase: Purchase };
+
+function Checkout({ customer, ...latest }: CheckoutProps) {
   const router = useRouter();
   const placeOrder = usePlaceOrder();
   const [chosenId, setChosenId] = useState<string>();
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState("");
   const [requestKey] = useState(newRequestKey);
+  // Stays until we know what happened to the order. Until then it may exist, so the page keeps
+  // showing it, and trying again sends exactly the same.
+  const [sent, setSent] = useState<Sent>();
   const form = useRef<HTMLDivElement>(null);
 
-  // The list starts with the default address.
-  const address = addresses.find(({ _id }) => _id === chosenId) ?? addresses[0];
+  const { addresses, preview } = sent ?? latest;
+  // The list starts with the default address. A chosen address that is gone is never replaced by another.
+  const address = chosenId ? addresses.find(({ _id }) => _id === chosenId) : addresses[0];
   const [paymentMethod] = preview.paymentMethods;
 
   const place = async () => {
-    if (form.current || !address || !paymentMethod) {
-      setProblem("Save the delivery address first");
-      form.current?.querySelector("input")?.focus();
+    if (form.current) {
+      setProblem(
+        addresses.length ? "Save or cancel the address first" : "Save the delivery address first",
+      );
+      form.current.querySelector("input")?.focus();
       return;
     }
+    if (!address || !paymentMethod) {
+      setProblem("Choose a delivery address first");
+      return;
+    }
+    const purchase = sent?.purchase ?? {
+      addressId: address._id,
+      paymentMethod,
+      expectedTotal: preview.totalDiscountedPrice,
+      requestKey,
+    };
+    setChosenId(purchase.addressId);
+    setSent({ addresses, preview, purchase });
     setPlacing(true);
     setProblem("");
     try {
-      const { _id } = await placeOrder({
-        addressId: address._id,
-        paymentMethod,
-        expectedTotal: preview.totalDiscountedPrice,
-        requestKey,
-      });
+      const { _id } = await placeOrder(purchase);
       // The button keeps loading until the next page is there. Back must not lead to a finished checkout.
       router.replace(routes.orderPlaced(_id));
     } catch (error) {
-      const isUnclear = error instanceof ApiError && (error.status === 0 || error.status >= 500);
+      const status = error instanceof ApiError ? error.status : 0;
+      const isRefused = status >= 400 && status < 500;
+      // The API looks for an earlier try before it gives one of these answers. Any other refusal, such as
+      // "too many requests", says nothing about a try that was already unclear.
+      const isAboutOrder = [400, 404, 409].includes(status);
+      const isUnclear = sent ? !isAboutOrder : !isRefused;
+      if (!isUnclear) setSent(undefined);
       setProblem(
         isUnclear
           ? "We could not confirm your order. Please press the button again. You will never get two orders."
@@ -115,7 +138,7 @@ function Checkout({ customer, addresses, preview }: CheckoutProps) {
     }
   };
 
-  if (!preview.items.length && !placing && !problem) {
+  if (!preview.items.length && !problem) {
     return (
       <div className={page}>
         <Message
@@ -160,6 +183,7 @@ function Checkout({ customer, addresses, preview }: CheckoutProps) {
                 setChosenId(id);
                 setProblem("");
               }}
+              disabled={Boolean(sent)}
               form={form}
             />
             <section aria-labelledby="payment" className="panel">
@@ -179,9 +203,11 @@ function Checkout({ customer, addresses, preview }: CheckoutProps) {
                 <h2 id="items" className="type-h3">
                   Your items
                 </h2>
-                <Link href={routes.cart} className="type-small link-stitch">
-                  Change bag
-                </Link>
+                {!sent && (
+                  <Link href={routes.cart} className="type-small link-stitch">
+                    Change bag
+                  </Link>
+                )}
               </div>
               {isBlocked && (
                 <p className="mt-3 rounded-sm bg-madder-wash px-4 py-3 type-small font-medium text-madder">

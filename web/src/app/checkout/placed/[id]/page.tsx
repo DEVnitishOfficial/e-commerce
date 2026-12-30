@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OrderPlaced, OrderPlacedSkeleton } from "@/features/checkout/order-placed";
 
-export const metadata: Metadata = { title: "Order placed" };
+export const metadata: Metadata = { title: "Your order" };
 
 export default function OrderPlacedPage({ params }: PageProps<"/checkout/placed/[id]">) {
   return (

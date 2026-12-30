@@ -27,7 +27,7 @@ export function useCheckoutPreview(visit: number) {
   });
 }
 
-type Purchase = {
+export type Purchase = {
   addressId: string;
   paymentMethod: PaymentMethod;
   /** The total the customer saw. The API refuses the order when it is different now. */

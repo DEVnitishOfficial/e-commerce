@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import ClosedRequest from "../models/closedRequest.model.js";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
@@ -115,6 +116,9 @@ const createOrder = (userId, { addressId, paymentMethod, expectedTotal, requestK
   mongoose.connection.transaction(async (session) => {
     const existing = requestKey && (await Order.findOne({ user: userId, requestKey }).session(session));
     if (existing) return toPublicOrder(existing);
+    if (requestKey && (await ClosedRequest.exists({ user: userId, requestKey }).session(session))) {
+      throw new AppError(409, "This order was cancelled. To order again, please start from your bag");
+    }
 
     const cart = await loadCart(userId, session);
     const priced = await priceCart(cart, session);
@@ -253,14 +257,22 @@ const sendOutForDelivery = (adminId, orderId) => advanceOrder(adminId, orderId, 
 const deliverOrder = (adminId, orderId) =>
   advanceOrder(adminId, orderId, "DELIVERED", { deliveredAt: new Date(), paymentStatus: "PAID" });
 
-const deleteOrder = async (orderId) => {
-  const order = await Order.findOneAndDelete({ _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED" });
-  if (order) return;
-  if (await Order.exists({ _id: orderId })) {
-    throw new AppError(409, "Only cancelled orders that were never paid can be deleted");
-  }
-  throw new AppError(404, "Order not found");
-};
+const deleteOrder = (orderId) =>
+  mongoose.connection.transaction(async (session) => {
+    const order = await Order.findOneAndDelete(
+      { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED" },
+      { session }
+    );
+    if (order) {
+      const { user, requestKey } = order;
+      if (requestKey) await ClosedRequest.create([{ user, requestKey }], { session });
+      return;
+    }
+    if (await Order.exists({ _id: orderId }).session(session)) {
+      throw new AppError(409, "Only cancelled orders that were never paid can be deleted");
+    }
+    throw new AppError(404, "Order not found");
+  });
 
 export {
   PAYMENT_METHODS,

@@ -134,7 +134,7 @@ Creating an order saves it, reduces stock and empties the cart in one transactio
 
 To place an order, send `addressId`, `paymentMethod` (only `COD` until step 7) and `expectedTotal`. The last one is the `totalDiscountedPrice` from the preview. If the price has changed since then, the order is refused so the customer can check the new total.
 
-`requestKey` is optional and was added in step 14: a new random text for each purchase. Sending the same one again gives the same order back and never creates a second one, even after the cart is filled again.
+`requestKey` is optional and was added in step 14: a new random text for each purchase. Sending the same one again gives the same order back and never creates a second one, even after the cart is filled again. When an admin deletes a cancelled order, its key is kept in `closedrequests`, so a late retry is refused instead of ordering again.
 
 Delivery is free for every order for now. The payment routes answer 503 until step 7, because the old code could mark any order as paid.
 

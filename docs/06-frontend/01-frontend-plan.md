@@ -98,7 +98,7 @@ One branch and one pull request per step.
 - The button cannot place the same order twice.
 - A confirmation page with the order number and next steps.
 - Customers keep their addresses in "My addresses", and can add or change one during checkout.
-- **Backend change:** `requestKey` when placing an order, so trying again after a lost connection gives the same order.
+- **Backend change:** `requestKey` when placing an order, so trying again after a lost connection gives the same order. Until the result is known, the page keeps the order exactly as it was sent.
 
 ### Step 15. Orders
 

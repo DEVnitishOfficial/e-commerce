@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@/features/account/user";
 import { sessionApi } from "@/lib/api/session";
 import type { Address, AddressDetails } from "./address";
+import { withSaved } from "./address-list";
 
 const PATH = "/api/addresses";
 
@@ -28,7 +29,10 @@ export function useSaveAddress() {
       id
         ? sessionApi<Address>(`${PATH}/${id}`, { method: "PATCH", body })
         : sessionApi<Address>(PATH, { method: "POST", body }),
-    // Saving is finished when the list is up to date. A new default also changes the old one.
+    // The list must contain the address even when loading the list again fails.
+    onSuccess: (saved) =>
+      queries.setQueryData<Address[]>(queryKey, (list) => list && withSaved(list, saved)),
+    // Saving is finished when the list is up to date.
     onSettled: () => queries.invalidateQueries({ queryKey }),
   });
 }

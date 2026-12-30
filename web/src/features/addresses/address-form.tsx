@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
@@ -10,7 +10,7 @@ import { showApiError } from "@/features/account/form-errors";
 import type { User } from "@/features/account/user";
 import { states, type Address } from "./address";
 import { addressSchema } from "./schema";
-import { useSaveAddress } from "./use-addresses";
+import { useAddresses, useSaveAddress } from "./use-addresses";
 
 type AddressFormProps = {
   /** The address to change. Without it, the form adds a new one. */
@@ -25,6 +25,9 @@ type AddressFormProps = {
 
 export function AddressForm({ address, customer, isFirst, onSaved, onCancel }: AddressFormProps) {
   const save = useSaveAddress();
+  const { data: addresses } = useAddresses();
+  // Deleted elsewhere while it was being changed: saving adds it again, so nothing typed is lost.
+  const isGone = addresses?.every(({ _id }) => _id !== address?._id);
   const form = useForm({
     resolver: zodResolver(addressSchema),
     defaultValues: {
@@ -42,14 +45,16 @@ export function AddressForm({ address, customer, isFirst, onSaved, onCancel }: A
   const { errors, isSubmitting } = form.formState;
 
   // The customer asked for this form, so continue in it. The first form is simply part of the page.
+  // Only when it opens: the list can change while someone is typing.
+  const [takesFocus] = useState(!isFirst);
   useEffect(() => {
-    if (!isFirst) setFocus("firstName");
-  }, [isFirst, setFocus]);
+    if (takesFocus) setFocus("firstName");
+  }, [takesFocus, setFocus]);
 
   const submit = form.handleSubmit(async ({ isDefault, ...details }) => {
     try {
       const body = { ...details, ...(isDefault && { isDefault }) };
-      onSaved(await save.mutateAsync({ id: address?._id, ...body }));
+      onSaved(await save.mutateAsync({ id: isGone ? undefined : address?._id, ...body }));
     } catch (error) {
       showApiError(form, error);
     }

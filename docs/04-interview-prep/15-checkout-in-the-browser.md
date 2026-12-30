@@ -34,7 +34,41 @@ First "We could not reach the shop", and after pressing again "Your bag is empty
 
 </details>
 
-### Q4. The browser sends a total. Can a customer change it and pay less?
+### Q4. The answer was lost. What may the customer still change?
+
+<details><summary>Answer</summary>
+
+Nothing, until we know what happened. The order may already exist with the first address. If the customer could now choose another one, the page would show an address that the order does not have.
+
+So the page keeps the order exactly as it was sent: address, items, total and key. Trying again sends the same request. After a clear answer, such as "the price has changed", everything can be edited again.
+
+"Too many requests" is not a clear answer here. It says nothing about the first try.
+
+**In the code:** `sent` in `web/src/features/checkout/checkout-page.tsx`
+
+</details>
+
+### Q5. The chosen address disappears from the list. Which one do you use?
+
+<details><summary>Answer</summary>
+
+None. My first version used the first address in the list. That is right when the page opens, but wrong after the customer has chosen: the parcel could go to the wrong place without any error. Now the page asks them to choose again.
+
+The same review found a second way into this problem: the new address was saved, but loading the list again failed. Now the saved address is put into the list directly from the API's answer.
+
+</details>
+
+### Q6. An admin deletes a cancelled order. What happens to its idempotency key?
+
+<details><summary>Answer</summary>
+
+It must stay. Otherwise a late retry finds no order and creates a new one, although the customer cancelled. The order and its key have different lifetimes, so deleting the order moves the key to a small collection of its own, in the same transaction.
+
+**In the code:** `deleteOrder` in `server/src/services/orderService.js`
+
+</details>
+
+### Q7. The browser sends a total. Can a customer change it and pay less?
 
 <details><summary>Answer</summary>
 
@@ -42,7 +76,7 @@ No. The API calculates the total from its own prices. The number from the browse
 
 </details>
 
-### Q5. Why does the page ask the API for a preview when the bag is already in memory?
+### Q8. Why does the page ask the API for a preview when the bag is already in memory?
 
 <details><summary>Answer</summary>
 
@@ -50,7 +84,7 @@ The bag can be minutes old, and it can contain changes that are still being save
 
 </details>
 
-### Q6. Which errors do you tell apart when ordering fails?
+### Q9. Which errors do you tell apart when ordering fails?
 
 <details><summary>Answer</summary>
 
@@ -59,7 +93,7 @@ The bag can be minutes old, and it can contain changes that are still being save
 
 </details>
 
-### Q7. Why does the page not show the empty bag for a moment after ordering?
+### Q10. Why does the page not show the empty bag for a moment after ordering?
 
 <details><summary>Answer</summary>
 
@@ -67,7 +101,7 @@ It did in my first version. After ordering, the bag is empty, and a page that al
 
 </details>
 
-### Q8. Why does the browser's Back button not lead back to the finished checkout?
+### Q11. Why does the browser's Back button not lead back to the finished checkout?
 
 <details><summary>Answer</summary>
 
@@ -75,7 +109,7 @@ The confirmation page replaces the checkout page in the history. Going back lead
 
 </details>
 
-### Q9. Does the confirmation page trust its address?
+### Q12. Does the confirmation page trust its address?
 
 <details><summary>Answer</summary>
 
@@ -83,7 +117,7 @@ No. The address contains only the order's id, and the page loads the order from 
 
 </details>
 
-### Q10. The customer deletes an address they have ordered to. What happens to the order?
+### Q13. The customer deletes an address they have ordered to. What happens to the order?
 
 <details><summary>Answer</summary>
 
@@ -91,7 +125,7 @@ Nothing. An order keeps its own copy of the address, the product names and the p
 
 </details>
 
-### Q11. When do you ask "Are you sure?", and when do you offer "Undo"?
+### Q14. When do you ask "Are you sure?", and when do you offer "Undo"?
 
 <details><summary>Answer</summary>
 
