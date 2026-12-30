@@ -1,4 +1,4 @@
-import { Package, ShoppingBag } from "lucide-react";
+import { Package } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { routes } from "@/lib/routes";
@@ -11,13 +11,13 @@ import { SearchForm } from "./search-form";
 export const headerAction =
   "flex h-11 items-center gap-2 rounded-sm px-2.5 font-medium transition-colors hover:bg-white/12 lg:px-3";
 
-const actions = [
-  { label: "Orders", href: routes.orders, icon: Package, className: "max-lg:hidden" },
-  { label: "Bag", href: routes.cart, icon: ShoppingBag, className: "" },
-];
+type HeaderProps = {
+  /** These two depend on who is logged in, so the page passes them in. */
+  account: ReactNode;
+  bag: ReactNode;
+};
 
-/** "account" depends on who is logged in, so the page passes it in. */
-export function Header({ account }: { account: ReactNode }) {
+export function Header({ account, bag }: HeaderProps) {
   return (
     <header className="sticky top-0 z-30">
       <div className="on-dark bg-indigo-deep text-white">
@@ -27,12 +27,11 @@ export function Header({ account }: { account: ReactNode }) {
           <SearchForm className="order-last w-full md:order-none md:w-auto md:flex-1 lg:mx-4" />
           <nav aria-label="Shortcuts" className="-mr-2 flex max-md:ml-auto">
             {account}
-            {actions.map(({ label, href, icon: Icon, className }) => (
-              <Link key={label} href={href} className={`${headerAction} ${className}`}>
-                <Icon aria-hidden className="size-5.5" />
-                <span className="max-md:sr-only">{label}</span>
-              </Link>
-            ))}
+            <Link href={routes.orders} className={`${headerAction} max-lg:hidden`}>
+              <Package aria-hidden className="size-5.5" />
+              Orders
+            </Link>
+            {bag}
           </nav>
         </div>
         <div aria-hidden className="selvedge" />

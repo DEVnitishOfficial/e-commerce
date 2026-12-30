@@ -1,17 +1,32 @@
 "use client";
 
-import { createContext, use, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  createContext,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
+import { useUser } from "@/features/account/user";
+import { useAddToBag } from "@/features/bag/bag-panel";
+import { takeWaiting } from "@/features/bag/waiting-item";
+import { LOW_STOCK, sizeLabel } from "@/lib/stock";
 import { SizePicker } from "./size-picker";
-import { LOW_STOCK, sizeLabel, type Product } from "./types";
+import type { Product } from "./types";
 
 type Purchase = {
   product: Product;
   size: string | undefined;
   choose: (size: string) => void;
   sizeMissing: boolean;
-  notice: string | undefined;
+  /** Why the last try did not work. */
+  problem: string | undefined;
+  adding: boolean;
   add: () => void;
   picker: RefObject<HTMLDivElement | null>;
 };
@@ -29,14 +44,41 @@ export function PurchaseProvider({ product, children }: { product: Product; chil
   const only = product.sizes.length === 1 ? product.sizes[0] : undefined;
   const [size, setSize] = useState(only && only.quantity > 0 ? only.name : undefined);
   const [sizeMissing, setSizeMissing] = useState(false);
-  const [notice, setNotice] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+  const [adding, setAdding] = useState(false);
+  const addToBag = useAddToBag();
+  const { data: user } = useUser();
+  const isCustomer = Boolean(user);
   const picker = useRef<HTMLDivElement>(null);
 
   const choose = (next: string) => {
     setSize(next);
     setSizeMissing(false);
-    setNotice(undefined);
+    setProblem(undefined);
   };
+  const send = useCallback(
+    async (chosen: string) => {
+      setAdding(true);
+      setProblem(undefined);
+      setProblem(await addToBag(product._id, chosen));
+      setAdding(false);
+    },
+    [addToBag, product._id],
+  );
+
+  // Next.js keeps this page in memory after leaving it. An old message must not stay in it.
+  useEffect(() => () => setProblem(undefined), []);
+
+  // A visitor pressed the button, logged in and came back. Finish what they started.
+  useEffect(() => {
+    if (!isCustomer) return;
+    const waiting = takeWaiting(product._id);
+    if (!waiting) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSize(waiting);
+    void send(waiting);
+  }, [isCustomer, product._id, send]);
+
   const add = () => {
     if (!size) {
       setSizeMissing(true);
@@ -46,30 +88,29 @@ export function PurchaseProvider({ product, children }: { product: Product; chil
         ?.focus({ preventScroll: true });
       return;
     }
-    // Step 13 replaces this with the real shopping bag.
-    setNotice("The shopping bag is not open yet, so nothing was added.");
+    void send(size);
   };
 
   return (
-    <PurchaseContext value={{ product, size, choose, sizeMissing, notice, add, picker }}>
+    <PurchaseContext value={{ product, size, choose, sizeMissing, problem, adding, add, picker }}>
       {children}
     </PurchaseContext>
   );
 }
 
 function AddButton({ className }: { className?: string }) {
-  const { product, add } = usePurchase();
+  const { product, add, adding } = usePurchase();
   const soldOut = product.quantity === 0;
   return (
-    <Button size="lg" disabled={soldOut} onClick={add} className={className}>
+    <Button size="lg" disabled={soldOut} loading={adding} onClick={add} className={className}>
       {soldOut ? "Sold out" : "Add to bag"}
     </Button>
   );
 }
 
-const Notice = ({ className }: { className?: string }) => (
+const Problem = ({ className }: { className?: string }) => (
   <p role="status" className={className}>
-    {usePurchase().notice}
+    {usePurchase().problem}
   </p>
 );
 
@@ -98,7 +139,7 @@ export function PurchaseControls() {
       </div>
       <div className="max-lg:hidden">
         <AddButton className="w-full max-w-sm" />
-        <Notice className="mt-2 type-small font-medium" />
+        <Problem className="mt-2 type-small font-medium text-madder" />
       </div>
     </div>
   );
@@ -109,7 +150,7 @@ export function PurchaseBar() {
   const { product } = usePurchase();
   return (
     <div className="sticky bottom-0 z-20 border-t border-line bg-white px-3 py-2.5 shadow-float lg:hidden">
-      <Notice className="pb-2 text-center type-small font-medium empty:hidden" />
+      <Problem className="pb-2 text-center type-small font-medium text-madder empty:hidden" />
       <div className="flex items-center gap-4">
         <Price
           price={product.price}

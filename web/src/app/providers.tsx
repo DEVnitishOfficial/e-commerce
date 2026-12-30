@@ -9,7 +9,11 @@ import { forgetToken, onSessionEnd, SIGNED_IN_KEY } from "@/lib/api/session";
 const createClient = () =>
   new QueryClient({
     defaultOptions: {
+      // Otherwise a request without a connection waits silently, and is sent much later.
+      mutations: { networkMode: "always" },
       queries: {
+        networkMode: "always",
+        refetchOnReconnect: true,
         // Asking again only helps when the connection or the API had a problem.
         retry: (count, error) =>
           count < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500),

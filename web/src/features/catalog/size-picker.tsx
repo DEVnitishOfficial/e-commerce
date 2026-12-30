@@ -2,7 +2,8 @@
 
 import { RadioGroup } from "radix-ui";
 import { useId } from "react";
-import { sizeLabel, type ProductSize } from "./types";
+import { sizeLabel } from "@/lib/stock";
+import type { ProductSize } from "./types";
 
 type SizePickerProps = {
   sizes: ProductSize[];

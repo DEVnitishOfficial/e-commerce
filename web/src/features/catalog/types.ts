@@ -37,8 +37,3 @@ export type FilterValues = {
   price: { min: number; max: number } | null;
   maxDiscount: number;
 };
-
-/** From this number down, customers see how many are left. */
-export const LOW_STOCK = 6;
-
-export const sizeLabel = (name: string) => (name === "ONE SIZE" ? "One size" : name);

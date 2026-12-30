@@ -10,8 +10,11 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthPage title="Log in" intro="Welcome back. Log in to see your orders and check out faster.">
       <Suspense fallback={<AuthFormSkeleton />}>
-        {searchParams.then(({ next }) => (
-          <LoginForm next={safeNextPage(next)} />
+        {searchParams.then(({ next, for: reason }) => (
+          <LoginForm
+            next={safeNextPage(next)}
+            note={reason === "bag" ? "Log in and we will put it in your bag." : undefined}
+          />
         ))}
       </Suspense>
     </AuthPage>

@@ -19,6 +19,9 @@ export type ProductQuery = {
 const withNext = (path: string, next?: string) =>
   next && next !== "/" ? `${path}?next=${encodeURIComponent(next).replaceAll("%2F", "/")}` : path;
 
+/** "bag" explains on the login page why it opened. */
+type LoginReason = "bag";
+
 /** Every address in the shop, so a link can never be mistyped. */
 export const routes = {
   home: "/",
@@ -35,7 +38,10 @@ export const routes = {
   },
   product: (id: string) => `/products/${id}`,
   cart: "/cart",
-  login: (next?: string) => withNext("/login", next),
+  login: (next?: string, reason?: LoginReason) => {
+    const path = withNext("/login", next);
+    return reason ? `${path}${path.includes("?") ? "&" : "?"}for=${reason}` : path;
+  },
   signup: (next?: string) => withNext("/signup", next),
   account: "/account",
   password: "/account/password",

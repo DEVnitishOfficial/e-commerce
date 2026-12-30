@@ -38,6 +38,8 @@
 
   --animate-fade-in: fade-in 200ms var(--ease-out);
   --animate-slide-in: slide-in 260ms var(--ease-out);
+  --animate-slide-in-end: slide-in-end 260ms var(--ease-out);
+  --animate-slide-up: slide-up 260ms var(--ease-out);
 
   @keyframes fade-in {
     from {
@@ -47,6 +49,16 @@
   @keyframes slide-in {
     from {
       transform: translateX(-100%);
+    }
+  }
+  @keyframes slide-in-end {
+    from {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes slide-up {
+    from {
+      transform: translateY(100%);
     }
   }
 }
