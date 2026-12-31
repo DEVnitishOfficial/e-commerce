@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
 import ClosedRequest from "../models/closedRequest.model.js";
+import { nextNumber } from "../models/counter.model.js";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
@@ -20,8 +21,12 @@ const NEXT_STATUS = {
   OUT_FOR_DELIVERY: "DELIVERED",
 };
 
+// The first order is TA-10001.
+const newOrderNumber = async () => `TA-${10000 + (await nextNumber("orders"))}`;
+
 const toPublicOrder = (order) => ({
   _id: order._id,
+  orderNumber: order.orderNumber,
   status: order.status,
   statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at })),
   items: order.items,
@@ -148,6 +153,7 @@ const createOrder = (userId, purchase) =>
       [
         {
           user: userId,
+          orderNumber: await newOrderNumber(),
           requestKey,
           items: priced.items.map(toOrderItem),
           shippingAddress: addressDetails(address),
@@ -168,14 +174,15 @@ const createOrder = (userId, purchase) =>
     return toPublicOrder(order);
   });
 
+const populateCustomer = (order) => order.populate("user", CUSTOMER_FIELDS);
+
 // The owner is part of the query. Another customer's order is reported as missing.
 const findOrderById = async (user, orderId) => {
   const isAdmin = user.role === "ADMIN";
-  const order = await Order.findOne({ _id: orderId, ...(!isAdmin && { user: user._id }) }).populate(
-    isAdmin ? { path: "user", select: CUSTOMER_FIELDS } : []
-  );
+  const order = await Order.findOne({ _id: orderId, ...(!isAdmin && { user: user._id }) });
   if (!order) throw new AppError(404, "Order not found");
-  return isAdmin ? toAdminOrder(order) : toPublicOrder(order);
+  // Admins also shop. Their own order follows the rules for customers.
+  return order.user.equals(user._id) ? toPublicOrder(order) : toAdminOrder(await populateCustomer(order));
 };
 
 const listOrders = async (filter, { pageNumber, pageSize }, format, populate = []) => {
@@ -197,13 +204,14 @@ const listOrders = async (filter, { pageNumber, pageSize }, format, populate = [
 };
 
 const userOrderHistory = (userId, { status, ...page }) =>
-  listOrders({ user: userId, ...(status && { status }) }, page, toPublicOrder);
+  listOrders({ user: userId, ...(status && { status: { $in: status } }) }, page, toPublicOrder);
 
-const getAllOrders = async ({ status, paymentStatus, orderId, email, from, to, ...page }) => {
+const getAllOrders = async ({ status, paymentStatus, orderId, orderNumber, email, from, to, ...page }) => {
   const filter = {
     ...(status && { status }),
     ...(paymentStatus && { paymentStatus }),
     ...(orderId && { _id: orderId }),
+    ...(orderNumber && { orderNumber }),
   };
   // An unknown email gives null, which matches no order.
   if (email) filter.user = (await User.exists({ email }))?._id ?? null;
@@ -212,7 +220,7 @@ const getAllOrders = async ({ status, paymentStatus, orderId, email, from, to, .
 };
 
 // Changes the status only if the order still has one of the allowed statuses at that moment.
-const moveOrder = async ({ filter, allowed, status, by, changes = {}, session = null }) => {
+const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, session = null }) => {
   const order = await Order.findOneAndUpdate(
     { ...filter, status: { $in: allowed } },
     { ...changes, status, $push: { statusHistory: statusEntry(status, by) } },
@@ -222,7 +230,7 @@ const moveOrder = async ({ filter, allowed, status, by, changes = {}, session = 
 
   const current = await Order.findOne(filter).session(session);
   if (!current) throw new AppError(404, "Order not found");
-  throw new AppError(409, `An order that is ${current.status} cannot become ${status}`);
+  throw new AppError(409, refusal?.(current.status) ?? `An order that is ${current.status} cannot become ${status}`);
 };
 
 const cancel = (move) =>
@@ -232,6 +240,12 @@ const cancel = (move) =>
     return order;
   });
 
+const cannotCancel = (status) =>
+  ({
+    CANCELLED: "This order is already cancelled",
+    DELIVERED: "This order has been delivered and can no longer be cancelled",
+  })[status] ?? "This order is already on its way and can no longer be cancelled";
+
 const cancelOwnOrder = async (userId, orderId, reason) =>
   toPublicOrder(
     await cancel({
@@ -239,10 +253,9 @@ const cancelOwnOrder = async (userId, orderId, reason) =>
       allowed: CUSTOMER_CAN_CANCEL,
       by: userId,
       changes: { paymentStatus: "CANCELLED", cancellation: { by: "CUSTOMER", reason } },
+      refusal: cannotCancel,
     })
   );
-
-const populateCustomer = (order) => order.populate("user", CUSTOMER_FIELDS);
 
 const cancelByShop = async (adminId, orderId, reason) => {
   const order = await cancel({

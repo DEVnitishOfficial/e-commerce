@@ -21,8 +21,13 @@ export function useCustomer() {
   return user;
 }
 
+/** One order also belongs to "My orders". Every address starts with that of the profile. */
+const isInside = (pathname: string, href: string) =>
+  pathname === href || (href !== routes.account && pathname.startsWith(`${href}/`));
+
 const pages = [
   { label: "My profile", href: routes.account },
+  { label: "My orders", href: routes.orders() },
   { label: "My addresses", href: routes.addresses },
   { label: "Password", href: routes.password },
 ];
@@ -66,10 +71,12 @@ export function AccountFrame({ children }: { children: ReactNode }) {
                 <li key={href}>
                   <Link
                     href={href}
-                    aria-current={pathname === href ? "page" : undefined}
+                    aria-current={
+                      pathname === href ? "page" : isInside(pathname, href) || undefined
+                    }
                     className={cn(
                       "flex min-h-11 items-center rounded-sm px-3 font-medium hover:bg-mist",
-                      pathname === href && "bg-indigo-wash text-indigo hover:bg-indigo-wash",
+                      isInside(pathname, href) && "bg-indigo-wash text-indigo hover:bg-indigo-wash",
                     )}
                   >
                     {label}
@@ -111,7 +118,7 @@ function LogoutButton() {
   );
 }
 
-const FrameSkeleton = () => (
+export const FrameSkeleton = () => (
   <div role="status" className={frame}>
     <span className="sr-only">Loading your account</span>
     <div className="space-y-3 panel">

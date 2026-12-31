@@ -1,16 +1,12 @@
 import { formatPrice } from "../../lib/format.ts";
 import { sortOrders, type ProductQuery } from "../../lib/routes.ts";
+import { wholeNumber } from "../../lib/whole-number.ts";
 import type { Category } from "./types.ts";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
-
-const wholeNumber = (value: string | string[] | undefined, min: number, max: number) => {
-  const number = Number(first(value) ?? NaN);
-  return Number.isInteger(number) && number >= min && number <= max ? number : undefined;
-};
 
 // The API accepts at most 200 characters.
 const list = (value: string | string[] | undefined, format: (item: string) => string) => {
@@ -42,12 +38,12 @@ export function parseFilters(params: SearchParams): ProductQuery {
     category: category && /^[a-z0-9-]+(\/[a-z0-9-]+){0,2}$/.test(category) ? category : undefined,
     color: list(params.color, (name) => name.toLowerCase()),
     size: list(params.size, (name) => name.toUpperCase()),
-    minPrice: wholeNumber(params.minPrice, 1, 10_000_000),
-    maxPrice: wholeNumber(params.maxPrice, 1, 10_000_000),
-    minDiscount: wholeNumber(params.minDiscount, 1, 100),
+    minPrice: wholeNumber(first(params.minPrice), 1, 10_000_000),
+    maxPrice: wholeNumber(first(params.maxPrice), 1, 10_000_000),
+    minDiscount: wholeNumber(first(params.minDiscount), 1, 100),
     stock: first(params.stock) === "in_stock" ? "in_stock" : undefined,
     sort: sortOrders.find((order) => order === sort),
-    page: wholeNumber(params.page, 1, 100_000),
+    page: wholeNumber(first(params.page), 1, 100_000),
   });
 }
 
@@ -118,17 +114,4 @@ export function listTitle(filters: ProductQuery, trail: Category[]): string {
   if (minDiscount) return "Sale";
   if (maxPrice && !minPrice) return `Under ${formatPrice(maxPrice)}`;
   return sort === "newest" ? "New arrivals" : "All products";
-}
-
-/** First, last and the pages around the current one, such as 1 … 4 5 6 … 12. */
-export function pageNumbers(current: number, total: number): (number | "gap")[] {
-  const pages: (number | "gap")[] = [];
-  for (let page = 1; page <= total; page++) {
-    const near = Math.abs(page - current) <= 1 || page === 1 || page === total;
-    // A gap that hides a single page would take as much room as the page itself.
-    const only = (page === 2 && current === 4) || (page === total - 1 && current === total - 3);
-    if (near || only) pages.push(page);
-    else if (pages.at(-1) !== "gap") pages.push("gap");
-  }
-  return pages;
 }

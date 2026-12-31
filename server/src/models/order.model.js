@@ -12,6 +12,8 @@ const amount = { type: Number, required: true, min: 0 };
 const orderSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: "users", required: true },
+    // Such as "TA-10245". For people: on the page, on the parcel and on the phone.
+    orderNumber: { type: String, required: true, unique: true },
     items: [
       {
         product: { type: mongoose.Schema.Types.ObjectId, ref: "products", required: true },

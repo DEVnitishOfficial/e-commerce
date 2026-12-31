@@ -82,7 +82,7 @@ Use a heading (`h1` to `h3`) only for a real section of the page, one level belo
 
 - **Selvedge:** the finished edge of cloth, with a marigold thread. It marks the top of the page and of the footer, and nowhere else.
 - **Stitched underline** (`link-stitch`): for links that stand alone. It becomes solid on hover.
-- The order timeline in step 15 will use the same stitch.
+- **Order timeline** (`stitch-down`): the steps of a delivery are sewn together. The marigold thread ends where the parcel is.
 
 ## Motion
 
@@ -117,7 +117,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `SelectField` | A choice from a fixed list, with the same label, hint and error as `Field` |
 | `PasswordField` | A `Field` with Show and Hide |
 | `FormAlert` | A problem with the whole form, above the first field. Problems with one field go beside that field |
-| `ConfirmDialog` | Asks before something that cannot be undone. The button names the action, such as "Delete address". Where undoing is possible, offer "Undo" instead and do not ask |
+| `ConfirmDialog` | Asks before something that cannot be undone. The button names the action, such as "Delete address". It can hold a question, such as the reason for cancelling. Where undoing is possible, offer "Undo" instead and do not ask |
 | `Badge` | Status and offers |
 | `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
 | `Rating` | Hidden until there is a rating |
@@ -141,6 +141,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `BagItemRow` | One item: photo, notices, quantity, remove. The quantity is a normal select, because one choice is one request and phones show their own list |
 | `Summary`, `SummaryBar` | The totals with the main action. On phones, the bar keeps the total and the button in reach |
 | `ItemLine` | An item that cannot be changed any more, at checkout and in an order |
+| `Timeline` | The steps of a delivery, done and still ahead, with times. "Not yet" is read out for steps ahead |
 | `AddressForm`, `AddressText` | Used at checkout and in "My addresses" |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
 

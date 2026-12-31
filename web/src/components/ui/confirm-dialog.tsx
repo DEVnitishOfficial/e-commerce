@@ -11,10 +11,14 @@ type ConfirmDialogProps = {
   title: string;
   /** What happens then. */
   children: ReactNode;
+  /** Questions to answer before confirming. */
+  fields?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   /** The dialog closes when it has worked, and shows the error when it has not. */
   onConfirm: () => Promise<unknown>;
+  /** For a page that has to know whether the question is on the screen. */
+  onOpenChange?: (open: boolean) => void;
 };
 
 /** Asks before something that cannot be undone. */
@@ -22,13 +26,20 @@ export function ConfirmDialog({
   trigger,
   title,
   children,
+  fields,
   confirmLabel,
   cancelLabel = "Cancel",
   onConfirm,
+  onOpenChange,
 }: ConfirmDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+
+  const setOpen = (next: boolean) => {
+    setOpenState(next);
+    onOpenChange?.(next);
+  };
 
   const confirm = async () => {
     setBusy(true);
@@ -60,6 +71,7 @@ export function ConfirmDialog({
           <AlertDialog.Description className="mt-2 text-ink-soft">
             {children}
           </AlertDialog.Description>
+          {fields && <div className="mt-5">{fields}</div>}
           <p role="alert" className="type-small font-medium text-madder not-empty:mt-3">
             {problem}
           </p>

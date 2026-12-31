@@ -102,8 +102,11 @@ One branch and one pull request per step.
 
 ### Step 15. Orders
 
-- History with filters, and an order page with the delivery timeline, courier and tracking number.
-- Cancelling, with a reason, while it is still allowed.
+- "My orders" with four groups: all, on the way, delivered and cancelled. The group and page are in the address.
+- An order page with the delivery timeline, courier, tracking number, address, items and payment.
+- Cancelling, with an optional reason, until the order is sent.
+- The confirmation page leads to the order.
+- **Backend change:** short order numbers such as `TA-10245`, and clear reasons when an order can no longer be cancelled.
 
 ### Step 16. Reviews
 

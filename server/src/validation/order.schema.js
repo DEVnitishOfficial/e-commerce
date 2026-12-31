@@ -21,7 +21,14 @@ const createOrderSchema = z.object({
   requestKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/, "must be 16 to 64 letters, digits or dashes").optional(),
 });
 
-const orderHistorySchema = paginationSchema.extend({ status: z.enum(ORDER_STATUSES).optional() });
+// "PLACED,CONFIRMED" finds orders with either status.
+const statusList = z
+  .string()
+  .max(100)
+  .transform((value) => value.split(","))
+  .pipe(z.array(z.enum(ORDER_STATUSES)));
+
+const orderHistorySchema = paginationSchema.extend({ status: statusList.optional() });
 
 const reason = z.string().trim().min(3, "must be at least 3 characters").max(300);
 const cancelOwnOrderSchema = z.object({ reason: reason.optional() });
@@ -46,6 +53,7 @@ const adminOrderListSchema = paginationSchema
     status: z.enum(ORDER_STATUSES).optional(),
     paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
     orderId: objectId.optional(),
+    orderNumber: z.string().trim().toUpperCase().regex(/^TA-\d+$/, "must look like TA-10245").optional(),
     email: z.string().trim().toLowerCase().max(254).optional(),
     from: day.optional(),
     to: day.optional(),

@@ -193,6 +193,12 @@
   }
 }
 
+/* The same stitch, sewn downwards, in the text colour. It joins the steps of the order timeline. */
+@utility stitch-down {
+  width: 2px;
+  background: repeating-linear-gradient(currentColor 0 7px, transparent 7px 11px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

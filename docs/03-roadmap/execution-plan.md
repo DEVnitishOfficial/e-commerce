@@ -138,6 +138,8 @@ To place an order, send `addressId`, `paymentMethod` (only `COD` until step 7) a
 
 `requestKey` is optional and was added in step 14: a new random text for each purchase. Sending the same one again gives the same order back and never creates a second one, even after the cart is filled again. When an admin deletes a cancelled order, its key is kept in `closedrequests`, so a late retry is refused instead of ordering again.
 
+Every order has an `orderNumber` such as `TA-10245`, added in step 15 for people to read and say. Links and API calls still use `_id`. The order history accepts several statuses, such as `status=PLACED,CONFIRMED`, and admins can search with `orderNumber`.
+
 Delivery is free for every order for now. The payment routes answer 503 until step 7, because the old code could mark any order as paid.
 
 ### Step 7. Payment
