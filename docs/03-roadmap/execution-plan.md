@@ -188,9 +188,13 @@ Order list filters: `status`, `paymentStatus`, `orderId`, `email`, `from`, `to`,
 | GET | `/api/reviews/product/:productId` | Public | Fix; hide reviewers' private details |
 | POST | `/api/ratings/create` | Customer | Was GET; one rating per customer |
 | GET | `/api/ratings/product/:productId` | Public | Was PUT; return average, count and the number for each star |
+| GET | `/api/reviews/mine/:productId` | Customer | Added in step 16: whether they may review, and what they wrote |
+| PUT | `/api/reviews/mine/:productId` | Customer | Added in step 16: saves `rating` and `review` together; `review: null` removes the text |
 | DELETE | `/api/reviews/:id` | Writer or admin | New, so the shop can remove abusive text |
 
 Customers can rate (1 to 5) and review a product only after it has been delivered to them. Sending a second rating or review replaces the first. Deleting a review removes the text but keeps the rating. Reviews show a shortened name, such as "Asha R.".
+
+The list accepts `rating=4` to show only reviews with that many stars.
 
 Products now include `averageRating` and `ratingCount`, so lists can show stars without extra requests.
 

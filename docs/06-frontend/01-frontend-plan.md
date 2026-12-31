@@ -58,8 +58,8 @@ One branch and one pull request per step.
 | 12 | Sign up, log in, profile, password | Done |
 | 13 | Shopping bag | Done |
 | 14 | Addresses and checkout, cash on delivery | Done |
-| 15 | Order history, tracking, cancelling | |
-| 16 | Reviews and ratings | |
+| 15 | Order history, tracking, cancelling | Done |
+| 16 | Reviews and ratings | Done |
 | 17 | Online payment, with backend step 7 | Needs Razorpay test keys |
 | 18 | Admin: products, orders, delivery, customers | |
 | 19 | Full browser tests, speed, search engines, going live | |
@@ -110,7 +110,11 @@ One branch and one pull request per step.
 
 ### Step 16. Reviews
 
-- Average, number of ratings and a list. Only customers who received the product see the form.
+- Average, the number for each star, and the reviews, newest first. Pressing a row of stars shows only those reviews.
+- Only customers who received the product see the form. Others read why not.
+- A delivered order leads to the reviews of each item.
+- After saving, the average and the list are up to date at once, for everyone.
+- **Backend change:** one route that saves stars and text together, one that says whether the customer may review, and a filter by stars.
 
 ### Step 17. Online payment
 
