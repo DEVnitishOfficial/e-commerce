@@ -9,6 +9,8 @@ import {
   deleteOrders,
   deliverOrders,
   getAllOrder,
+  getOrder,
+  getOrderCounts,
   outForDeliveryOrders,
   shipOrders,
 } from "../controller/adminOrder.controller.js";
@@ -17,6 +19,9 @@ const router = Router();
 router.use(authenticate, requireAdmin);
 
 router.get("/", validate({ query: adminOrderListSchema }), getAllOrder);
+// Before "/:orderId", which would take "counts" for an id.
+router.get("/counts", getOrderCounts);
+router.get("/:orderId", getOrder);
 router.put("/:orderId/confirmed", confirmOrders);
 router.put("/:orderId/ship", validate({ body: shipOrderSchema }), shipOrders);
 router.put("/:orderId/out-for-delivery", outForDeliveryOrders);
