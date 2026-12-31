@@ -260,8 +260,9 @@ describe("reviews with one number of stars", () => {
       await (await newBuyer(product)).save(product, { rating, review: `Gave ${rating}` });
     }
     const five = await reviews(product, "rating=5");
-    assert.deepEqual([five.totalItems, five.content.every(({ rating }) => rating === 5)], [2, true]);
-    assert.equal((await reviews(product, "rating=3")).totalItems, 0);
+    assert.deepEqual([five.totalItems, five.content.map(({ rating }) => rating)], [2, [5, 5]]);
+    const three = await reviews(product, "rating=3");
+    assert.deepEqual([three.totalItems, three.content], [0, []]);
     for (const rating of ["0", "6", "x"]) {
       assert.equal((await api("GET", `/api/reviews/product/${product._id}?rating=${rating}`)).status, 400);
     }

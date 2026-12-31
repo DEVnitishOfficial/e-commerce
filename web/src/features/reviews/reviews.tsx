@@ -24,6 +24,7 @@ type ReviewsProps = { productId: string; summary: RatingSummary; firstPage: Revi
 /** The average, how many gave each number of stars, and what customers wrote. */
 export function Reviews({ productId, summary, firstPage }: ReviewsProps) {
   const [stars, setStars] = useState<Stars>();
+  const written = useRef<HTMLDivElement>(null);
 
   const isEmpty = !summary.ratingCount && !firstPage.totalItems;
 
@@ -38,13 +39,25 @@ export function Reviews({ productId, summary, firstPage }: ReviewsProps) {
         )}
         <OwnReview productId={productId} />
         {!isEmpty && (
-          <ReviewList
-            key={stars ?? "all"}
-            productId={productId}
-            stars={stars}
-            onShowAll={() => setStars(undefined)}
-            firstPage={firstPage}
-          />
+          <div
+            ref={written}
+            role="group"
+            aria-label="Written reviews"
+            tabIndex={-1}
+            className="outline-none"
+          >
+            <ReviewList
+              key={stars ?? "all"}
+              productId={productId}
+              stars={stars}
+              onShowAll={() => {
+                setStars(undefined);
+                // The button disappears, so the focus goes to the list it belongs to.
+                written.current?.focus();
+              }}
+              firstPage={firstPage}
+            />
+          </div>
         )}
       </div>
     </div>
