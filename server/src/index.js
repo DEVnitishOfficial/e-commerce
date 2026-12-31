@@ -20,13 +20,17 @@ import reviewRouter from "./routes/review.route.js";
 import ratingRouter from "./routes/rating.route.js";
 import adminOrderRoutes from "./routes/adminOrder.route.js";
 import adminReviewRouter from "./routes/adminReview.route.js";
+import checkHealth from "./controller/health.controller.js";
+import clientErrorRouter from "./routes/clientError.route.js";
 import { receiveWebhook } from "./controller/payment.controller.js";
 import paymentRouter from "./routes/payment.routes.js";
 
 const app = express();
 
+app.set("trust proxy", env.TRUST_PROXY);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URLS, credentials: true }));
+app.get("/health", checkHealth);
 // Before the limit and the JSON parser: Razorpay must always get through, and its signature needs the raw body.
 app.post("/api/payments/webhook", express.raw({ type: "*/*", limit: "1mb" }), receiveWebhook);
 app.use(apiLimiter);
@@ -50,6 +54,7 @@ app.use("/api/ratings", ratingRouter);
 app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/admin/reviews", adminReviewRouter);
 app.use("/api/payments", paymentRouter);
+app.use("/api/client-errors", clientErrorRouter);
 
 app.use(notFound);
 app.use(errorHandler);
