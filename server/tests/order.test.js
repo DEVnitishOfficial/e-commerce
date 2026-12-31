@@ -200,6 +200,20 @@ describe("placing an order", () => {
     assert.equal((await customer.order(600, { ...seen, requestKey })).body.data._id, _id);
   });
 
+  it("gives every order its own short number", async () => {
+    const product = await newProduct();
+    const customers = await Promise.all([1, 2, 3].map(newCustomer));
+    const orders = await Promise.all(customers.map((customer) => placeOrder(customer, product)));
+    const numbers = orders.map(({ orderNumber }) => orderNumber);
+    for (const number of numbers) assert.match(number, /^TA-1\d{4}$/);
+    assert.equal(new Set(numbers).size, 3);
+
+    const find = (number) => admin.call("GET", `/api/admin/orders?orderNumber=${number}`);
+    const found = (await find(numbers[1].toLowerCase())).body.data.content;
+    assert.deepEqual(found.map(({ _id }) => _id), [orders[1]._id]);
+    assert.equal((await find("10245")).status, 400);
+  });
+
   it("keeps the request keys of customers apart", async () => {
     const product = await newProduct();
     const requestKey = "purchase-0000000003";
@@ -266,7 +280,7 @@ describe("cancelling", () => {
     assert.equal((await move(shipped._id, "ship")).status, 200);
     const refused = await customer.cancel(shipped._id);
     assert.equal(refused.status, 409);
-    assert.match(refused.body.message, /SHIPPED/);
+    assert.match(refused.body.message, /already on its way/);
     assert.deepEqual(await stock(product), [4, 3, 7]);
   });
 
@@ -314,6 +328,35 @@ describe("order history and ownership", () => {
     const calls = [["POST", "/api/checkout/preview"], ["POST", "/api/orders"], ["GET", "/api/orders/user"],
       ["GET", `/api/orders/${MISSING_ID}`], ["PUT", `/api/orders/${MISSING_ID}/cancel`]];
     for (const [method, path] of calls) assert.equal((await api(method, path)).status, 401, path);
+  });
+
+  it("finds orders with any of several statuses", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const [placed, cancelled, confirmed] = [
+      await placeOrder(customer, product), await placeOrder(customer, product), await placeOrder(customer, product),
+    ];
+    await customer.cancel(cancelled._id);
+    await admin.call("PUT", `/api/admin/orders/${confirmed._id}/confirmed`);
+    const ids = async (query) => (await customer.history(query)).content.map(({ _id }) => _id);
+    assert.deepEqual(await ids("status=PLACED,CONFIRMED"), [confirmed._id, placed._id]);
+    assert.deepEqual(await ids("status=CANCELLED"), [cancelled._id]);
+    assert.equal((await customer.call("GET", "/api/orders/user?status=PLACED,LOST")).status, 400);
+  });
+
+  it("treats an admin's own order like any customer's, and explains why it cannot be cancelled", async () => {
+    const own = await placeOrder(admin, await newProduct());
+    const path = `/api/admin/orders/${own._id}`;
+    const read = async () => (await admin.call("GET", `/api/orders/${own._id}`)).body.data;
+    assert.equal((await read()).customer, undefined);
+    await admin.call("PUT", `${path}/confirmed`);
+    await admin.call("PUT", `${path}/ship`, {
+      courier: "Delhivery", trackingNumber: "DL-12345", expectedDelivery: "2099-01-31",
+    });
+    assert.equal((await read()).canCancel, false);
+    const { status, body } = await admin.cancel(own._id);
+    assert.equal(status, 409);
+    assert.match(body.message, /already on its way/);
   });
 
   it("lets an admin delete only cancelled orders", async () => {

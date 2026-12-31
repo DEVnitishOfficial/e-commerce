@@ -19,10 +19,11 @@ const newProduct = () =>
     sizes: [{ name: "M", quantity: 5 }],
   });
 
+let orderCount = 0;
 // The order flow has its own tests, so orders are saved directly here.
 const saveOrder = (user, product, status) =>
   model("orders").create({
-    user, status, paymentMethod: "COD", totalItems: 1, totalPrice: 1000, totalDiscountedPrice: 600, discount: 400,
+    user, orderNumber: `TA-${++orderCount}`, status, paymentMethod: "COD", totalItems: 1, totalPrice: 1000, totalDiscountedPrice: 600, discount: 400,
     items: [{
       product: product._id, title: "Kurta", brand: "Acme", color: "Green", imageUrl: "https://example.com/a.jpg",
       size: "M", quantity: 1, unitPrice: 1000, unitDiscountedPrice: 600,

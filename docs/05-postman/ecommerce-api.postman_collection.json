@@ -3530,7 +3530,8 @@
                   "const { data: result } = pm.response.json();",
                   "pm.collectionVariables.set(\"orderId\", result._id);",
                   "pm.test(\"Order keeps its own details\", () => { pm.expect(result.status).to.eql(\"PLACED\"); pm.expect(result.totalDiscountedPrice).to.eql(1200); pm.expect(result.shippingAddress.city).to.eql(\"Pune\"); });",
-                  "pm.collectionVariables.set(\"firstOrderId\", pm.response.json().data._id);"
+                  "pm.collectionVariables.set(\"firstOrderId\", pm.response.json().data._id);",
+                  "pm.test(\"Has a short order number\", () => pm.expect(result.orderNumber).to.match(/^TA-\\d+$/));"
                 ]
               }
             }
@@ -3777,7 +3778,7 @@
               ]
             },
             "url": {
-              "raw": "{{baseUrl}}/api/orders/user?status=PLACED&pageNumber=1&pageSize=10",
+              "raw": "{{baseUrl}}/api/orders/user?status=PLACED,CONFIRMED&pageNumber=1&pageSize=10",
               "host": [
                 "{{baseUrl}}"
               ],
@@ -3789,7 +3790,7 @@
               "query": [
                 {
                   "key": "status",
-                  "value": "PLACED"
+                  "value": "PLACED,CONFIRMED"
                 },
                 {
                   "key": "pageNumber",
@@ -3800,7 +3801,8 @@
                   "value": "10"
                 }
               ]
-            }
+            },
+            "description": "`status` takes one status or several, separated by commas."
           },
           "response": []
         },
@@ -4121,7 +4123,8 @@
                   "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                   "const { data: result } = pm.response.json();",
                   "pm.collectionVariables.set(\"orderId\", result._id);",
-                  "pm.test(\"Order is placed\", () => { pm.expect(result.status).to.eql(\"PLACED\"); });"
+                  "pm.test(\"Order is placed\", () => { pm.expect(result.status).to.eql(\"PLACED\"); });",
+                  "pm.collectionVariables.set(\"orderNumber\", result.orderNumber);"
                 ]
               }
             }
@@ -4218,7 +4221,56 @@
                 }
               ]
             },
-            "description": "Filters: `status`, `paymentStatus`, `orderId`, `email`, `from`, `to`. Dates look like `2027-01-31` and are Indian days."
+            "description": "Filters: `status`, `paymentStatus`, `orderId`, `orderNumber`, `email`, `from`, `to`. Dates look like `2027-01-31` and are Indian days."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin finds it by its order number",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Finds exactly this order\", () => pm.expect(result.content.map((o) => o._id)).to.eql([pm.collectionVariables.get(\"orderId\")]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders?orderNumber={{orderNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders"
+              ],
+              "query": [
+                {
+                  "key": "orderNumber",
+                  "value": "{{orderNumber}}"
+                }
+              ]
+            },
+            "description": "The number that customers see and tell the shop."
           },
           "response": []
         },
