@@ -176,6 +176,30 @@ describe("placing an order", () => {
     assert.notEqual((await customer.order(600, { requestKey: "purchase-0000000002" })).body.data._id, _id);
   });
 
+  it("refuses other items or another address than the customer saw", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    await customer.add(product, "L");
+    const item = { productId: String(product._id), size: "L", quantity: 1 };
+    const seen = { expectedItems: [item], expectedAddress: ADDRESS };
+    const refused = async (change, message) => {
+      const { status, body } = await customer.order(600, { ...seen, ...change });
+      assert.equal(status, 409);
+      assert.match(body.message, message);
+    };
+    await refused({ expectedItems: [{ ...item, size: "M" }] }, /bag has changed/);
+    await refused({ expectedItems: [] }, /bag has changed/);
+    await refused({ expectedAddress: { ...ADDRESS, streetAddress: "1 Old Road" } }, /address has changed/);
+    assert.equal((await customer.order(600, { ...seen, expectedAddress: { city: "Pune" } })).status, 400);
+    assert.deepEqual(await stock(product), [5, 3, 8]);
+
+    const requestKey = "purchase-0000000006";
+    const { _id } = (await customer.order(600, { ...seen, requestKey })).body.data;
+    assert.ok(_id);
+    // The bag is empty now, but the repeated request still finds its order.
+    assert.equal((await customer.order(600, { ...seen, requestKey })).body.data._id, _id);
+  });
+
   it("keeps the request keys of customers apart", async () => {
     const product = await newProduct();
     const requestKey = "purchase-0000000003";

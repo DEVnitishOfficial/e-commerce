@@ -1,6 +1,7 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useUser } from "@/features/account/user";
+import type { AddressDetails } from "@/features/addresses/address";
 import type { Bag } from "@/features/bag/bag";
 import { bagScope, reloadBag } from "@/features/bag/use-bag";
 import type { Order, PaymentMethod } from "@/features/orders/order";
@@ -32,6 +33,9 @@ export type Purchase = {
   paymentMethod: PaymentMethod;
   /** The total the customer saw. The API refuses the order when it is different now. */
   expectedTotal: number;
+  /** The same for the items and the address, which can change without changing the total. */
+  expectedItems: { productId: string; size: string; quantity: number }[];
+  expectedAddress: AddressDetails;
   /** The same for every try of one purchase, so trying again can never order twice. */
   requestKey: string;
 };

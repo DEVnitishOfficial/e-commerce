@@ -8,5 +8,7 @@ export function withSaved(list: Address[], saved: Address): Address[] {
     // There is only one default.
     return saved.isDefault ? { ...address, isDefault: false } : address;
   });
-  return next.sort((a, b) => Number(b.isDefault) - Number(a.isDefault));
+  // Newer ids are greater.
+  const byNewest = (a: Address, b: Address) => (a._id < b._id ? 1 : -1);
+  return next.sort((a, b) => Number(b.isDefault) - Number(a.isDefault) || byNewest(a, b));
 }

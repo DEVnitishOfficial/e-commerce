@@ -111,6 +111,12 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
       addressId: address._id,
       paymentMethod,
       expectedTotal: preview.totalDiscountedPrice,
+      expectedItems: preview.items.map(({ product, size, quantity }) => ({
+        productId: product._id,
+        size,
+        quantity,
+      })),
+      expectedAddress: address,
       requestKey,
     };
     setChosenId(purchase.addressId);

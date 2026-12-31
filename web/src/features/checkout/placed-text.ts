@@ -19,7 +19,7 @@ const leads: Record<OrderStatus, string> = {
 
 /** Customers can open this page again much later, so it says what is true now. */
 export function placedText(
-  order: Pick<Order, "status" | "paymentStatus" | "canCancel" | "totalDiscountedPrice">,
+  order: Pick<Order, "status" | "paymentStatus" | "totalDiscountedPrice">,
   firstName: string,
 ): PlacedText {
   const { status, paymentStatus } = order;
@@ -38,7 +38,10 @@ export function placedText(
       title: "We check your order",
       text: "You will not have to do anything.",
     },
-    order.canCancel && { title: "We send it", text: "You can cancel until then." },
+    (status === "PLACED" || status === "CONFIRMED") && {
+      title: "We send it",
+      text: "You can cancel until then.",
+    },
     !isFinished && {
       title: "It arrives",
       text: isDue ? `Please have ${total} in cash ready for the courier.` : "It is already paid.",

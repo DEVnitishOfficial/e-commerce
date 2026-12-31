@@ -74,6 +74,8 @@ It must stay. Otherwise a late retry finds no order and creates a new one, altho
 
 No. The API calculates the total from its own prices. The number from the browser is only compared with it. When they differ, the order is refused and the page shows the new total. So nobody pays a price they have not seen.
 
+The total alone is not enough. Changing size M to L in another tab leaves it the same, and so does editing the street. So the page also sends the items and the address it showed, and the API compares them too.
+
 </details>
 
 ### Q8. Why does the page ask the API for a preview when the bag is already in memory?
