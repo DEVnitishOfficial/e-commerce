@@ -8,6 +8,7 @@ const order = (...statuses: OrderStatus[]) => ({
   statusHistory: statuses.map((status, day) => ({ status, at: `2027-01-0${day + 1}T08:00:00Z` })),
   shipment: null as Order["shipment"],
   cancellation: null as Order["cancellation"],
+  payment: null as Order["payment"],
 });
 const show = (...statuses: OrderStatus[]) =>
   timeline(order(...statuses)).map(
@@ -47,10 +48,20 @@ test("the sentence names the day that matters", () => {
   );
 });
 
+test("an unpaid order says until when it can be paid, and nothing is done yet", () => {
+  const payment = { payBy: "2027-01-01T09:05:00Z", method: null, paidAt: null, refundedAt: null };
+  assert.equal(
+    progressText({ ...order("PENDING"), payment }),
+    "Pay before 2:35 pm to place this order",
+  );
+  assert.equal(show("PENDING")[0], "Order placed undefined ahead");
+  assert.deepEqual(show("PENDING", "CANCELLED"), ["Cancelled 02 cancelled"]);
+});
+
 test("every status is in exactly one group besides All", () => {
   const all = Object.values(orderGroups).flatMap(({ statuses }): OrderStatus[] => statuses);
-  assert.equal(new Set(all).size, 6);
-  assert.equal(all.length, 6);
+  assert.equal(new Set(all).size, 7);
+  assert.equal(all.length, 7);
 });
 
 test("an unknown group in the address is not accepted", () => {

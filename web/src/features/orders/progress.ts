@@ -1,9 +1,10 @@
-import { formatDate } from "../../lib/format.ts";
+import { formatDate, formatTime } from "../../lib/format.ts";
 import type { Order, OrderStatus } from "./order.ts";
 
-type Tone = "info" | "success" | "danger";
+type Tone = "info" | "warning" | "success" | "danger";
 
 const labels: Record<OrderStatus, string> = {
+  PENDING: "Not paid yet",
   PLACED: "Order placed",
   CONFIRMED: "Confirmed",
   SHIPPED: "On its way",
@@ -11,7 +12,11 @@ const labels: Record<OrderStatus, string> = {
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
 };
-const tones: Partial<Record<OrderStatus, Tone>> = { DELIVERED: "success", CANCELLED: "danger" };
+const tones: Partial<Record<OrderStatus, Tone>> = {
+  PENDING: "warning",
+  DELIVERED: "success",
+  CANCELLED: "danger",
+};
 
 export const statusBadge = (status: OrderStatus) => ({
   label: labels[status],
@@ -23,7 +28,7 @@ export const orderGroups = {
   all: { label: "All", statuses: [] },
   open: {
     label: "On the way",
-    statuses: ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY"],
+    statuses: ["PENDING", "PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY"],
   },
   delivered: { label: "Delivered", statuses: ["DELIVERED"] },
   cancelled: { label: "Cancelled", statuses: ["CANCELLED"] },
@@ -34,7 +39,7 @@ export type OrderGroup = keyof typeof orderGroups;
 export const isOrderGroup = (value: string | null): value is OrderGroup =>
   value !== null && Object.hasOwn(orderGroups, value);
 
-type Progress = Pick<Order, "status" | "statusHistory" | "shipment" | "cancellation">;
+type Progress = Pick<Order, "status" | "statusHistory" | "shipment" | "cancellation" | "payment">;
 
 const dateOf = (order: Progress, status: OrderStatus) =>
   order.statusHistory.findLast((entry) => entry.status === status)?.at;
@@ -45,6 +50,10 @@ export function progressText(order: Progress): string {
   const on = date ? ` on ${formatDate(date)}` : "";
   const expected = order.shipment && formatDate(order.shipment.expectedDelivery);
   switch (order.status) {
+    case "PENDING":
+      return order.payment
+        ? `Pay before ${formatTime(order.payment.payBy)} to place this order`
+        : "Waiting for your payment";
     case "PLACED":
       return "We are checking your order";
     case "CONFIRMED":

@@ -6,6 +6,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SelectField } from "@/components/ui/field";
 import { ApiError } from "@/lib/api/client";
 import type { Order } from "./order";
+import { cancelText } from "./payment-text";
 import { useCancelOrder } from "./use-order";
 
 const reasons = [
@@ -58,7 +59,7 @@ export function CancelOrder({ order, onDone, onOpenChange }: CancelOrderProps) {
         }
       }}
     >
-      This cannot be undone. You have not paid anything yet, so there is nothing to refund.
+      {cancelText(order)}
     </ConfirmDialog>
   );
 }

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SelectField } from "@/components/ui/field";
 import { ApiError } from "@/lib/api/client";
+import { formatPrice } from "@/lib/format";
 import type { StepProps } from "./next-step";
 
 // The customer reads these, so they are written for them.
@@ -45,7 +46,11 @@ export function CancelByShop({ order, run }: StepProps) {
         await run({ name: "cancel", body: { reason } });
       }}
     >
-      This cannot be undone. The items go back into stock, and there is nothing to refund.
+      This cannot be undone. The items go back into stock, and{" "}
+      {order.paymentStatus === "PAID"
+        ? `the customer gets ${formatPrice(order.totalDiscountedPrice)} back`
+        : "there is nothing to refund"}
+      .
     </ConfirmDialog>
   );
 }

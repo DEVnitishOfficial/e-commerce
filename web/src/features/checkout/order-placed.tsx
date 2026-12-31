@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
@@ -8,15 +8,25 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useRequireLogin } from "@/features/account/use-require-login";
 import { AddressText } from "@/features/addresses/address-text";
 import { ItemLine } from "@/features/bag/item-line";
+import { PaymentDue } from "@/features/payment/payment-due";
+import { usePaymentProblem } from "@/features/payment/use-pay";
 import { useOrder } from "@/features/orders/use-order";
 import { ApiError } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 import { placedText } from "./placed-text";
 
+/** The customer paid, but the connection broke before we knew. */
+const confirming = {
+  title: "We are confirming your payment",
+  lead: "Please do not pay again. If the money left your account, this order is placed in a few minutes.",
+  steps: [],
+};
+
 /** Shown after ordering. It loads the order, so it also works after a reload. */
 export function OrderPlaced({ id }: { id: string }) {
   const user = useRequireLogin();
+  const { isPaid } = usePaymentProblem(id);
   const { data: order, isError, error, isFetching, refetch } = useOrder(id);
 
   if (!order && (isError || user.isError)) {
@@ -49,9 +59,11 @@ export function OrderPlaced({ id }: { id: string }) {
   }
   if (!order) return <OrderPlacedSkeleton />;
 
-  const { title, lead, steps } = placedText(order, user.data?.firstName ?? "");
+  const isUnpaid = order.status === "PENDING";
+  const { title, lead, steps } =
+    isUnpaid && isPaid ? confirming : placedText(order, user.data?.firstName ?? "");
   const isCancelled = order.status === "CANCELLED";
-  const Icon = isCancelled ? X : Check;
+  const Icon = isCancelled ? X : isUnpaid ? Clock : Check;
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 lg:space-y-4">
@@ -59,24 +71,45 @@ export function OrderPlaced({ id }: { id: string }) {
         <span
           className={cn(
             "grid size-12 place-items-center rounded-md",
-            isCancelled ? "bg-madder-wash text-madder" : "bg-leaf-wash text-leaf",
+            isCancelled
+              ? "bg-madder-wash text-madder"
+              : isUnpaid
+                ? "bg-marigold-wash text-ink"
+                : "bg-leaf-wash text-leaf",
           )}
         >
           <Icon aria-hidden className="size-7" />
         </span>
-        <h1 className="mt-4 type-h1">{title}</h1>
-        <p className="mt-2 type-lead">{lead}</p>
+        <div role="status">
+          <h1 className="mt-4 type-h1">{title}</h1>
+          <p className="mt-2 type-lead">{lead}</p>
+        </div>
         <p className="mt-3 text-ink-soft">
           Order number:{" "}
           <span className="font-semibold wrap-anywhere text-ink">{order.orderNumber}</span>
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Button asChild size="lg">
-            <Link href={routes.order(order._id)}>Follow this order</Link>
-          </Button>
-          <Button asChild size="lg" variant="secondary">
-            <Link href={routes.products()}>Keep shopping</Link>
-          </Button>
+          {isUnpaid ? (
+            <>
+              <PaymentDue order={order} />
+              <Button asChild size="lg" variant="secondary">
+                <Link href={routes.order(order._id)}>See or cancel this order</Link>
+              </Button>
+            </>
+          ) : order.cancellation?.by === "SYSTEM" ? (
+            <Button asChild size="lg">
+              <Link href={routes.cart}>Go to your bag</Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild size="lg">
+                <Link href={routes.order(order._id)}>Follow this order</Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link href={routes.products()}>Keep shopping</Link>
+              </Button>
+            </>
+          )}
         </div>
       </div>
       <div className={cn("grid gap-3 lg:gap-4", steps.length > 0 && "md:grid-cols-2")}>

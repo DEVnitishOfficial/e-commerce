@@ -114,7 +114,9 @@ function OrderRow({ order }: { order: ShopOrder }) {
         </div>
         <div className="max-lg:order-first max-lg:col-start-2 max-lg:text-right">
           <p className="font-medium tabular-nums">{formatPrice(order.totalDiscountedPrice)}</p>
-          <p className="truncate type-small text-ink-soft">{itemCount(order.totalItems)}</p>
+          <p className="truncate type-small text-ink-soft">
+            {itemCount(order.totalItems)}, {order.paymentMethod === "COD" ? "cash" : "online"}
+          </p>
         </div>
         <div className="max-lg:self-center max-lg:text-right">
           <Badge tone={tone}>{label}</Badge>

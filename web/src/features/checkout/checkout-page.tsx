@@ -1,12 +1,15 @@
 "use client";
 
-import { BadgeIndianRupee } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaymentMethods } from "@/features/payment/payment-method";
+import { loadPaymentWindow } from "@/features/payment/payment-window";
+import { usePay } from "@/features/payment/use-pay";
+import type { PaymentMethod } from "@/features/orders/order";
 import { useRequireLogin } from "@/features/account/use-require-login";
 import type { User } from "@/features/account/user";
 import type { Address } from "@/features/addresses/address";
@@ -14,6 +17,7 @@ import { useAddresses } from "@/features/addresses/use-addresses";
 import { ItemLine } from "@/features/bag/item-line";
 import { Summary, SummaryBar } from "@/features/bag/summary";
 import { ApiError, errorMessage } from "@/lib/api/client";
+import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { AddressSection } from "./address-section";
 import {
@@ -81,7 +85,9 @@ type Sent = Pick<CheckoutProps, "addresses" | "preview"> & { purchase: Purchase 
 function Checkout({ customer, ...latest }: CheckoutProps) {
   const router = useRouter();
   const placeOrder = usePlaceOrder();
+  const pay = usePay();
   const [chosenId, setChosenId] = useState<string>();
+  const [chosenMethod, setChosenMethod] = useState<PaymentMethod>();
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState("");
   const [requestKey] = useState(newRequestKey);
@@ -93,7 +99,16 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
   const { addresses, preview } = sent ?? latest;
   // The list starts with the default address. A chosen address that is gone is never replaced by another.
   const address = chosenId ? addresses.find(({ _id }) => _id === chosenId) : addresses[0];
-  const [paymentMethod] = preview.paymentMethods;
+  const paymentMethod =
+    sent?.purchase.paymentMethod ??
+    preview.paymentMethods.find((method) => method === chosenMethod) ??
+    preview.paymentMethods[0];
+  const isOnline = paymentMethod === "ONLINE";
+
+  useEffect(() => {
+    // Ready before the button is pressed. When this fails, paying tries again.
+    if (isOnline) loadPaymentWindow().catch(() => undefined);
+  }, [isOnline]);
 
   const place = async () => {
     if (form.current) {
@@ -124,9 +139,11 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
     setPlacing(true);
     setProblem("");
     try {
-      const { _id } = await placeOrder(purchase);
+      const order = await placeOrder(purchase);
+      // The order exists now. Whatever happens to the payment, the next page shows it and can try again.
+      if (order.status === "PENDING") await pay(order, customer);
       // The button keeps loading until the next page is there. Back must not lead to a finished checkout.
-      router.replace(routes.orderPlaced(_id));
+      router.replace(routes.orderPlaced(order._id));
     } catch (error) {
       const status = error instanceof ApiError ? error.status : 0;
       const isRefused = status >= 400 && status < 500;
@@ -170,7 +187,7 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
         {problem}
       </p>
       <Button size="lg" className="w-full" loading={placing} disabled={isBlocked} onClick={place}>
-        Place order
+        {isOnline ? `Pay ${formatPrice(preview.totalDiscountedPrice)}` : "Place order"}
       </Button>
     </>
   );
@@ -192,18 +209,12 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
               disabled={Boolean(sent)}
               form={form}
             />
-            <section aria-labelledby="payment" className="panel">
-              <h2 id="payment" className="type-h3">
-                Payment
-              </h2>
-              <div className="mt-3 flex gap-3">
-                <BadgeIndianRupee aria-hidden className="mt-0.5 size-5 shrink-0 text-indigo" />
-                <div>
-                  <p className="font-semibold">Cash on delivery</p>
-                  <p className="type-small text-ink-soft">Pay when your parcel reaches you.</p>
-                </div>
-              </div>
-            </section>
+            <PaymentMethods
+              methods={preview.paymentMethods}
+              chosen={paymentMethod}
+              onChoose={setChosenMethod}
+              disabled={Boolean(sent)}
+            />
             <section aria-labelledby="items" className="panel">
               <div className="flex items-baseline justify-between gap-4">
                 <h2 id="items" className="type-h3">
