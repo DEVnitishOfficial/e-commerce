@@ -4275,6 +4275,94 @@
           "response": []
         },
         {
+          "name": "Admin opens the order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Shows the customer and the next step\", () => { pm.expect(result.nextStatus).to.eql(\"CONFIRMED\"); pm.expect(result.customer.email).to.eql(pm.collectionVariables.get(\"customerEmail\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders/{{orderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                "{{orderId}}"
+              ]
+            },
+            "description": "One order as the shop sees it, also when the admin placed it."
+          },
+          "response": []
+        },
+        {
+          "name": "Admin counts the orders",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Counts every status\", () => { pm.expect(result).to.have.all.keys(\"PLACED\", \"CONFIRMED\", \"SHIPPED\", \"OUT_FOR_DELIVERY\", \"DELIVERED\", \"CANCELLED\"); pm.expect(result.PLACED).to.be.at.least(1); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/orders/counts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "orders",
+                "counts"
+              ]
+            },
+            "description": "How many orders are in each status."
+          },
+          "response": []
+        },
+        {
           "name": "Shipping before confirming is refused",
           "event": [
             {

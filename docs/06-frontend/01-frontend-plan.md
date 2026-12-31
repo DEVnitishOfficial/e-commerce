@@ -61,7 +61,7 @@ One branch and one pull request per step.
 | 15 | Order history, tracking, cancelling | Done |
 | 16 | Reviews and ratings | Done |
 | 17 | Online payment, with backend step 7 | Needs Razorpay test keys |
-| 18 | Admin: products, orders, delivery, customers | |
+| 18 | Admin, in two parts: orders and delivery, then products, customers and reviews | First part done. Built before step 17, because it needs no keys |
 | 19 | Full browser tests, speed, search engines, going live | |
 
 ### Step 11. Product list and product page
@@ -122,9 +122,18 @@ One branch and one pull request per step.
 
 ### Step 18. Admin
 
+Part 1, orders and delivery (done):
+
+- Admins find "Shop admin" in their account menu. The pages are at `/admin`. Customers read that they are for staff, and the API refuses them.
+- All orders by status, with the number waiting in each, and a search by order number or email.
+- An order page that offers only the next allowed step: confirm, send with the courier's details, out for delivery, delivered.
+- Cancelling with a reason, which the customer sees.
+- **Backend change:** one order as the shop sees it, and the number of orders in each status.
+
+Part 2:
+
 - Product table with add, edit, hide and stock.
-- Orders by status, with only the next allowed action offered.
-- Customer list. Plain layout with the same components, made for speed.
+- Customer list, and removing abusive review texts.
 
 ### Step 19. Ready to show
 
