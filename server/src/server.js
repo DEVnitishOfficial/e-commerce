@@ -2,6 +2,9 @@ import mongoose from "mongoose";
 import env from "./config/env.js";
 import connectDb from "./config/db.js";
 import app from "./index.js";
+import { checkDuePayments } from "./services/payment.service.js";
+
+const PAYMENT_CHECK_MS = 60 * 1000;
 
 const fail = (error) => {
   console.error("Could not start the server:", error.message);
@@ -10,11 +13,20 @@ const fail = (error) => {
 
 // Connect first, so the server never accepts requests it cannot answer.
 await connectDb().catch(fail);
+// Unique indexes keep out double orders and payments. The server must not run when one cannot be created.
+await Promise.all(Object.values(mongoose.models).map((model) => model.init())).catch(fail);
 
 const server = app.listen(env.PORT, () => {
   console.log(`Server is listening on http://localhost:${server.address().port}`);
 });
 server.on("error", fail);
+
+// The next round starts only after this one, so rounds never overlap.
+const checkPayments = async () => {
+  await checkDuePayments().catch((error) => console.error("The payment check failed:", error.message));
+  setTimeout(checkPayments, PAYMENT_CHECK_MS).unref();
+};
+void checkPayments();
 
 const shutdown = () => {
   // Let running requests finish, but do not wait forever.

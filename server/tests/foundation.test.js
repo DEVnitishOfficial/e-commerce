@@ -139,7 +139,9 @@ describe("security headers, origins and limits", () => {
   });
 
   it("reports payment as unavailable without keys", async () => {
-    assertError(await api("POST", `/api/payments/${MISSING_ID}`, { token: customer }), 503);
+    const body = { addressId: MISSING_ID, paymentMethod: "ONLINE", expectedTotal: 0 };
+    assertError(await api("POST", "/api/orders", { token: customer, body }), 409);
+    assertError(await api("POST", "/api/payments/webhook", { body: {} }), 503);
   });
 
   // Keep last: it uses up the login limit.

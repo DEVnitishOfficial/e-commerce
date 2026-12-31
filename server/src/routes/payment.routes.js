@@ -1,9 +1,14 @@
 import { Router } from "express";
-import { paymentInfoUpdate, paymentLinkCreate } from "../controller/payment.controller.js";
+import { startOrderPayment, verifyOrderPayment } from "../controller/payment.controller.js";
 import authenticate from "../middleware/authenticate.js";
-const router = Router()
+import validate from "../middleware/validate.js";
+import { verifyPaymentSchema } from "../validation/payment.schema.js";
 
-router.post("/:id",authenticate,paymentLinkCreate);
-router.get("/",authenticate,paymentInfoUpdate);
+const router = Router();
+router.use(authenticate);
 
-export default router
+// Before "/:id", which would take "verify" for an id.
+router.post("/verify", validate({ body: verifyPaymentSchema }), verifyOrderPayment);
+router.post("/:id", startOrderPayment);
+
+export default router;

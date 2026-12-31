@@ -180,7 +180,7 @@ describe("admin order list", () => {
     const counts = async () => (await admin.call("GET", "/api/admin/orders/counts")).body.data;
     const before = await counts();
     assert.deepEqual(Object.keys(before), [
-      "PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED",
+      "PENDING", "PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED",
     ]);
     await newOrder();
     await advance(await newOrder(), 2);

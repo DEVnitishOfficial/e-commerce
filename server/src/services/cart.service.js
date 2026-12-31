@@ -136,6 +136,17 @@ const removeCartItem = (userId, itemId) =>
     findItem(cart, itemId).deleteOne();
   });
 
+// Puts back what was ordered but never paid. What the customer has put in the bag since then stays as it is.
+const returnToCart = async (userId, items, session) => {
+  const cart = await Cart.findOne({ user: userId }).session(session);
+  if (!cart) return;
+  for (const { product, size, quantity, unitDiscountedPrice: seenPrice } of items) {
+    const isThere = cart.items.some((item) => item.product.equals(product) && item.size === size);
+    if (!isThere && cart.items.length < MAX_ITEMS) cart.items.push({ product, size, quantity, seenPrice });
+  }
+  await cart.save({ session });
+};
+
 const clearCart = (userId) =>
   changeCart(userId, (cart) => {
     cart.items = [];
@@ -145,6 +156,7 @@ export {
   createCart,
   loadCart,
   priceCart,
+  returnToCart,
   findUserCart,
   addCartItem,
   updateCartItem,

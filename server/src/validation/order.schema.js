@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { addressFields } from "../models/address.model.js";
-import { ORDER_STATUSES, PAYMENT_STATUSES } from "../models/order.model.js";
-import { PAYMENT_METHODS } from "../services/orderService.js";
+import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "../models/order.model.js";
 import { objectId, paginationSchema } from "./common.js";
 
 const previewSchema = z.object({ addressId: objectId.optional() });
