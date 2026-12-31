@@ -5,9 +5,9 @@ Goal: complete every API from login to delivery, test them section by section, t
 | Stage | What happens | Status |
 | --- | --- | --- |
 | 0 | Run locally and audit the backend | Done |
-| A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
-| B | Test every section in Postman | Collection ready, except payment |
-| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 16 and 18 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
+| A | Complete the APIs (steps 1 to 9) | Done |
+| B | Test every section in Postman | Collection ready |
+| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 18 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
 | D | Move the backend to TypeScript | After A to C work end to end |
 | E | Add-ons, one at a time | After D |
 
@@ -138,7 +138,7 @@ Each order keeps its own copy of the address and product details, so later edits
 
 Creating an order saves it, reduces stock and empties the cart in one transaction: all of it happens or none of it does. Prices always come from the database, never from the request.
 
-To place an order, send `addressId`, `paymentMethod` (only `COD` until step 7) and `expectedTotal`. The last one is the `totalDiscountedPrice` from the preview. If the price has changed since then, the order is refused so the customer can check the new total.
+To place an order, send `addressId`, `paymentMethod` (`COD` or `ONLINE`) and `expectedTotal`. The last one is the `totalDiscountedPrice` from the preview. If the price has changed since then, the order is refused so the customer can check the new total.
 
 `expectedItems` (`productId`, `size`, `quantity`) and `expectedAddress` are optional and work the same way. They catch changes that leave the total the same, such as another size or a corrected street. The website always sends them.
 
@@ -146,17 +146,29 @@ To place an order, send `addressId`, `paymentMethod` (only `COD` until step 7) a
 
 Every order has an `orderNumber` such as `TA-10245`, added in step 15 for people to read and say. Links and API calls still use `_id`. The order history accepts several statuses, such as `status=PLACED,CONFIRMED`, and admins can search with `orderNumber`.
 
-Delivery is free for every order for now. The payment routes answer 503 until step 7, because the old code could mark any order as paid.
+Delivery is free for every order for now.
 
-### Step 7. Payment
+### Step 7. Payment (done)
 
 | Method | Path | Access | Work |
 | --- | --- | --- | --- |
-| POST | `/api/payments/:id` | Owner | Charge the discounted price (F1) |
+| POST | `/api/payments/:id` | Owner | Prepares the payment with the discounted price (F1). If it was already paid, it says so |
 | POST | `/api/payments/verify` | Owner | Replaces `GET /api/payments`; check signature, order and amount (C7, F2) |
 | POST | `/api/payments/webhook` | Razorpay | New: records payment even if the customer closes the page |
 
-Also included: a startup check that all unique database indexes exist, refunds for cancelled paid orders, and returning stock when a payment is never completed.
+An online order starts as `PENDING` with its stock reserved, and has to be paid within 15 minutes. Razorpay only holds the money. The API takes it after asking Razorpay whether the order, the amount and the currency are right, and only while the order is still `PENDING`. A payment for an order that already ended is never taken, and goes back to the customer by itself.
+
+A check runs every minute on the server. It finds payments that nobody reported, ends unpaid orders, and sends refunds. The items of an unpaid order go back into stock and into the customer's bag.
+
+| `paymentStatus` | Meaning |
+| --- | --- |
+| `PENDING` | Not paid yet, also for cash on delivery |
+| `PAID` | Paid online, or in cash at the door |
+| `CANCELLED` | Nothing was paid, and nothing has to be |
+| `REFUND_PENDING` | A paid order was cancelled, and the money is on its way back |
+| `REFUNDED` | Razorpay has sent the money back |
+
+The server also refuses to start when a unique database index cannot be created. Setting up the keys and the webhook is in [local setup](../01-setup/local-setup.md).
 
 ### Step 8. Admin orders and delivery (done)
 
@@ -167,7 +179,7 @@ Also included: a startup check that all unique database indexes exist, refunds f
 | PUT | `/api/admin/orders/:orderId/ship` | Admin | Save courier and tracking number |
 | PUT | `/api/admin/orders/:orderId/out-for-delivery` | Admin | New |
 | PUT | `/api/admin/orders/:orderId/deliver` | Admin | Save delivery date; mark cash as collected |
-| PUT | `/api/admin/orders/:orderId/cancel` | Admin | Rebuild; needs a reason, returns stock. Refunds come with step 7 |
+| PUT | `/api/admin/orders/:orderId/cancel` | Admin | Rebuild; needs a reason, returns stock, and refunds an online payment |
 | GET | `/api/admin/orders/counts` | Admin | Added in step 18: how many orders are in each status |
 | GET | `/api/admin/orders/:orderId` | Admin | Added in step 18: one order as the shop sees it |
 | DELETE | `/api/admin/orders/:orderId/delete` | Admin | Only cancelled, never-paid orders |
@@ -180,7 +192,7 @@ PENDING -> PLACED -> CONFIRMED -> SHIPPED -> OUT_FOR_DELIVERY -> DELIVERED
    +----------+------------+--------------+--> CANCELLED
 ```
 
-Customers can cancel until the order is shipped. The shop can also cancel a shipped order, for example when a customer refuses the parcel. That returns the items to stock, so do it only once the parcel is back.
+Customers can cancel until the order is shipped. The shop can also cancel a shipped order, for example when a customer refuses the parcel. That returns the items to stock, so do it only once the parcel is back. The shop cannot cancel a `PENDING` order, because the customer may be paying at that moment. It ends by itself.
 
 `PENDING` means waiting for online payment. A cash on delivery order starts at `PLACED`, and is marked as paid when it is delivered.
 
@@ -257,4 +269,4 @@ These start only after the basic flow works end to end. The order is a suggestio
 
 ## Needed from the owner
 
-- New Razorpay **test** keys before step 7.
+- Before going live: Razorpay **live** keys, and the webhook with its secret.

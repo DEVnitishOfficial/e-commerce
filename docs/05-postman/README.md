@@ -1,6 +1,6 @@
 # Postman collection
 
-169 requests that cover all 55 API routes. Each request checks its own result, so a run shows what works and what does not.
+180 requests that cover all 56 API routes. Each request checks its own result, so a run shows what works and what does not.
 
 | File | Purpose |
 | --- | --- |
@@ -30,7 +30,7 @@ You never need to copy a token or an id. Each request saves what the next one ne
 | 05 Checkout and orders | Preview, order, history, cancel |
 | 06 Admin orders and delivery | Every delivery step, and refused parcels |
 | 07 Reviews and ratings | Buyers only, average, privacy, the shop's list |
-| 08 Payment | Only checks that it is switched off, until step 7 |
+| 08 Payment | Preparing an online payment, refusing false ones, and cancelling. Needs Razorpay test keys, or most of it is skipped. Paying itself is done on the website |
 | 09 Full journey | One customer from signing up to writing a review |
 
 The **Should be refused** folders send requests that must fail, such as reading another customer's order. A 400, 401, 403, 404 or 409 there is the correct result.
