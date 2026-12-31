@@ -20,11 +20,13 @@ The API sends `nextStatus` with each order, and the page shows only that step. T
 
 </details>
 
-### Q3. A customer cancels while the admin presses "Confirm order". What happens?
+### Q3. A customer cancels while the admin presses "Mark as sent". What happens?
 
 <details><summary>Answer</summary>
 
 Only one of them can win. The API changes the status only if the order still has the expected one, in a single database operation. The loser gets a 409. The page then loads the order again and says "This order was changed in the meantime", because trying again cannot help.
+
+"Confirm order" is different: customers may still cancel a confirmed order. If the confirmation arrives first, both work, and the order ends up cancelled. That is correct, because nothing was sent yet.
 
 **Follow-up: how is a lost connection different?** There, trying again can help. So the button stays and the message stands beside it.
 
