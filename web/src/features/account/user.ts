@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { ApiError } from "@/lib/api/client";
 import { mayBeSignedIn, sessionApi } from "@/lib/api/session";
@@ -39,10 +39,13 @@ const useIsHydrated = () =>
 export function useUser() {
   const isHydrated = useIsHydrated();
   const query = useQuery({ queryKey: userKey, queryFn: loadUser, staleTime: 5 * 60 * 1000 });
+  const queries = useQueryClient();
   return {
     data: isHydrated ? query.data : undefined,
     isError: isHydrated && query.isError,
     isFetching: query.isFetching,
+    /** Another tab changed the login, and we do not know yet whether this is still the same person. */
+    isUnsure: isHydrated && queries.getQueryState(userKey)?.isInvalidated === true,
     refetch: query.refetch,
   };
 }

@@ -10,29 +10,20 @@ import {
   type ShopOrder,
   type ShopOrderGroup,
 } from "./shop-order";
+import { useShopList } from "./use-shop-list";
 
 const shopOrders = "shop-orders";
 const orderKey = (userId: string | undefined, id: string) => [shopOrders, userId, "one", id];
-
-type OrderPage = { content: ShopOrder[]; totalPages: number; totalItems: number };
 
 export type ListChoice = { group: ShopOrderGroup; search: string; page: number };
 
 /** All customers' orders, newest first. A search looks through every group. */
 export function useShopOrders({ group, search, page }: ListChoice) {
-  const userId = useUser().data?._id;
   const found = readSearch(search);
-  return useQuery({
-    queryKey: [shopOrders, userId, "list", group, search, page],
-    queryFn: async () => ({
-      ...(await sessionApi<OrderPage>("/api/admin/orders", {
-        query: { status: orderGroups[group].status, ...found, pageNumber: page, pageSize: 20 },
-      })),
-      group,
-      search,
-    }),
-    enabled: userId !== undefined && (!search || found !== undefined),
-    placeholderData: (previous, query) => (query?.queryKey[1] === userId ? previous : undefined),
+  return useShopList<ShopOrder>(shopOrders, "/api/admin/orders", {
+    choice: { status: orderGroups[group].status, ...found },
+    page,
+    enabled: !search || found !== undefined,
   });
 }
 
