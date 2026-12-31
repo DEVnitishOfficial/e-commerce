@@ -73,8 +73,6 @@ npm --prefix server run dev
 npm --prefix web run dev
 ```
 
-The old website in `client/` no longer works with the API and will be removed in step 19.
-
 Port 3001 avoids a clash with other projects on 3000. To use another port, change it in `web/package.json`, and `CLIENT_URLS` in `server/.env` too.
 
 ## Tests
@@ -88,12 +86,25 @@ npm --prefix web run lint
 
 The database must be running for the server tests. They use their own temporary database, so development data is safe.
 
+### Browser tests
+
+```powershell
+npm --prefix web run test:e2e
+```
+
+These open Chrome and do what customers and the shop do: find a product, sign up, order, cancel, deliver and review. They start their own API on port 5055 and website on port 3055, with their own database and build folder. You can keep working in the meantime. Only the database and an installed Chrome are needed. A run takes 2 to 4 minutes.
+
+When a test fails, `web/test-results` contains a picture and a recording. The last lines of the output say how to open it.
+
+GitHub runs all of these for every pull request. The steps are in `.github/workflows/ci.yml`.
+
 ## Common problems
 
 | Symptom | Cause |
 | --- | --- |
 | `Invalid settings` | `server/.env` is missing or has a wrong value; the message names it |
 | `ECONNREFUSED 127.0.0.1:27017` | The database is not running: `docker compose up -d --wait` |
+| The website cannot be built | The API is not running. Building asks it for categories and products |
 | `Too many requests` | A request limit was reached; restart the server to reset it |
 
 To stop the database, run `docker compose down`. Adding `-v` also deletes its data.

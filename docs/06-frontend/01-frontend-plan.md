@@ -2,7 +2,7 @@
 
 Goal: a shop that a client in India or abroad can open and think, "I want this for my business." It has the range and speed of use of large marketplaces such as Amazon and Flipkart. It must look consistent, load fast, work on any phone, and handle errors as carefully as the normal case.
 
-The new website lives in `web/`. The old one in `client/` stays until step 19, then we delete it.
+The website lives in `web/`. The old one was deleted in step 19.
 
 ## Technology
 
@@ -148,10 +148,12 @@ Part 2, products, customers and reviews (done):
 
 ### Step 19. Ready to show
 
-- Playwright: the full customer journey and the admin delivery journey.
-- Sitemap, robots file, product data for search engines, and a security policy header.
-- The API limits requests per address, and the website's server is one address for all visitors. Give it its own, higher limit before going live.
-- Error reporting, hosting, and removing `client/`.
+- Tests in a real browser: the customer's journey, the shop's delivery journey, and accessibility on a computer and a small phone. GitHub runs every check for each pull request.
+- For search engines: a sitemap with every category and product, a robots file, and a picture for shared links.
+- A security policy: pages load code only from the shop and Razorpay, and send data only to the API and Razorpay.
+- Errors in customers' browsers arrive in the API's log.
+- A guide for [going live](../01-setup/going-live.md). The old website is deleted.
+- **Backend change:** `/health`, `/api/client-errors`, a setting for the proxy in front, and a separate request limit for the website's own server.
 
 ## A step is finished when
 
@@ -162,7 +164,19 @@ Part 2, products, customers and reviews (done):
 - [ ] Types, lint, tests and the production build pass
 - [ ] The production build was opened and looked at in a browser
 
-Targets for step 19, measured on a mid-range phone: main content visible within 2.5 seconds, response to a tap within 200 ms, and layout shift under 0.1.
+## Speed
+
+Measured in step 19 with Lighthouse, which imitates a slow 4G connection, and with real taps in Chrome:
+
+| | Target | Home | Product list | Product page |
+| --- | --- | --- | --- | --- |
+| Main content visible | 2.5 s | 2.9 s | 2.6 s | 2.6 s |
+| Layout shift | under 0.1 | 0 | 0 | 0 |
+| Accessibility score | 100 | 100 | 100 | 100 |
+
+The slowest tap, opening the menu, was answered in 128 ms. The target is 200 ms.
+
+The first line narrowly misses its target. These numbers come from a slow computer that ran the database, the API and the website at the same time, so they are only good for comparing. Measure again on the real hosting before changing more.
 
 ## Still to decide
 

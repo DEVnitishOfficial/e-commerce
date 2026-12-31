@@ -219,6 +219,15 @@ The list accepts `rating=4` to show only reviews with that many stars.
 
 Products now include `averageRating` and `ratingCount`, so lists can show stars without extra requests.
 
+### Going live (done in step 19)
+
+| Method | Path | Access | Work |
+| --- | --- | --- | --- |
+| GET | `/health` | Public | For the hosting company: 503 when the database cannot be reached. Not limited |
+| POST | `/api/client-errors` | Public | `message` and `page`, and optionally `stack`. Written to the log, at most 30 per address in 15 minutes |
+
+All settings for a server on the internet are in [going live](../01-setup/going-live.md).
+
 ## Stage B: test in Postman
 
 The collection and its guide are in [05-postman](../05-postman/README.md). It has one folder per section. Each request checks its own result, and tokens and ids are saved automatically. Every section covers normal use, bad input, no login and wrong user.
