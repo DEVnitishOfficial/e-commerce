@@ -37,6 +37,7 @@ export const routes = {
     return query ? `/products?${query}` : "/products";
   },
   product: (id: string) => `/products/${id}`,
+  reviews: (id: string) => `/products/${id}#reviews`,
   cart: "/cart",
   checkout: "/checkout",
   orderPlaced: (id: string) => `/checkout/placed/${id}`,

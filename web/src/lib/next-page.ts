@@ -11,7 +11,7 @@ export function safeNextPage(next: string | string[] | undefined): string {
     if (url.origin !== base) return "/";
     const page = url.pathname + url.search;
     // "/.//evil.com" becomes "//evil.com" only after it has been read as an address.
-    return page.startsWith("//") || /^\/(login|signup)\b/.test(page) ? "/" : page;
+    return page.startsWith("//") || /^\/(login|signup)\b/.test(page) ? "/" : page + url.hash;
   } catch {
     return "/";
   }

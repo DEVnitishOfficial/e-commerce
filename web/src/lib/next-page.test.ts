@@ -4,7 +4,12 @@ import { safeNextPage } from "./next-page.ts";
 import { routes } from "./routes.ts";
 
 test("returns to pages of this shop", () => {
-  for (const page of ["/", "/account", "/products?category=women/clothing&page=2"]) {
+  for (const page of [
+    "/",
+    "/account",
+    "/products?category=women/clothing&page=2",
+    "/products/1#reviews",
+  ]) {
     assert.equal(safeNextPage(page), page);
     const address = new URL(routes.login(page), "http://x");
     assert.equal(safeNextPage(address.searchParams.get("next") ?? undefined), page);

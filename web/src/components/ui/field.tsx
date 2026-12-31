@@ -64,6 +64,21 @@ export function Field({ label, hint, error, className, required, trailing, ...pr
   );
 }
 
+/** A text with several lines. */
+export function TextAreaField({
+  label,
+  hint,
+  error,
+  className,
+  required,
+  ...props
+}: Omit<ComponentProps<"textarea">, "id"> & FrameProps) {
+  const { frame, connected } = useFrame({ label, hint, error, className, required });
+  return frame(
+    <textarea {...connected} className={cn(control, "block h-auto resize-y py-3")} {...props} />,
+  );
+}
+
 /** A choice from a fixed list. The options are its children. */
 export function SelectField({
   label,

@@ -66,7 +66,8 @@
 @layer base {
   html {
     color-scheme: light;
-    scroll-padding-top: 6rem;
+    /* The header stays at the top and is just under 8rem high. */
+    scroll-padding-top: 8rem;
   }
 
   body {

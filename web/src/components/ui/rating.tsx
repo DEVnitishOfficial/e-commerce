@@ -11,7 +11,7 @@ export function Rating({ average, count }: RatingProps) {
       <span className="sr-only">out of 5 stars, </span>
       <span className="text-ink-soft">
         ({count}
-        <span className="sr-only"> ratings</span>)
+        <span className="sr-only"> {count === 1 ? "rating" : "ratings"}</span>)
       </span>
     </p>
   );

@@ -1,5 +1,6 @@
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { api, ApiError } from "@/lib/api/client";
+import { productTag } from "@/lib/product-tag";
 import type { ProductQuery } from "@/lib/routes";
 import type { Category, FilterValues, Product, ProductPage } from "./types";
 
@@ -36,6 +37,7 @@ export async function getCategories(): Promise<Category[]> {
 export async function getProduct(id: string): Promise<Product | null> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(productTag(id));
   try {
     return await api<Product>(`/api/products/id/${encodeURIComponent(id)}`);
   } catch (error) {
