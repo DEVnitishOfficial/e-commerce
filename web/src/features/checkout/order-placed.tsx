@@ -67,11 +67,17 @@ export function OrderPlaced({ id }: { id: string }) {
         <h1 className="mt-4 type-h1">{title}</h1>
         <p className="mt-2 type-lead">{lead}</p>
         <p className="mt-3 text-ink-soft">
-          Order number: <span className="font-semibold wrap-anywhere text-ink">{order._id}</span>
+          Order number:{" "}
+          <span className="font-semibold wrap-anywhere text-ink">{order.orderNumber}</span>
         </p>
-        <Button asChild size="lg" className="mt-6">
-          <Link href={routes.products()}>Keep shopping</Link>
-        </Button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link href={routes.order(order._id)}>Follow this order</Link>
+          </Button>
+          <Button asChild size="lg" variant="secondary">
+            <Link href={routes.products()}>Keep shopping</Link>
+          </Button>
+        </div>
       </div>
       <div className={cn("grid gap-3 lg:gap-4", steps.length > 0 && "md:grid-cols-2")}>
         {steps.length > 0 && (

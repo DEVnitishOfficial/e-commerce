@@ -48,5 +48,13 @@ export const routes = {
   account: "/account",
   addresses: "/account/addresses",
   password: "/account/password",
-  orders: "/account/orders",
+  /** "show" is one of the groups in features/orders/progress.ts. */
+  orders: (show = "all", page = 1) => {
+    const params = new URLSearchParams();
+    if (show !== "all") params.set("show", show);
+    if (page > 1) params.set("page", String(page));
+    const query = String(params);
+    return query ? `/account/orders?${query}` : "/account/orders";
+  },
+  order: (id: string) => `/account/orders/${id}`,
 } as const;

@@ -9,10 +9,10 @@ import { routes, type ProductQuery } from "@/lib/routes";
 import { getCategories, getFilterValues, getProducts } from "./api";
 import { CategoryLinks } from "./category-links";
 import { FilterColumn, FilterDialog } from "./filter-panel";
-import { FilterProvider, ListArea } from "./filter-state";
+import { FilterProvider, ListArea, ListLink } from "./filter-state";
 import { activeFilters, findTrail, listTitle } from "./filters";
 import { ActiveFilters, ClearButton, SortSelect } from "./list-controls";
-import { Pagination } from "./pagination";
+import { Pagination } from "@/components/ui/pagination";
 import { ProductGrid, ProductGridSkeleton } from "./product-grid";
 
 // Fills complete rows of 2, 3 and 4 products.
@@ -78,7 +78,12 @@ export async function ProductList({ filters }: { filters: ProductQuery }) {
             {page.content.length > 0 ? (
               <>
                 <ProductGrid products={page.content} />
-                <Pagination filters={filters} current={page.currentPage} total={page.totalPages} />
+                <Pagination
+                  current={page.currentPage}
+                  total={page.totalPages}
+                  href={(next) => routes.products({ ...filters, page: next })}
+                  link={ListLink}
+                />
               </>
             ) : (
               <NothingFound filters={filters} pastTheEnd={page.totalItems > 0} />

@@ -95,7 +95,7 @@ export function MobileMenu() {
             <Link href={routes.account} onClick={close} className={`${row} border-b border-line`}>
               My account
             </Link>
-            <Link href={routes.orders} onClick={close} className={row}>
+            <Link href={routes.orders()} onClick={close} className={row}>
               My orders
             </Link>
           </nav>

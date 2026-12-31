@@ -11,6 +11,8 @@ type ConfirmDialogProps = {
   title: string;
   /** What happens then. */
   children: ReactNode;
+  /** Questions to answer before confirming. */
+  fields?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
   /** The dialog closes when it has worked, and shows the error when it has not. */
@@ -22,6 +24,7 @@ export function ConfirmDialog({
   trigger,
   title,
   children,
+  fields,
   confirmLabel,
   cancelLabel = "Cancel",
   onConfirm,
@@ -60,6 +63,7 @@ export function ConfirmDialog({
           <AlertDialog.Description className="mt-2 text-ink-soft">
             {children}
           </AlertDialog.Description>
+          {fields && <div className="mt-5">{fields}</div>}
           <p role="alert" className="type-small font-medium text-madder not-empty:mt-3">
             {problem}
           </p>

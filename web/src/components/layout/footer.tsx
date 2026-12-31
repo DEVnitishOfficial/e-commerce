@@ -10,7 +10,7 @@ const columns = [
     label: "Your account",
     links: [
       { label: "Profile", href: routes.account },
-      { label: "Orders and delivery", href: routes.orders },
+      { label: "Orders and delivery", href: routes.orders() },
       { label: "Shopping bag", href: routes.cart },
       saleLink,
     ],

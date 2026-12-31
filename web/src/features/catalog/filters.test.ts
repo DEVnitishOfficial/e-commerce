@@ -7,7 +7,6 @@ import {
   findTrail,
   listTitle,
   noFilters,
-  pageNumbers,
   parseFilters,
   toggle,
 } from "./filters.ts";
@@ -111,17 +110,4 @@ test("finds the way to a category", () => {
   assert.deepEqual(names(), []);
   assert.equal(listTitle({ category: "men" }, findTrail(tree, "men")), "Men");
   assert.equal(listTitle({ maxPrice: 2500 }, []), "Under ₹2,500");
-});
-
-test("shortens a long list of pages", () => {
-  const show = (current: number, total: number) =>
-    pageNumbers(current, total)
-      .map((page) => (page === "gap" ? "…" : page))
-      .join(" ");
-  assert.equal(show(1, 1), "1");
-  assert.equal(show(2, 4), "1 2 3 4");
-  assert.equal(show(1, 9), "1 2 … 9");
-  assert.equal(show(4, 9), "1 2 3 4 5 … 9");
-  assert.equal(show(5, 9), "1 … 4 5 6 … 9");
-  assert.equal(show(6, 9), "1 … 5 6 7 8 9");
 });

@@ -27,7 +27,7 @@ export function Header({ account, bag }: HeaderProps) {
           <SearchForm className="order-last w-full md:order-none md:w-auto md:flex-1 lg:mx-4" />
           <nav aria-label="Shortcuts" className="-mr-2 flex max-md:ml-auto">
             {account}
-            <Link href={routes.orders} className={`${headerAction} max-lg:hidden`}>
+            <Link href={routes.orders()} className={`${headerAction} max-lg:hidden`}>
               <Package aria-hidden className="size-5.5" />
               Orders
             </Link>

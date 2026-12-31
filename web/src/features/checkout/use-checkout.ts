@@ -5,7 +5,7 @@ import type { AddressDetails } from "@/features/addresses/address";
 import type { Bag } from "@/features/bag/bag";
 import { bagScope, reloadBag } from "@/features/bag/use-bag";
 import type { Order, PaymentMethod } from "@/features/orders/order";
-import { orderKey } from "@/features/orders/use-order";
+import { orderKey, reloadOrders } from "@/features/orders/use-order";
 import { currentLogin, sessionApi } from "@/lib/api/session";
 
 export type CheckoutPreview = Bag & { paymentMethods: PaymentMethod[] };
@@ -50,6 +50,7 @@ export function usePlaceOrder() {
     onSuccess: (order) => {
       queries.setQueryData(orderKey(userId, order._id), order);
       reloadBag(queries);
+      void reloadOrders(queries);
     },
     // The price, the stock or the address may have changed.
     onError: () => {

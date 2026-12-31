@@ -19,6 +19,8 @@ export type OrderItem = {
 
 export type Order = {
   _id: string;
+  /** Such as "TA-10245". */
+  orderNumber: string;
   status: OrderStatus;
   statusHistory: { status: OrderStatus; at: string }[];
   items: OrderItem[];
