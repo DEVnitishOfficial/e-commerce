@@ -13,6 +13,7 @@ import { itemCount } from "@/features/bag/summary";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import { wholeNumber } from "@/lib/whole-number";
 import type { Order } from "./order";
 import { isOrderGroup, orderGroups, progressText, statusBadge, type OrderGroup } from "./progress";
 import { useOrders } from "./use-order";
@@ -24,7 +25,7 @@ export function OrderList() {
   const params = useSearchParams();
   const show = params.get("show");
   const group = isOrderGroup(show) ? show : "all";
-  const page = Math.max(1, Math.floor(Number(params.get("page"))) || 1);
+  const page = wholeNumber(params.get("page"), 1, 100_000) ?? 1;
   const { data, isError, isFetching, isPlaceholderData, refetch } = useOrders(group, page);
 
   return (
@@ -66,11 +67,14 @@ export function OrderList() {
             <NoOrders group={group} isPastEnd={data.totalItems > 0} />
           )}
           <div className="mt-6 empty:hidden">
-            <Pagination
-              current={data.currentPage}
-              total={data.totalPages}
-              href={(next) => routes.orders(group, next)}
-            />
+            {/* While another group loads, the number of pages still belongs to the old one. */}
+            {data.group === group && (
+              <Pagination
+                current={page}
+                total={data.totalPages}
+                href={(next) => routes.orders(group, next)}
+              />
+            )}
           </div>
         </div>
       ) : isError ? (

@@ -60,6 +60,14 @@ export function progressText(order: Progress): string {
   }
 }
 
+/** Why the question about cancelling went away. Nothing to explain when the order is cancelled. */
+export const cannotCancelText = (status: OrderStatus) => {
+  if (status === "CANCELLED") return "";
+  return status === "DELIVERED"
+    ? "This order has been delivered and can no longer be cancelled"
+    : "This order is already on its way and can no longer be cancelled";
+};
+
 export type TimelineStep = {
   title: string;
   /** Missing while the step has not happened. */

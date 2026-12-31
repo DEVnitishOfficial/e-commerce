@@ -21,9 +21,10 @@ type CancelOrderProps = {
   order: Order;
   /** Runs when the question is answered. The text is there when the order could not be cancelled any more. */
   onDone: (problem?: string) => void;
+  onOpenChange: (open: boolean) => void;
 };
 
-export function CancelOrder({ order, onDone }: CancelOrderProps) {
+export function CancelOrder({ order, onDone, onOpenChange }: CancelOrderProps) {
   const cancel = useCancelOrder(order._id);
   const [reason, setReason] = useState("");
 
@@ -45,6 +46,7 @@ export function CancelOrder({ order, onDone }: CancelOrderProps) {
           ))}
         </SelectField>
       }
+      onOpenChange={onOpenChange}
       onConfirm={async () => {
         try {
           await cancel.mutateAsync(reason || undefined);

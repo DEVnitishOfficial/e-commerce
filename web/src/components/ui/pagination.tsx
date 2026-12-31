@@ -14,20 +14,28 @@ type PaginationProps = {
 
 export function Pagination({ current, total, href, link: Link = NextLink }: PaginationProps) {
   if (total <= 1) return null;
-  const cell = "grid h-11 min-w-11 place-items-center rounded-sm px-2 font-semibold tabular-nums";
-  const step = cn(cell, "grid-flow-col gap-1 border border-line-strong px-3 hover:border-ink");
+  const cell =
+    "grid h-11 place-items-center rounded-sm font-semibold tabular-nums sm:min-w-11 sm:px-2";
+  // A phone has no room for these. The numbers there always include the pages next to this one.
+  const step = cn(
+    cell,
+    "grid-flow-col gap-1 border border-line-strong hover:border-ink max-sm:hidden sm:px-3",
+  );
 
   return (
-    <nav aria-label="Pages" className="flex items-center justify-center gap-1 sm:gap-2">
+    <nav aria-label="Pages" className="flex items-center justify-center gap-2">
       {current > 1 && (
         <Link href={href(current - 1)} rel="prev" className={step}>
           <ChevronLeft aria-hidden className="size-4" />
-          <span className="max-sm:sr-only">Previous</span>
+          Previous
         </Link>
       )}
-      <ol className="flex items-center gap-1">
+      <ol className="flex items-center justify-center max-sm:w-full sm:gap-1">
         {pageNumbers(current, total).map((page, index) => (
-          <li key={page === "gap" ? `gap-${index}` : page}>
+          <li
+            key={page === "gap" ? `gap-${index}` : page}
+            className="text-center max-sm:max-w-11 max-sm:min-w-0 max-sm:flex-1"
+          >
             {page === "gap" ? (
               <span className="px-1 text-ink-soft">…</span>
             ) : (
@@ -45,7 +53,7 @@ export function Pagination({ current, total, href, link: Link = NextLink }: Pagi
       </ol>
       {current < total && (
         <Link href={href(current + 1)} rel="next" className={step}>
-          <span className="max-sm:sr-only">Next</span>
+          Next
           <ChevronRight aria-hidden className="size-4" />
         </Link>
       )}

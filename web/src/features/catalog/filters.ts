@@ -1,16 +1,12 @@
 import { formatPrice } from "../../lib/format.ts";
 import { sortOrders, type ProductQuery } from "../../lib/routes.ts";
+import { wholeNumber } from "../../lib/whole-number.ts";
 import type { Category } from "./types.ts";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value)?.trim() || undefined;
-
-const wholeNumber = (value: string | string[] | undefined, min: number, max: number) => {
-  const number = Number(first(value) ?? NaN);
-  return Number.isInteger(number) && number >= min && number <= max ? number : undefined;
-};
 
 // The API accepts at most 200 characters.
 const list = (value: string | string[] | undefined, format: (item: string) => string) => {
@@ -42,12 +38,12 @@ export function parseFilters(params: SearchParams): ProductQuery {
     category: category && /^[a-z0-9-]+(\/[a-z0-9-]+){0,2}$/.test(category) ? category : undefined,
     color: list(params.color, (name) => name.toLowerCase()),
     size: list(params.size, (name) => name.toUpperCase()),
-    minPrice: wholeNumber(params.minPrice, 1, 10_000_000),
-    maxPrice: wholeNumber(params.maxPrice, 1, 10_000_000),
-    minDiscount: wholeNumber(params.minDiscount, 1, 100),
+    minPrice: wholeNumber(first(params.minPrice), 1, 10_000_000),
+    maxPrice: wholeNumber(first(params.maxPrice), 1, 10_000_000),
+    minDiscount: wholeNumber(first(params.minDiscount), 1, 100),
     stock: first(params.stock) === "in_stock" ? "in_stock" : undefined,
     sort: sortOrders.find((order) => order === sort),
-    page: wholeNumber(params.page, 1, 100_000),
+    page: wholeNumber(first(params.page), 1, 100_000),
   });
 }
 

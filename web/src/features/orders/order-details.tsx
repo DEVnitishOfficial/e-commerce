@@ -15,7 +15,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { CancelOrder } from "./cancel-order";
 import type { Order } from "./order";
-import { progressText, statusBadge, timeline } from "./progress";
+import { cannotCancelText, progressText, statusBadge, timeline } from "./progress";
 import { Timeline } from "./timeline";
 import { useOrder } from "./use-order";
 
@@ -62,7 +62,16 @@ export function OrderDetails({ id }: { id: string }) {
 function Details({ order }: { order: Order }) {
   const [problem, setProblem] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const isAsking = useRef(false);
   const { label, tone } = statusBadge(order.status);
+
+  // The order can move on while the question is open, which takes the question away.
+  useEffect(() => {
+    if (order.canCancel || !isAsking.current) return;
+    isAsking.current = false;
+    setProblem(cannotCancelText(order.status));
+    heading.current?.focus();
+  }, [order.canCancel, order.status]);
 
   // Next.js keeps this page in memory after leaving it. An old message must not stay in it.
   useEffect(() => () => setProblem(""), []);
@@ -83,6 +92,9 @@ function Details({ order }: { order: Order }) {
               setProblem(text);
               heading.current?.focus();
             }}
+            onOpenChange={(open) => {
+              isAsking.current = open;
+            }}
           />
         )}
       </div>
@@ -95,7 +107,7 @@ function Details({ order }: { order: Order }) {
 
       <div className="mt-5 grid gap-x-10 border-t border-line md:grid-cols-2">
         <Section id="progress" title="Delivery">
-          <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+          <div role="status" className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <Badge tone={tone}>{label}</Badge>
             <p className="font-semibold">{progressText(order)}</p>
           </div>

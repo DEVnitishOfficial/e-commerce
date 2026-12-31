@@ -87,3 +87,22 @@ An ordered list with a time for each finished step. The current step is marked w
 An admin enters it, and the API accepts only `https` links. A `javascript:` link could run code in the customer's page. The link opens in a new tab with `noopener noreferrer`, so the other site cannot control our page and does not learn which order it came from.
 
 </details>
+
+### Q11. The old list stays on the screen while the next one loads. What can go wrong with that?
+
+<details><summary>Answer</summary>
+
+It avoids a flashing page, but for a moment the list and the address do not belong together. Two mistakes came from that in review:
+
+- **Another group:** after switching from "On the way" to "Delivered", the page links still used the old list's page number, so "Next" skipped a page. Now the page number comes from the address, and the links wait until the new group's number of pages is known.
+- **Another customer:** if someone else logs in from a second tab, the first customer's orders could stay visible until the new ones arrive. Now an old list is only kept when it belongs to the same customer.
+
+</details>
+
+### Q12. The shop sends the order while the customer is reading "Cancel this order?". What do they see?
+
+<details><summary>Answer</summary>
+
+The page can learn about it in two ways: the customer confirms and the API refuses, or the order reloads by itself, for example after a lost connection. In both cases the question closes, a sentence explains that the order is already on its way, and the new status is shown. The status is a polite live region, so a screen reader reads it out too.
+
+</details>

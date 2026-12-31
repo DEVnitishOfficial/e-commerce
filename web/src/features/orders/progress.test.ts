@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Order, OrderStatus } from "./order.ts";
-import { isOrderGroup, orderGroups, progressText, timeline } from "./progress.ts";
+import { cannotCancelText, isOrderGroup, orderGroups, progressText, timeline } from "./progress.ts";
 
 const order = (...statuses: OrderStatus[]) => ({
   status: statuses.at(-1) ?? "PLACED",
@@ -56,4 +56,10 @@ test("every status is in exactly one group besides All", () => {
 test("an unknown group in the address is not accepted", () => {
   assert.equal(isOrderGroup("open"), true);
   for (const value of [null, "", "lost", "toString"]) assert.equal(isOrderGroup(value), false);
+});
+
+test("explains why an order can no longer be cancelled", () => {
+  assert.match(cannotCancelText("SHIPPED"), /already on its way/);
+  assert.match(cannotCancelText("DELIVERED"), /has been delivered/);
+  assert.equal(cannotCancelText("CANCELLED"), "");
 });
