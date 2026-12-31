@@ -7,7 +7,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | 0 | Run locally and audit the backend | Done |
 | A | Complete the APIs (steps 1 to 9) | All steps done except 7, which waits for Razorpay test keys |
 | B | Test every section in Postman | Collection ready, except payment |
-| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 14 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
+| C | Build the new frontend in Next.js and TypeScript | Steps 10 to 16 and 18 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
 | D | Move the backend to TypeScript | After A to C work end to end |
 | E | Add-ons, one at a time | After D |
 
@@ -22,7 +22,7 @@ IDs such as C3 refer to the [audit](../02-backend-audit/api-and-security-finding
 
 ## Stage A: complete the APIs
 
-The result is 45 routes: the 30 that existed at the start and 15 new ones. Existing paths stay the same unless noted.
+The result was 45 routes: the 30 that existed at the start and 15 new ones. Later steps added more, and they are marked in the tables. Existing paths stay the same unless noted.
 
 ### Step 1. Foundation (done)
 
@@ -48,7 +48,7 @@ Everything else depends on this, so it comes first. No new routes.
 | GET | `/user/profile` | Customer | Tidy |
 | PATCH | `/user/profile` | Customer | New |
 | PUT | `/user/password` | Customer | New |
-| GET | `/user/allusers` | Admin | Lock down, add pages (C4) |
+| GET | `/user/allusers` | Admin | Lock down, add pages (C4). Since step 18 with `search` and each customer's `orderCount` |
 
 How login works: the response contains a `jwt`, valid for 15 minutes, to send as `Authorization: Bearer <jwt>`. The server also sets a `refreshToken` cookie, valid for 7 days after its last use. When the `jwt` expires, call `/auth/refresh` to get a new one. The browser only sends the cookie if the request uses `credentials: "include"` (`withCredentials` in axios).
 
@@ -78,6 +78,10 @@ Rules: up to 20 addresses per customer, Indian 6-digit PIN codes only, and one d
 | POST | `/api/admin/products/creates` | Admin | Make it respond |
 | PATCH | `/api/admin/products/:id` | Admin | Rebuild; was PUT |
 | DELETE | `/api/admin/products/:id` | Admin | Hide the product, so old orders still show it |
+| GET | `/api/admin/products` | Admin | Added in step 18: all products, also hidden ones. Filter with `group` (`ON_SALE`, `LOW_STOCK`, `SOLD_OUT`, `HIDDEN`) and `query` |
+| GET | `/api/admin/products/counts` | Admin | Added in step 18: how many products are in each group |
+| GET | `/api/admin/products/:id` | Admin | Added in step 18: one product, also when it is hidden |
+| PUT | `/api/admin/products/:id/restore` | Admin | Added in step 18: put a hidden product back on sale |
 
 Filters for the list and for search, all optional:
 
@@ -95,6 +99,8 @@ A product has one main photo (`imageUrl`) and up to 8 more in `images`, added in
 Search also needs `query`.
 
 Field names changed: `discountPersent` is now `discountPercent`, and the three `...LavelCategory` fields are now one list, such as `["Men", "Clothing", "Kurtas"]`. The discount percentage and total stock are calculated, not sent. Prices are whole rupees.
+
+When an admin changes `sizes`, `expectedSizes` can be sent too: the stock they saw. If it is different by now, for example because of an order, nothing is saved and the answer is 409. The website always sends it.
 
 ### Step 5. Cart (done)
 
@@ -193,6 +199,7 @@ Order list filters: `status`, `paymentStatus`, `orderId`, `email`, `from`, `to`,
 | GET | `/api/reviews/mine/:productId` | Customer | Added in step 16: whether they may review, and what they wrote |
 | PUT | `/api/reviews/mine/:productId` | Customer | Added in step 16: saves `rating` and `review` together; `review: null` removes the text |
 | DELETE | `/api/reviews/:id` | Writer or admin | New, so the shop can remove abusive text |
+| GET | `/api/admin/reviews` | Admin | Added in step 18: written reviews of all products, or of one with `productId` |
 
 Customers can rate (1 to 5) and review a product only after it has been delivered to them. Sending a second rating or review replaces the first. Deleting a review removes the text but keeps the rating. Reviews show a shortened name, such as "Asha R.".
 

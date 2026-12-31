@@ -61,7 +61,7 @@ One branch and one pull request per step.
 | 15 | Order history, tracking, cancelling | Done |
 | 16 | Reviews and ratings | Done |
 | 17 | Online payment, with backend step 7 | Needs Razorpay test keys |
-| 18 | Admin, in two parts: orders and delivery, then products, customers and reviews | First part done. Built before step 17, because it needs no keys |
+| 18 | Admin, in two parts: orders and delivery, then products, customers and reviews | Done. Built before step 17, because it needs no keys |
 | 19 | Full browser tests, speed, search engines, going live | |
 
 ### Step 11. Product list and product page
@@ -130,10 +130,16 @@ Part 1, orders and delivery (done):
 - Cancelling with a reason, which the customer sees.
 - **Backend change:** one order as the shop sees it, and the number of orders in each status.
 
-Part 2:
+Part 2, products, customers and reviews (done):
 
-- Product table with add, edit, hide and stock.
-- Customer list, and removing abusive review texts.
+- All products by group: on sale, low stock, sold out and hidden, with a search. "Low stock" means 2 or fewer left in at least one size.
+- Adding and editing on one page: texts, category, price, sizes with stock, and photos as links. New categories appear in the shop's menu.
+- If something is sold while the page is open, saving is refused and the new stock is shown. No sale is ever undone.
+- Hiding a product and putting it back on sale. Changes show in the shop at once.
+- Customers with their number of orders, and a search by name, email or mobile number.
+- Written reviews of all products or of one, and removing a text. The stars stay.
+- Uploading photos from the computer needs a storage service, so it is an add-on.
+- **Backend change:** the shop's product and review lists, putting a product back on sale, the stock check, and the customer search.
 
 ### Step 19. Ready to show
 
