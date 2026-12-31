@@ -40,7 +40,7 @@ export function Header({ account, bag }: HeaderProps) {
         <div className="page-gutter flex h-12 items-center justify-between">
           <MainNav />
           <p className="type-small text-ink-soft max-xl:hidden">
-            Free delivery on every order. Pay in cash when it arrives.
+            Free delivery on every order. Pay online or in cash on delivery.
           </p>
         </div>
       </div>

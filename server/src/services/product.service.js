@@ -56,7 +56,7 @@ const createMultipleProduct = async (products) => {
   // Either every product is saved or none is.
   const saved = await mongoose.connection.transaction((session) => Product.insertMany(documents, { session }));
   await Product.populate(saved, { path: "category", select: CATEGORY_FIELDS });
-  return saved.map(toPublicProduct);
+  return saved.map(toShopProduct);
 };
 
 const createProduct = async (details) => (await createMultipleProduct([details]))[0];
@@ -80,7 +80,7 @@ const getShopProduct = async (id) => toShopProduct(await findProductForShop(id))
 
 const hasSameStock = (sizes, expected) =>
   sizes.length === expected.length &&
-  expected.every(({ name, quantity }) => sizes.some((size) => size.name === name && size.quantity === quantity));
+  sizes.every(({ name, quantity }) => expected.some((size) => size.name === name && size.quantity === quantity));
 
 // If an order takes stock while this runs, the transaction starts again and sees the new stock.
 const updateProduct = (id, { category, expectedSizes, ...changes }) =>
@@ -102,8 +102,13 @@ const updateProduct = (id, { category, expectedSizes, ...changes }) =>
   });
 
 const deleteProduct = async (id) => {
-  const product = await Product.findOneAndUpdate({ _id: id, deletedAt: null }, { deletedAt: new Date() });
+  const product = await Product.findOneAndUpdate(
+    { _id: id, deletedAt: null },
+    { deletedAt: new Date() },
+    { returnDocument: "after" }
+  ).populate("category", CATEGORY_FIELDS);
   if (!product) throw new AppError(404, "Product not found");
+  return toShopProduct(product);
 };
 
 // Puts a hidden product back on sale. Doing it twice changes nothing.

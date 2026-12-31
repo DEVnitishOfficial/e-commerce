@@ -1,0 +1,423 @@
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { after as afterAll, before as beforeAll, beforeEach, describe, it } from "node:test";
+import mongoose from "mongoose";
+import { startApi } from "./helpers.js";
+
+const KEYS = {
+  RAZORPAY_KEY_ID: "rzp_test_key",
+  RAZORPAY_SECRET: "test-key-secret",
+  RAZORPAY_WEBHOOK_SECRET: "test-webhook-secret",
+};
+const ADDRESS = {
+  firstName: "Asha", lastName: "Rao", streetAddress: "12 MG Road", city: "Pune", state: "Maharashtra",
+  zipCode: "411001", mobile: "9876543210",
+};
+const sign = (text, secret = KEYS.RAZORPAY_SECRET) => createHmac("sha256", secret).update(text).digest("hex");
+
+// Behaves like Razorpay: it holds, captures and refunds payments, and refuses what Razorpay refuses.
+const gateway = { orders: new Map(), payments: new Map(), refunds: [], calls: [], count: 0 };
+const refuse = (description) => ({ status: 400, body: { error: { description } } });
+const answer = (method, path, body) => {
+  const [, collection, id, action] = path.split("/");
+  if (collection === "orders" && !id) {
+    const order = { id: `order_${++gateway.count}`, ...body };
+    gateway.orders.set(order.id, order);
+    return { body: order };
+  }
+  if (collection === "orders") return { body: { items: [...gateway.payments.values()].filter((p) => p.order_id === id) } };
+  const payment = gateway.payments.get(id);
+  if (action === "capture") {
+    if (payment.status !== "authorized") return refuse("This payment has already been captured.");
+    if (body.amount !== payment.amount) return refuse("Capture amount must be equal to the amount authorized.");
+    payment.status = "captured";
+  }
+  if (action === "refund") {
+    if (body.amount > payment.amount - payment.amount_refunded) return refuse("The payment has been fully refunded already.");
+    payment.amount_refunded += body.amount;
+    const refund = { payment_id: id, amount: body.amount, status: gateway.refundStatus };
+    gateway.refunds.push(refund);
+    return { body: refund };
+  }
+  if (action === "refunds") return { body: { items: gateway.refunds.filter((r) => r.payment_id === id) } };
+  return { body: payment };
+};
+const realFetch = globalThis.fetch;
+const useGateway = () => {
+  globalThis.fetch = async (url, options) => {
+    if (!String(url).startsWith("https://api.razorpay.com/v1/")) return realFetch(url, options);
+    const path = String(url).slice("https://api.razorpay.com/v1".length);
+    gateway.calls.push(`${options.method} ${path.replace(/_\d+/g, "")}`);
+    if (gateway.isDown) throw new TypeError("fetch failed");
+    await gateway.before?.(options.method, path);
+    const { status = 200, body } = answer(options.method, path, options.body && JSON.parse(options.body));
+    return Response.json(structuredClone(body), { status });
+  };
+};
+
+let api;
+let stop;
+let checkDuePayments;
+let count = 0;
+const Order = () => mongoose.model("orders");
+const Product = () => mongoose.model("products");
+
+beforeAll(async () => {
+  useGateway();
+  ({ api, stop } = await startApi(KEYS));
+  ({ checkDuePayments } = await import("../src/services/payment.service.js"));
+});
+beforeEach(() => Object.assign(gateway, { isDown: false, before: undefined, refundStatus: "processed", calls: [] }));
+afterAll(async () => {
+  globalThis.fetch = realFetch;
+  await stop?.();
+});
+
+const newCustomer = async () => {
+  const body = { firstName: "Asha", lastName: "Rao", email: `p${++count}@example.com`, password: "password123" };
+  const token = (await api("POST", "/auth/signup", { body })).body.data.jwt;
+  const call = (method, path, data) => api(method, path, { token, body: data });
+  const addressId = (await call("POST", "/api/addresses", ADDRESS)).body.data._id;
+  return { call, addressId, email: body.email };
+};
+const newProduct = () =>
+  Product().create({
+    title: "Kurta", description: "Cotton", brand: "Acme", color: "Green", imageUrl: "https://example.com/a.jpg",
+    price: 1000, discountedPrice: 600, discountPercent: 40, quantity: 5, category: new mongoose.Types.ObjectId(),
+    sizes: [{ name: "M", quantity: 5 }],
+  });
+
+// A customer with an online order that is waiting for payment.
+const checkout = async (quantity = 2) => {
+  const customer = await newCustomer();
+  const product = await newProduct();
+  const add = (size = quantity) =>
+    customer.call("PUT", "/api/cart/add", { productId: product._id, size: "M", quantity: size });
+  await add();
+  const body = { addressId: customer.addressId, paymentMethod: "ONLINE", expectedTotal: 600 * quantity };
+  const response = await customer.call("POST", "/api/orders", body);
+  assert.equal(response.status, 201, JSON.stringify(response.body));
+  const order = response.body.data;
+  const path = `/api/orders/${order._id}`;
+  return {
+    ...customer, order, product, add,
+    start: () => customer.call("POST", `/api/payments/${order._id}`),
+    verify: (paymentId, signature, orderId = order._id) =>
+      customer.call("POST", "/api/payments/verify", { orderId, paymentId, signature }),
+    cancel: () => customer.call("PUT", `${path}/cancel`, {}),
+    read: async () => (await customer.call("GET", path)).body.data,
+    stock: async () => (await Product().findById(product._id)).quantity,
+    bag: async () => (await customer.call("GET", "/api/cart")).body.data.totalItems,
+  };
+};
+// What happens inside Razorpay's window. Gives the signature that the browser gets.
+const pay = (order_id, change) => {
+  const { amount, currency } = gateway.orders.get(order_id);
+  const id = `pay_${++gateway.count}`.replace("_", "_T");
+  const payment = { id, order_id, amount, currency, status: "authorized", amount_refunded: 0, method: "upi", ...change };
+  gateway.payments.set(id, payment);
+  return { id, payment, signature: sign(`${order_id}|${id}`) };
+};
+const started = async (quantity) => {
+  const buyer = await checkout(quantity);
+  const { checkout: window } = (await buyer.start()).body.data;
+  return { ...buyer, gatewayOrderId: window.gatewayOrderId, window };
+};
+const makeDue = (order) => Order().updateOne({ _id: order._id }, { "payment.checkAt": new Date(0) });
+const runCheck = async (order) => {
+  if (order) await makeDue(order);
+  await checkDuePayments();
+};
+const webhook = (payload, signature) => {
+  const body = JSON.stringify({ payload });
+  const headers = { "x-razorpay-signature": signature ?? sign(body, KEYS.RAZORPAY_WEBHOOK_SECRET) };
+  return api("POST", "/api/payments/webhook", { body, headers });
+};
+const states = ({ status, paymentStatus }) => [status, paymentStatus];
+
+describe("paying online", () => {
+  it("places the order only after the money is taken", async () => {
+    const buyer = await checkout();
+    assert.deepEqual(states(buyer.order), ["PENDING", "PENDING"]);
+    assert.deepEqual([await buyer.stock(), await buyer.bag()], [3, 0], "the stock is reserved");
+
+    const { status, body } = await buyer.start();
+    assert.equal(status, 200, JSON.stringify(body));
+    const { gatewayOrderId, amount, currency, keyId, secondsLeft } = body.data.checkout;
+    assert.deepEqual([amount, currency, keyId], [120000, "INR", KEYS.RAZORPAY_KEY_ID], "the discounted price in paise");
+    assert.ok(secondsLeft > 800 && secondsLeft <= 900);
+    assert.equal(gateway.orders.get(gatewayOrderId).payment.capture, "manual");
+    assert.doesNotMatch(JSON.stringify(body), /secret/i);
+
+    const { id, payment, signature } = pay(gatewayOrderId);
+    const paid = await buyer.verify(id, signature);
+    assert.equal(paid.status, 200, JSON.stringify(paid.body));
+    assert.deepEqual(states(paid.body.data), ["PLACED", "PAID"]);
+    assert.equal(paid.body.data.payment.method, "upi");
+    assert.deepEqual(paid.body.data.statusHistory.map((entry) => entry.status), ["PENDING", "PLACED"]);
+    assert.equal(payment.status, "captured");
+  });
+
+  it("offers cash as well, and says so before ordering", async () => {
+    const customer = await newCustomer();
+    const { data } = (await customer.call("POST", "/api/checkout/preview", {})).body;
+    assert.deepEqual(data.paymentMethods, ["ONLINE", "COD"]);
+  });
+
+  it("uses one Razorpay order, also when two tabs ask at once", async () => {
+    const buyer = await checkout();
+    const answers = await Promise.all([buyer.start(), buyer.start()]);
+    const ids = answers.map(({ body }) => body.data.checkout.gatewayOrderId);
+    assert.equal(ids[0], ids[1]);
+    assert.equal((await buyer.start()).body.data.checkout.gatewayOrderId, ids[0]);
+  });
+
+  it("counts one payment once when it is reported many times", async () => {
+    const buyer = await started();
+    const { id, payment, signature } = pay(buyer.gatewayOrderId);
+    const results = await Promise.all([
+      buyer.verify(id, signature), buyer.verify(id, signature), webhook({ payment: { entity: payment } }), buyer.start(),
+    ]);
+    assert.deepEqual(results.map(({ status }) => status), [200, 200, 200, 200]);
+    const order = await buyer.read();
+    assert.deepEqual(states(order), ["PLACED", "PAID"]);
+    assert.equal(order.statusHistory.length, 2);
+    assert.equal(gateway.refunds.filter((refund) => refund.payment_id === id).length, 0);
+  });
+
+  it("finds a payment when the customer comes back to pay again", async () => {
+    const buyer = await started();
+    pay(buyer.gatewayOrderId);
+    const { data } = (await buyer.start()).body;
+    assert.deepEqual([data.checkout, ...states(data.order)], [null, "PLACED", "PAID"]);
+  });
+
+  it("allows another try after a failed payment", async () => {
+    const buyer = await started();
+    pay(buyer.gatewayOrderId, { status: "failed" });
+    assert.equal((await buyer.start()).body.data.checkout.gatewayOrderId, buyer.gatewayOrderId);
+    const { id, signature } = pay(buyer.gatewayOrderId);
+    assert.equal((await buyer.verify(id, signature)).body.data.status, "PLACED");
+  });
+
+  it("is packed and delivered like any other order, and stays paid", async () => {
+    const buyer = await started();
+    const { id, signature } = pay(buyer.gatewayOrderId);
+    const admin = await newCustomer();
+    await mongoose.model("users").updateOne({ email: admin.email }, { role: "ADMIN" });
+    const confirm = () => admin.call("PUT", `/api/admin/orders/${buyer.order._id}/confirmed`);
+    assert.equal((await confirm()).status, 409, "not before it is paid");
+    const cancelled = await admin.call("PUT", `/api/admin/orders/${buyer.order._id}/cancel`, { reason: "No stock" });
+    assert.equal(cancelled.status, 409, "the shop does not cancel while the customer pays");
+    await buyer.verify(id, signature);
+    const { data } = (await confirm()).body;
+    assert.deepEqual([...states(data), data.gatewayPaymentId], ["CONFIRMED", "PAID", id]);
+    assert.equal((await buyer.read()).gatewayPaymentId, undefined);
+  });
+});
+
+describe("cheating", () => {
+  it("refuses a payment that belongs to another order", async () => {
+    const cheap = await started(1);
+    const { id, signature } = pay(cheap.gatewayOrderId);
+    const expensive = await started(3);
+    assert.equal((await expensive.verify(id, signature)).status, 400);
+    assert.equal((await expensive.verify(id, sign(`${expensive.gatewayOrderId}|${id}`, "guess"))).status, 400);
+    assert.equal((await expensive.read()).status, "PENDING");
+  });
+
+  it("does not trust a signature alone: the amount, the currency and the status must be right", async () => {
+    for (const wrong of [{ amount: 100 }, { currency: "USD" }, { status: "failed" }, { status: "created" }]) {
+      const buyer = await started();
+      const { id, signature } = pay(buyer.gatewayOrderId, wrong);
+      const { status, body } = await buyer.verify(id, signature);
+      assert.deepEqual([status, body.data.status], [200, "PENDING"], JSON.stringify(wrong));
+    }
+  });
+
+  it("keeps other customers and visitors out", async () => {
+    const buyer = await started();
+    const other = await newCustomer();
+    const { id, signature } = pay(buyer.gatewayOrderId);
+    const body = { orderId: buyer.order._id, paymentId: id, signature };
+    assert.equal((await other.call("POST", `/api/payments/${buyer.order._id}`)).status, 404);
+    assert.equal((await other.call("POST", "/api/payments/verify", body)).status, 404);
+    assert.equal((await api("POST", "/api/payments/verify", { body })).status, 401);
+    assert.equal((await buyer.call("POST", "/api/payments/verify", { ...body, paymentId: "../orders" })).status, 400);
+    assert.equal((await buyer.call("POST", "/api/payments/nonsense")).status, 400);
+  });
+
+  it("refuses to pay online for a cash order", async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    await customer.call("PUT", "/api/cart/add", { productId: product._id, size: "M", quantity: 1 });
+    const body = { addressId: customer.addressId, paymentMethod: "COD", expectedTotal: 600 };
+    const { data } = (await customer.call("POST", "/api/orders", body)).body;
+    assert.equal(data.payment, null);
+    assert.equal((await customer.call("POST", `/api/payments/${data._id}`)).status, 409);
+  });
+});
+
+describe("orders that are not paid", () => {
+  it("ends them after some time, and gives back the stock and the bag", async () => {
+    const buyer = await started();
+    await checkDuePayments();
+    assert.equal((await buyer.read()).status, "PENDING", "not before the time is over");
+    await runCheck(buyer.order);
+    const order = await buyer.read();
+    assert.deepEqual(states(order), ["CANCELLED", "CANCELLED"]);
+    assert.deepEqual(order.cancellation, { by: "SYSTEM", reason: "The payment was not completed in time" });
+    assert.deepEqual([await buyer.stock(), await buyer.bag()], [5, 2]);
+    assert.equal((await buyer.start()).body.data.checkout, null);
+
+    await runCheck(buyer.order);
+    assert.equal((await Order().findById(order._id)).payment.checkAt, null, "nothing is left to check");
+    assert.deepEqual([await buyer.stock(), await buyer.bag()], [5, 2], "only once");
+  });
+
+  it("ends them when the customer never opened the payment", async () => {
+    const buyer = await checkout();
+    await runCheck(buyer.order);
+    assert.equal((await buyer.read()).status, "CANCELLED");
+    assert.deepEqual(gateway.calls, []);
+  });
+
+  it("does not take a payment after the time is over", async () => {
+    const buyer = await started();
+    await Order().updateOne({ _id: buyer.order._id }, { "payment.expiresAt": new Date(0) });
+    assert.equal((await buyer.start()).status, 409);
+  });
+
+  it("keeps an order that was paid while nobody looked", async () => {
+    const buyer = await started();
+    pay(buyer.gatewayOrderId);
+    await runCheck(buyer.order);
+    assert.deepEqual(states(await buyer.read()), ["PLACED", "PAID"]);
+  });
+
+  it("waits when Razorpay cannot be reached, because the order may be paid", async () => {
+    const buyer = await started();
+    const { id, signature } = pay(buyer.gatewayOrderId);
+    gateway.isDown = true;
+    assert.equal((await buyer.verify(id, signature)).status, 502);
+    await runCheck(buyer.order);
+    assert.equal((await buyer.read()).status, "PENDING");
+    gateway.isDown = false;
+    await runCheck(buyer.order);
+    assert.equal((await buyer.read()).status, "PLACED");
+  });
+
+  it("gives the items back when the customer cancels, but does not change what is in the bag now", async () => {
+    const buyer = await started();
+    await buyer.add(1);
+    assert.equal((await buyer.cancel()).body.data.status, "CANCELLED");
+    assert.deepEqual([await buyer.stock(), await buyer.bag()], [5, 1]);
+  });
+
+  it("never takes the money for a cancelled order", async () => {
+    const buyer = await started();
+    await buyer.cancel();
+    const { id, payment, signature } = pay(buyer.gatewayOrderId);
+    await buyer.verify(id, signature);
+    await webhook({ payment: { entity: payment } });
+    await runCheck(buyer.order);
+    assert.equal(payment.status, "authorized", "Razorpay sends it back by itself");
+    assert.deepEqual(states(await buyer.read()), ["CANCELLED", "CANCELLED"]);
+  });
+});
+
+describe("refunds", () => {
+  const paidOrder = async () => {
+    const buyer = await started();
+    const { id, payment, signature } = pay(buyer.gatewayOrderId);
+    await buyer.verify(id, signature);
+    return { ...buyer, payment };
+  };
+
+  it("sends everything back when a paid order is cancelled", async () => {
+    const buyer = await paidOrder();
+    assert.deepEqual(states((await buyer.cancel()).body.data), ["CANCELLED", "REFUND_PENDING"]);
+    await checkDuePayments();
+    const order = await buyer.read();
+    assert.equal(order.paymentStatus, "REFUNDED");
+    assert.ok(order.payment.refundedAt);
+    assert.equal(buyer.payment.amount_refunded, 120000);
+    assert.deepEqual([await buyer.stock(), await buyer.bag()], [5, 0], "a placed order does not come back to the bag");
+  });
+
+  it("tries again after a failure, and never refunds twice", async () => {
+    const buyer = await paidOrder();
+    await buyer.cancel();
+    gateway.isDown = true;
+    await checkDuePayments();
+    assert.equal((await buyer.read()).paymentStatus, "REFUND_PENDING");
+    gateway.isDown = false;
+    gateway.refundStatus = "pending";
+    await runCheck(buyer.order);
+    await runCheck(buyer.order);
+    assert.equal((await buyer.read()).paymentStatus, "REFUND_PENDING", "until Razorpay has sent it");
+    const refunds = gateway.refunds.filter((refund) => refund.payment_id === buyer.payment.id);
+    assert.equal(refunds.length, 1);
+
+    refunds[0].status = "processed";
+    assert.equal((await webhook({ refund: { entity: refunds[0] }, payment: { entity: buyer.payment } })).status, 200);
+    assert.equal((await buyer.read()).paymentStatus, "REFUNDED");
+  });
+
+  it("refunds a payment that was taken in the moment of cancelling", async () => {
+    const buyer = await started();
+    const { id, payment, signature } = pay(buyer.gatewayOrderId);
+    gateway.before = async (method, path) => {
+      if (path.endsWith("/capture")) await buyer.cancel();
+    };
+    const { data } = (await buyer.verify(id, signature)).body;
+    assert.deepEqual(states(data), ["CANCELLED", "REFUND_PENDING"]);
+    await checkDuePayments();
+    assert.equal((await buyer.read()).paymentStatus, "REFUNDED");
+    assert.equal(payment.amount_refunded, payment.amount);
+  });
+
+  it("does not let an order be deleted that was paid", async () => {
+    const buyer = await paidOrder();
+    const admin = await newCustomer();
+    await mongoose.model("users").updateOne({ email: admin.email }, { role: "ADMIN" });
+    await buyer.cancel();
+    const remove = () => admin.call("DELETE", `/api/admin/orders/${buyer.order._id}/delete`);
+    assert.equal((await remove()).status, 409);
+    await checkDuePayments();
+    assert.equal((await remove()).status, 409);
+  });
+});
+
+describe("the webhook", () => {
+  it("records a payment after the customer closed the page", async () => {
+    const buyer = await started();
+    const { payment } = pay(buyer.gatewayOrderId);
+    const { status, body } = await webhook({ payment: { entity: payment } });
+    assert.equal(status, 200, JSON.stringify(body));
+    assert.deepEqual(states(await buyer.read()), ["PLACED", "PAID"]);
+  });
+
+  it("refuses a message that Razorpay did not sign", async () => {
+    const buyer = await started();
+    const payload = { payment: { entity: { order_id: buyer.gatewayOrderId, status: "captured" } } };
+    for (const signature of ["", "nonsense", sign(JSON.stringify({ payload }))]) {
+      assert.equal((await webhook(payload, signature)).status, 400, signature);
+    }
+    assert.equal((await webhook(payload)).status, 200, "a signed lie still changes nothing");
+    assert.equal((await buyer.read()).status, "PENDING");
+  });
+
+  it("accepts messages about things it does not know", async () => {
+    assert.equal((await webhook({ payment: { entity: { order_id: "order_unknown" } } })).status, 200);
+    assert.equal((await webhook({ refund: { entity: { payment_id: "pay_unknown" } } })).status, 200);
+    assert.equal((await webhook({})).status, 200);
+  });
+
+  it("asks Razorpay to send again when it could not be handled", async () => {
+    const buyer = await started();
+    const { payment } = pay(buyer.gatewayOrderId);
+    gateway.isDown = true;
+    assert.equal((await webhook({ payment: { entity: payment } })).status, 502);
+  });
+});

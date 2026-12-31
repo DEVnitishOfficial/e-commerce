@@ -148,6 +148,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
 | `BagItemRow` | One item: photo, notices, quantity, remove. The quantity is a normal select, because one choice is one request and phones show their own list |
 | `Summary`, `SummaryBar` | The totals with the main action. On phones, the bar keeps the total and the button in reach |
+| `PaymentMethods` | The ways to pay, as a radio group. Each choice is a whole row that can be pressed |
+| `PaymentDue` | The button for an order that is not paid yet. After a payment that we could not confirm it says "Check my payment", so nobody pays twice |
+| `UpdateFailed` | Above something that is still on the screen but may be out of date, with "Try again" |
 | `ItemLine` | An item that cannot be changed any more, at checkout and in an order |
 | `Timeline` | The steps of a delivery, done and still ahead, with times. "Not yet" is read out for steps ahead |
 | `AddressForm`, `AddressText` | Used at checkout and in "My addresses" |
@@ -158,6 +161,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 - A button says what happens: "Add to bag", "Place order". The same words appear in the confirmation.
 - We say "bag" everywhere, never "cart".
 - Errors say what to do next and never blame the customer.
+- About money, say what is true now: paid, not paid, or not known yet. Never say "failed" when we do not know.
 - We promise only what the shop does. No invented reviews, timers or "14 people are looking".
 
 ## Photos

@@ -20,6 +20,13 @@ export type StepProps = {
   run: (action: OrderAction) => Promise<void>;
 };
 
+const nothingToDo: Partial<Record<ShopOrder["status"], string>> = {
+  PENDING:
+    "Nothing to do yet. The customer has about 15 minutes to pay. Then the order either appears under To confirm, or it ends and its items go back into stock.",
+  DELIVERED: "Nothing to do. The customer has the parcel and can review the items.",
+  CANCELLED: "Nothing to do. The order is cancelled and its items are back in stock.",
+};
+
 /** The one thing that can happen to this order now. */
 export function NextStep({ order, run }: StepProps) {
   switch (order.nextStatus) {
@@ -41,13 +48,7 @@ export function NextStep({ order, run }: StepProps) {
     case "DELIVERED":
       return <DeliveredStep order={order} run={run} />;
     default:
-      return (
-        <p className="text-ink-soft">
-          {order.status === "CANCELLED"
-            ? "Nothing to do. The order is cancelled and its items are back in stock."
-            : "Nothing to do. The customer has the parcel and can review the items."}
-        </p>
-      );
+      return <p className="text-ink-soft">{nothingToDo[order.status]}</p>;
   }
 }
 
@@ -86,10 +87,13 @@ function SimpleStep({ run, action, label, children }: SimpleStepProps) {
 
 function DeliveredStep({ order, run }: StepProps) {
   const amount = formatPrice(order.totalDiscountedPrice);
+  const isCash = order.paymentMethod === "COD";
   return (
     <div className="space-y-4">
       <p className="max-w-prose">
-        Do this when the customer has the parcel and the courier has collected {amount} in cash.
+        {isCash
+          ? `Do this when the customer has the parcel and the courier has collected ${amount} in cash.`
+          : "Do this when the customer has the parcel. It is already paid, so the courier collects nothing."}
       </p>
       <ConfirmDialog
         variant="primary"
@@ -99,7 +103,7 @@ function DeliveredStep({ order, run }: StepProps) {
         cancelLabel="Not yet"
         onConfirm={() => run({ name: "deliver" })}
       >
-        The order becomes paid, with {amount} in cash. This cannot be undone.
+        {isCash && `The order becomes paid, with ${amount} in cash. `}This cannot be undone.
       </ConfirmDialog>
     </div>
   );

@@ -60,7 +60,7 @@ One branch and one pull request per step.
 | 14 | Addresses and checkout, cash on delivery | Done |
 | 15 | Order history, tracking, cancelling | Done |
 | 16 | Reviews and ratings | Done |
-| 17 | Online payment, with backend step 7 | Needs Razorpay test keys |
+| 17 | Online payment, with backend step 7 | Done |
 | 18 | Admin, in two parts: orders and delivery, then products, customers and reviews | Done. Built before step 17, because it needs no keys |
 | 19 | Full browser tests, speed, search engines, going live | |
 
@@ -118,7 +118,12 @@ One branch and one pull request per step.
 
 ### Step 17. Online payment
 
-- Razorpay in test mode, including failed and abandoned payments.
+- At checkout, the customer chooses between paying online and cash on delivery. Without Razorpay keys, only cash is offered.
+- Paying happens in Razorpay's window, so card details never touch the website.
+- When the window is closed, the order waits: a page says until when the items are reserved, with a button to pay and a way to cancel. If it is not paid in time, the page says so by itself and the items are back in the bag.
+- When the answer about a payment gets lost, the page asks the customer not to pay again and offers "Check my payment".
+- Orders show how they were paid, and what happens with a refund. The shop sees the same, with the payment's id for the Razorpay dashboard.
+- **Backend change:** see step 7 of the [execution plan](../03-roadmap/execution-plan.md).
 
 ### Step 18. Admin
 

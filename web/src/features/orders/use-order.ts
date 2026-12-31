@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { useUser } from "@/features/account/user";
+import { reloadBag } from "@/features/bag/use-bag";
 import { sessionApi } from "@/lib/api/session";
 import type { Order } from "./order";
 import { orderGroups, type OrderGroup } from "./progress";
@@ -15,6 +16,8 @@ export function useOrder(id: string) {
     queryKey: orderKey(userId, id),
     queryFn: () => sessionApi<Order>(`/api/orders/${encodeURIComponent(id)}`),
     enabled: userId !== undefined,
+    // The payment can arrive, or the time to pay can end, while the page is open.
+    refetchInterval: ({ state }) => (state.data?.status === "PENDING" ? 10_000 : false),
   });
 }
 
@@ -51,6 +54,10 @@ export function useCancelOrder(id: string) {
       sessionApi<Order>(`/api/orders/${id}/cancel`, { method: "PUT", body: { reason } }),
     onSuccess: (order) => queries.setQueryData(orderKey(userId, id), order),
     // Also after an error: the shop may have sent the order in the meantime.
-    onSettled: () => reloadOrders(queries),
+    onSettled: () => {
+      // The items of an unpaid order go back to the bag.
+      reloadBag(queries);
+      return reloadOrders(queries);
+    },
   });
 }

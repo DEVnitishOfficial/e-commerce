@@ -20,5 +20,13 @@ const minute = new Intl.DateTimeFormat(site.locale, {
 /** Such as "30 Dec 2026, 6:05 pm". */
 export const formatDateTime = (date: string) => minute.format(new Date(date));
 
+const time = new Intl.DateTimeFormat(site.locale, {
+  timeStyle: "short",
+  timeZone: "Asia/Kolkata",
+});
+
+/** Such as "6:05 pm". */
+export const formatTime = (date: string) => time.format(new Date(date));
+
 /** Such as "30 December 2026". */
 export const formatDate = (date: string) => day.format(new Date(date));

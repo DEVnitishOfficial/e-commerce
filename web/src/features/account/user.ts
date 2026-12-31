@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { ApiError } from "@/lib/api/client";
 import { mayBeSignedIn, sessionApi } from "@/lib/api/session";
 
@@ -35,17 +35,27 @@ const useIsHydrated = () =>
     () => false,
   );
 
+// React Query does not draw again when only this changes, for example while the profile is already loading.
+function useIsInvalidated() {
+  const queries = useQueryClient();
+  return useSyncExternalStore(
+    useCallback((onChange) => queries.getQueryCache().subscribe(onChange), [queries]),
+    () => queries.getQueryState(userKey)?.isInvalidated === true,
+    () => false,
+  );
+}
+
 /** The logged-in customer. "data" is undefined while we do not know yet, and null for a visitor. */
 export function useUser() {
   const isHydrated = useIsHydrated();
   const query = useQuery({ queryKey: userKey, queryFn: loadUser, staleTime: 5 * 60 * 1000 });
-  const queries = useQueryClient();
+  const isInvalidated = useIsInvalidated();
   return {
     data: isHydrated ? query.data : undefined,
     isError: isHydrated && query.isError,
     isFetching: query.isFetching,
     /** Another tab changed the login, and we do not know yet whether this is still the same person. */
-    isUnsure: isHydrated && queries.getQueryState(userKey)?.isInvalidated === true,
+    isUnsure: isHydrated && isInvalidated,
     refetch: query.refetch,
   };
 }

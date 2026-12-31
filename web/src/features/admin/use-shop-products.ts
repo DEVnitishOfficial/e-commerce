@@ -66,8 +66,7 @@ const send = async (action: ProductAction) => {
     case "restore":
       return sessionApi<ShopProduct>(`${path}/${action.id}/restore`, { method: "PUT" });
     case "hide":
-      await sessionApi(`${path}/${action.id}`, { method: "DELETE" });
-      return sessionApi<ShopProduct>(`${path}/${action.id}`);
+      return sessionApi<ShopProduct>(`${path}/${action.id}`, { method: "DELETE" });
   }
 };
 

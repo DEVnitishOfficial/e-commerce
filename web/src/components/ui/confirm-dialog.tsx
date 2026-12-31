@@ -1,9 +1,12 @@
 "use client";
 
 import { AlertDialog } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import { errorMessage } from "@/lib/api/client";
 import { Button } from "./button";
+
+/** True takes open questions off the screen for a moment. They come back with everything in them. */
+export const DialogsHidden = createContext(false);
 
 type ConfirmDialogProps = {
   trigger: ReactNode;
@@ -35,6 +38,7 @@ export function ConfirmDialog({
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
+  const isHidden = useContext(DialogsHidden);
   const [open, setOpenState] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -59,7 +63,7 @@ export function ConfirmDialog({
 
   return (
     <AlertDialog.Root
-      open={open}
+      open={open && !isHidden}
       onOpenChange={(next) => {
         if (busy) return;
         setProblem("");

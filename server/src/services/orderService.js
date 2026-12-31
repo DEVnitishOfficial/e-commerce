@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
+import { isOnlinePaymentReady } from "../config/razorpay.js";
 import ClosedRequest from "../models/closedRequest.model.js";
 import { nextNumber } from "../models/counter.model.js";
 import Order, { ORDER_STATUSES } from "../models/order.model.js";
@@ -7,12 +8,16 @@ import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.js";
-import { loadCart, priceCart } from "./cart.service.js";
+import { loadCart, priceCart, returnToCart } from "./cart.service.js";
 
-const PAYMENT_METHODS = ["COD"];
-const CUSTOMER_CAN_CANCEL = ["PLACED", "CONFIRMED"];
+const MINUTE_MS = 60 * 1000;
+const PAY_WITHIN_MS = 15 * MINUTE_MS;
+// A payment made in the last second still has to reach us before the order is given up.
+const PAYMENT_GRACE_MS = 2 * MINUTE_MS;
+const CUSTOMER_CAN_CANCEL = ["PENDING", "PLACED", "CONFIRMED"];
 // The shop can also close an order whose parcel came back, for example because the customer refused it.
-const SHOP_CAN_CANCEL = [...CUSTOMER_CAN_CANCEL, "SHIPPED", "OUT_FOR_DELIVERY"];
+// It cannot touch an order that is waiting for payment, which ends by itself.
+const SHOP_CAN_CANCEL = ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY"];
 // Each status can only be reached from the one before it.
 const NEXT_STATUS = {
   PLACED: "CONFIRMED",
@@ -37,6 +42,15 @@ const toPublicOrder = (order) => ({
   discount: order.discount,
   paymentMethod: order.paymentMethod,
   paymentStatus: order.paymentStatus,
+  payment:
+    order.paymentMethod === "ONLINE"
+      ? {
+          payBy: order.payment.expiresAt,
+          method: order.payment.method ?? null,
+          paidAt: order.payment.paidAt ?? null,
+          refundedAt: order.payment.refundedAt ?? null,
+        }
+      : null,
   shipment: order.shipment?.courier
     ? {
         courier: order.shipment.courier,
@@ -60,6 +74,8 @@ const toAdminOrder = (order) => ({
   ...toPublicOrder(order),
   canCancel: SHOP_CAN_CANCEL.includes(order.status),
   nextStatus: NEXT_STATUS[order.status] ?? null,
+  // For finding the payment in the Razorpay dashboard.
+  gatewayPaymentId: order.payment?.paymentId ?? null,
   customer: order.user && {
     _id: order.user._id,
     firstName: order.user.firstName,
@@ -71,6 +87,8 @@ const toAdminOrder = (order) => ({
 
 const statusEntry = (status, by) => ({ status, at: new Date(), by });
 
+const paymentMethods = () => (isOnlinePaymentReady() ? ["ONLINE", "COD"] : ["COD"]);
+
 // What the customer sees before ordering. Saves nothing.
 const previewCheckout = async (userId, { addressId }) => {
   const [cart, address] = await Promise.all([
@@ -81,7 +99,7 @@ const previewCheckout = async (userId, { addressId }) => {
     ...cart,
     canCheckout: cart.canCheckout && Boolean(address),
     shippingAddress: address && { _id: address._id, ...addressDetails(address) },
-    paymentMethods: PAYMENT_METHODS,
+    paymentMethods: paymentMethods(),
   };
 };
 
@@ -120,6 +138,7 @@ const toSeenItem = ({ product, size, quantity }) => ({ productId: String(product
 // Saving the order, taking the stock and emptying the cart all happen, or none of them does.
 // Sending the request twice is safe: the second one gets the same order back, or finds an empty cart when it
 // has no requestKey.
+// An online order is PENDING until it is paid. Its stock is taken now, so nobody pays for something that is gone.
 const createOrder = (userId, purchase) =>
   mongoose.connection.transaction(async (session) => {
     const { addressId, paymentMethod, expectedTotal, expectedItems, expectedAddress, requestKey } = purchase;
@@ -129,6 +148,9 @@ const createOrder = (userId, purchase) =>
       throw new AppError(409, "This order was cancelled. To order again, please start from your bag");
     }
 
+    if (!paymentMethods().includes(paymentMethod)) {
+      throw new AppError(409, "Online payment is not available right now. Please pay in cash on delivery");
+    }
     const cart = await loadCart(userId, session);
     const priced = await priceCart(cart, session);
     if (!priced.items.length) throw new AppError(409, "Your bag is empty");
@@ -149,6 +171,9 @@ const createOrder = (userId, purchase) =>
     // One at a time: a transaction does not support parallel operations.
     for (const item of priced.items) await takeStock(item, session);
 
+    const isOnline = paymentMethod === "ONLINE";
+    const status = isOnline ? "PENDING" : "PLACED";
+    const expiresAt = new Date(Date.now() + PAY_WITHIN_MS);
     const [order] = await Order.create(
       [
         {
@@ -162,8 +187,11 @@ const createOrder = (userId, purchase) =>
           totalDiscountedPrice: priced.totalDiscountedPrice,
           discount: priced.discount,
           paymentMethod,
-          status: "PLACED",
-          statusHistory: [statusEntry("PLACED", userId)],
+          ...(isOnline && {
+            payment: { expiresAt, checkAt: new Date(expiresAt.getTime() + PAYMENT_GRACE_MS) },
+          }),
+          status,
+          statusHistory: [statusEntry(status, userId)],
         },
       ],
       { session }
@@ -247,9 +275,29 @@ const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, s
   throw new AppError(409, refusal?.(current.status) ?? `An order that is ${current.status} cannot become ${status}`);
 };
 
-const cancel = (move) =>
+// What the cancelled order still needs. "checkAt" makes the server look at the payment, see payment.service.js.
+const closePayment = (order) => {
+  if (order?.paymentMethod !== "ONLINE") return { paymentStatus: "CANCELLED" };
+  if (order.paymentStatus === "PAID") return { paymentStatus: "REFUND_PENDING", "payment.checkAt": new Date() };
+  // The customer may be paying at this moment.
+  const isAtGateway = Boolean(order.payment.gatewayOrderId);
+  return {
+    paymentStatus: "CANCELLED",
+    "payment.checkAt": isAtGateway ? new Date(Date.now() + PAYMENT_GRACE_MS) : null,
+  };
+};
+
+const cancel = ({ changes, ...move }) =>
   mongoose.connection.transaction(async (session) => {
-    const order = await moveOrder({ ...move, status: "CANCELLED", session });
+    // If the order changes after this, the transaction starts again.
+    const before = await Order.findOne(move.filter).session(session);
+    const order = await moveOrder({
+      ...move,
+      changes: { ...changes, ...closePayment(before) },
+      status: "CANCELLED",
+      session,
+    });
+    if (before.status === "PENDING") await returnToCart(order.user, order.items, session);
     for (const item of order.items) await returnStock(item, session);
     return order;
   });
@@ -266,7 +314,7 @@ const cancelOwnOrder = async (userId, orderId, reason) =>
       filter: { _id: orderId, user: userId },
       allowed: CUSTOMER_CAN_CANCEL,
       by: userId,
-      changes: { paymentStatus: "CANCELLED", cancellation: { by: "CUSTOMER", reason } },
+      changes: { cancellation: { by: "CUSTOMER", reason } },
       refusal: cannotCancel,
     })
   );
@@ -276,10 +324,18 @@ const cancelByShop = async (adminId, orderId, reason) => {
     filter: { _id: orderId },
     allowed: SHOP_CAN_CANCEL,
     by: adminId,
-    changes: { paymentStatus: "CANCELLED", cancellation: { by: "SHOP", reason } },
+    changes: { cancellation: { by: "SHOP", reason } },
   });
   return toAdminOrder(await populateCustomer(order));
 };
+
+// The customer did not pay in time.
+const releaseUnpaidOrder = (orderId) =>
+  cancel({
+    filter: { _id: orderId },
+    allowed: ["PENDING"],
+    changes: { cancellation: { by: "SYSTEM", reason: "The payment was not completed in time" } },
+  });
 
 const advanceOrder = async (adminId, orderId, status, changes) => {
   const allowed = Object.keys(NEXT_STATUS).filter((previous) => NEXT_STATUS[previous] === status);
@@ -290,14 +346,14 @@ const advanceOrder = async (adminId, orderId, status, changes) => {
 const confirmOrder = (adminId, orderId) => advanceOrder(adminId, orderId, "CONFIRMED");
 const shipOrder = (adminId, orderId, shipment) => advanceOrder(adminId, orderId, "SHIPPED", { shipment });
 const sendOutForDelivery = (adminId, orderId) => advanceOrder(adminId, orderId, "OUT_FOR_DELIVERY");
-// Cash is collected at the door, so a delivered order is always a paid order.
+// An online order is paid before, and cash is collected at the door. So a delivered order is always paid.
 const deliverOrder = (adminId, orderId) =>
   advanceOrder(adminId, orderId, "DELIVERED", { deliveredAt: new Date(), paymentStatus: "PAID" });
 
 const deleteOrder = (orderId) =>
   mongoose.connection.transaction(async (session) => {
     const order = await Order.findOneAndDelete(
-      { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED" },
+      { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED", "payment.checkAt": null },
       { session }
     );
     if (order) {
@@ -306,13 +362,14 @@ const deleteOrder = (orderId) =>
       return;
     }
     if (await Order.exists({ _id: orderId }).session(session)) {
-      throw new AppError(409, "Only cancelled orders that were never paid can be deleted");
+      throw new AppError(409, "Only cancelled orders that were never paid can be deleted, once their payment is checked");
     }
     throw new AppError(404, "Order not found");
   });
 
 export {
-  PAYMENT_METHODS,
+  toPublicOrder,
+  statusEntry,
   previewCheckout,
   createOrder,
   findOrderById,
@@ -322,6 +379,7 @@ export {
   countOrders,
   cancelOwnOrder,
   cancelByShop,
+  releaseUnpaidOrder,
   confirmOrder,
   shipOrder,
   sendOutForDelivery,

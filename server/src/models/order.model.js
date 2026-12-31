@@ -1,8 +1,11 @@
 import mongoose from "mongoose";
 import { addressFields } from "./address.model.js";
 
-const ORDER_STATUSES = ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
-const PAYMENT_STATUSES = ["PENDING", "PAID", "CANCELLED"];
+// PENDING: waiting for an online payment. The order is not placed yet.
+const ORDER_STATUSES = ["PENDING", "PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
+const PAYMENT_METHODS = ["ONLINE", "COD"];
+// CANCELLED: nothing was paid, and nothing has to be.
+const PAYMENT_STATUSES = ["PENDING", "PAID", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
 
 const text = { type: String, required: true };
 const amount = { type: Number, required: true, min: 0 };
@@ -35,10 +38,24 @@ const orderSchema = new mongoose.Schema(
     totalPrice: amount,
     totalDiscountedPrice: amount,
     discount: amount,
-    paymentMethod: { type: String, enum: ["COD"], required: true },
+    paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "PENDING" },
+    // Only for online payment.
+    payment: {
+      // The customer has to pay before this, and the stock is reserved until then.
+      expiresAt: Date,
+      // When the server looks at this payment again. Null when there is nothing left to do.
+      checkAt: Date,
+      // Razorpay's ids of its own order and of the payment.
+      gatewayOrderId: String,
+      paymentId: String,
+      // Such as "upi" or "card".
+      method: String,
+      paidAt: Date,
+      refundedAt: Date,
+    },
     status: { type: String, enum: ORDER_STATUSES, required: true },
-    // "by" is the user who made the change. It is kept for the shop and not shown to customers.
+    // "by" is the user who made the change, and is missing when nobody did. It is kept for the shop and not shown to customers.
     statusHistory: [
       {
         _id: false,
@@ -55,7 +72,7 @@ const orderSchema = new mongoose.Schema(
       expectedDelivery: String,
     },
     deliveredAt: Date,
-    cancellation: { by: { type: String, enum: ["CUSTOMER", "SHOP"] }, reason: String },
+    cancellation: { by: { type: String, enum: ["CUSTOMER", "SHOP", "SYSTEM"] }, reason: String },
   },
   { timestamps: true }
 );
@@ -65,8 +82,13 @@ orderSchema.index(
   { user: 1, requestKey: 1 },
   { unique: true, partialFilterExpression: { requestKey: { $type: "string" } } }
 );
+// One payment can never pay for two orders.
+for (const field of ["payment.gatewayOrderId", "payment.paymentId"]) {
+  orderSchema.index({ [field]: 1 }, { unique: true, partialFilterExpression: { [field]: { $type: "string" } } });
+}
+orderSchema.index({ "payment.checkAt": 1 }, { partialFilterExpression: { "payment.checkAt": { $type: "date" } } });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 
-export { ORDER_STATUSES, PAYMENT_STATUSES };
+export { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES };
 export default mongoose.model("orders", orderSchema);

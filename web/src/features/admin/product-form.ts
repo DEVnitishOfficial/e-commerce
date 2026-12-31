@@ -22,6 +22,7 @@ export type ProductForm = {
 };
 
 export const NEW_CATEGORY = "new";
+const newCategoryInputs = ["department", "group", "type"] as const;
 export const MAX_PHOTOS = 9;
 export const MAX_SIZES = 30;
 
@@ -60,7 +61,7 @@ const text = (min: number, max: number, missing: string) =>
 
 /** Reads "1499" and "1,499". */
 export const readNumber = (value: string) =>
-  /^\d{1,3}(,?\d{2,3})*$|^\d+$/.test(value.trim()) ? Number(value.replaceAll(",", "")) : undefined;
+  /^\d{1,3}(,\d{2,3})*$|^\d+$/.test(value.trim()) ? Number(value.replaceAll(",", "")) : undefined;
 
 const isPrice = (value: string) => {
   const number = readNumber(value);
@@ -73,7 +74,8 @@ const isQuantity = (value: string) => {
   return number !== undefined && number <= 100_000;
 };
 
-const optionalName = z.string().trim().max(50, "Use at most 50 characters");
+// Only checked for a new category. The inputs are hidden otherwise, and so would be their mistakes.
+const categoryName = z.string().trim();
 
 /** The same rules as in the API, so mistakes show beside their inputs. */
 export const productSchema = z
@@ -83,9 +85,9 @@ export const productSchema = z
     brand: text(1, 100, "Enter the brand"),
     color: text(1, 50, "Enter the colour"),
     category: z.string().min(1, "Choose a category"),
-    department: optionalName,
-    group: optionalName,
-    type: optionalName,
+    department: categoryName,
+    group: categoryName,
+    type: categoryName,
     price: z.string().refine(isPrice, PRICE_HELP),
     salePrice: z.string().refine((value) => !value.trim() || isPrice(value), PRICE_HELP),
     photos: z
@@ -115,8 +117,9 @@ export const productSchema = z
       context.addIssue({ code: "custom", path, message });
 
     if (category === NEW_CATEGORY) {
-      for (const part of ["department", "group", "type"] as const) {
+      for (const part of newCategoryInputs) {
         if (!/[a-z0-9]/i.test(rest[part])) problem([part], "Enter a name with letters or digits");
+        if (rest[part].length > 50) problem([part], "Use at most 50 characters");
       }
     }
     if (isPrice(price) && (readNumber(salePrice) ?? 0) > (readNumber(price) ?? 0)) {
@@ -158,7 +161,7 @@ const parts = {
   description: ["description"],
   brand: ["brand"],
   color: ["color"],
-  category: ["category", "department", "group", "type"],
+  category: ["category", ...newCategoryInputs],
   price: ["price", "salePrice"],
   photos: ["photos"],
   sizes: ["sizes"],
@@ -169,9 +172,13 @@ const asText = (value: ProductForm[keyof ProductForm]) =>
     ? value
     : JSON.stringify(value.map((row) => ("url" in row ? row.url : [row.name, row.quantity])));
 
+const isHiddenInput = (input: keyof ProductForm, { category }: ProductForm) =>
+  category !== NEW_CATEGORY && newCategoryInputs.some((name) => name === input);
+
+/** Leaves out the names of a new category that was typed but not chosen. */
 export const changedInputs = (before: ProductForm, now: ProductForm) =>
   (Object.keys(before) as (keyof ProductForm)[]).filter(
-    (input) => asText(before[input]) !== asText(now[input]),
+    (input) => !isHiddenInput(input, now) && asText(before[input]) !== asText(now[input]),
   );
 
 export type ProductChanges = Partial<ReturnType<typeof toNewProduct>> & {

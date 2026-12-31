@@ -319,6 +319,10 @@ describe("admin changes", () => {
     assert.deepEqual([price, quantity], [1000, 4], "nothing was saved");
 
     const seen = [{ name: "M", quantity: 4 }];
+    await products.updateOne({ _id }, { $push: { sizes: { name: "L", quantity: 3 } } });
+    const twice = await edit(_id, { sizes: [{ name: "M", quantity: 20 }], expectedSizes: [...seen, ...seen] });
+    assert.equal(twice.status, 409, "every size must have been seen");
+    await products.updateOne({ _id }, { $pull: { sizes: { name: "L" } } });
     assert.equal((await edit(_id, { title: "Other title", expectedSizes: sizes })).status, 200, "stock was not touched");
     assert.equal((await edit(_id, { sizes: [{ name: "M", quantity: 20 }], expectedSizes: seen })).body.data.quantity, 20);
     assert.equal((await edit(_id, { expectedSizes: seen })).status, 400, "nothing to change");

@@ -22,6 +22,7 @@ const schema = z.object({
   // Optional: without them the server still runs, but online payment is unavailable.
   RAZORPAY_KEY_ID: optionalText,
   RAZORPAY_SECRET: optionalText,
+  RAZORPAY_WEBHOOK_SECRET: optionalText,
 });
 
 const result = schema.safeParse(process.env);

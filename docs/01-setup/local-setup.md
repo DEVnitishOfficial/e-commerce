@@ -31,7 +31,32 @@ npm --prefix server run seed
 
 To replace all products with the sample catalogue, run `npm --prefix server run seed -- --fresh`. This also deletes every category, order and review in the local database, and empties the bags. Accounts are kept.
 
-`server/.env` is ignored by git. Razorpay keys are optional; without them, payment routes answer 503.
+`server/.env` is ignored by git.
+
+## Online payment (optional)
+
+Without keys, the shop offers only cash on delivery. To pay online:
+
+1. In the Razorpay dashboard, switch on **Test mode** and create an API key.
+2. Put it in `server/.env` as `RAZORPAY_KEY_ID` (starts with `rzp_test_`) and `RAZORPAY_SECRET`, and restart the API.
+
+No real money moves in test mode. These work in the payment window:
+
+| Method | What to use |
+| --- | --- |
+| UPI | `success@razorpay` or `failure@razorpay` |
+| Net banking | Any bank. A demo page asks for success or failure |
+| Card | `4100 2800 0000 1007`, any future date, any CVV. A code with 4 to 10 digits is accepted |
+
+A refund is paid from the money in the Razorpay account, and each payment is reduced by a fee. So the first refund can wait until there is a second payment. The server tries again every 5 minutes.
+
+### The webhook, only for a server on the internet
+
+With it, the shop learns about a payment at once, even when the customer closes the page. Without it, this takes up to 17 minutes. Razorpay cannot reach `localhost`, so it is not needed on your computer.
+
+1. In the Razorpay dashboard, add a webhook with the address `https://<your API>/api/payments/webhook`.
+2. Choose the events `payment.authorized`, `payment.captured`, `refund.processed` and `refund.failed`.
+3. Invent a long secret, enter it there, and put the same one in `RAZORPAY_WEBHOOK_SECRET`.
 
 ## Every day
 

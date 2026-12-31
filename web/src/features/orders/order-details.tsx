@@ -10,12 +10,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { AddressText } from "@/features/addresses/address-text";
 import { ItemLine } from "@/features/bag/item-line";
 import { TotalLines } from "@/features/bag/summary";
+import { PaymentDue } from "@/features/payment/payment-due";
 import { ApiError } from "@/lib/api/client";
-import { formatDate, formatPrice } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { CancelOrder } from "./cancel-order";
 import type { Order } from "./order";
 import { Section, Shipment } from "./order-parts";
+import { paymentText } from "./payment-text";
 import { cannotCancelText, progressText, statusBadge, timeline } from "./progress";
 import { Timeline } from "./timeline";
 import { useOrder } from "./use-order";
@@ -84,7 +86,9 @@ function Details({ order }: { order: Order }) {
           <h1 ref={heading} tabIndex={-1} className="type-h2 outline-none">
             Order {order.orderNumber}
           </h1>
-          <p className="mt-1 text-ink-soft">Placed on {formatDate(order.createdAt)}</p>
+          <p className="mt-1 text-ink-soft">
+            {order.status === "PENDING" ? "Started" : "Placed"} on {formatDate(order.createdAt)}
+          </p>
         </div>
         {order.canCancel && (
           <CancelOrder
@@ -112,6 +116,11 @@ function Details({ order }: { order: Order }) {
             <Badge tone={tone}>{label}</Badge>
             <p className="font-semibold">{progressText(order)}</p>
           </div>
+          {order.status === "PENDING" && (
+            <div className="mb-6">
+              <PaymentDue order={order} />
+            </div>
+          )}
           <Timeline steps={timeline(order)} />
           {order.cancellation?.reason && (
             <p className="text-ink-soft">Reason: {order.cancellation.reason}</p>
@@ -155,13 +164,6 @@ function Details({ order }: { order: Order }) {
     </>
   );
 }
-
-const paymentText = ({ paymentStatus, totalDiscountedPrice }: Order) =>
-  ({
-    PENDING: `Cash on delivery. Please have ${formatPrice(totalDiscountedPrice)} ready for the courier.`,
-    PAID: "Paid in cash on delivery.",
-    CANCELLED: "Nothing to pay. The order was cancelled.",
-  })[paymentStatus];
 
 export const OrderSkeleton = () => (
   <div role="status" className="space-y-5">

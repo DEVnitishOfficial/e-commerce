@@ -1,7 +1,8 @@
 import type { AddressDetails } from "@/features/addresses/address";
 
+/** PENDING is waiting for an online payment. The order is not placed yet. */
 export type OrderStatus =
-  "PLACED" | "CONFIRMED" | "SHIPPED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
+  "PENDING" | "PLACED" | "CONFIRMED" | "SHIPPED" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 
 export type OrderItem = {
   _id: string;
@@ -30,7 +31,17 @@ export type Order = {
   totalDiscountedPrice: number;
   discount: number;
   paymentMethod: PaymentMethod;
-  paymentStatus: "PENDING" | "PAID" | "CANCELLED";
+  /** CANCELLED: nothing was paid, and nothing has to be. */
+  paymentStatus: "PENDING" | "PAID" | "CANCELLED" | "REFUND_PENDING" | "REFUNDED";
+  /** Null for cash on delivery. */
+  payment: {
+    /** The order ends by itself when it is not paid before this. */
+    payBy: string;
+    /** Such as "upi" or "card". */
+    method: string | null;
+    paidAt: string | null;
+    refundedAt: string | null;
+  } | null;
   shipment: {
     courier: string;
     trackingNumber: string;
@@ -39,9 +50,9 @@ export type Order = {
     expectedDelivery: string;
   } | null;
   deliveredAt: string | null;
-  cancellation: { by: "CUSTOMER" | "SHOP"; reason?: string } | null;
+  cancellation: { by: "CUSTOMER" | "SHOP" | "SYSTEM"; reason?: string } | null;
   canCancel: boolean;
   createdAt: string;
 };
 
-export type PaymentMethod = "COD";
+export type PaymentMethod = "ONLINE" | "COD";

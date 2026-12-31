@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
+import mongoose from "mongoose";
 import { TEST_ENV } from "./helpers.js";
 
 const run = (file, env) =>
@@ -17,6 +18,20 @@ describe("startup", () => {
     assert.equal(status, 1);
     assert.match(stderr, /JWT_SECRET: must be at least 32 characters/);
     assert.match(stderr, /MONGO_URI/);
+  });
+
+  it("does not start when a unique index cannot be created", async () => {
+    const connection = await mongoose.createConnection(TEST_ENV.MONGO_URI).asPromise();
+    try {
+      const payment = { paymentId: "pay_1" };
+      await connection.collection("orders").insertMany([{ orderNumber: "TA-1", payment }, { orderNumber: "TA-2", payment }]);
+      const { status, stderr } = run("../src/server.js", { PORT: "0" });
+      assert.equal(status, 1, stderr);
+      assert.match(stderr, /Could not start the server: .*duplicate key/);
+    } finally {
+      await connection.dropDatabase();
+      await connection.close();
+    }
   });
 
   it("refuses to seed a database that is not local", () => {

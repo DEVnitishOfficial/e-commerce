@@ -9,6 +9,7 @@ const TEST_ENV = {
   AUTH_RATE_LIMIT_MAX: "5",
   RAZORPAY_KEY_ID: "",
   RAZORPAY_SECRET: "",
+  RAZORPAY_WEBHOOK_SECRET: "",
 };
 
 // Starts the API on a free port with its own database, which stop() deletes.

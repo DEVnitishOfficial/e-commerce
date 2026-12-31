@@ -14,12 +14,13 @@ import { Section, Shipment } from "@/features/orders/order-parts";
 import { timeline } from "@/features/orders/progress";
 import { Timeline } from "@/features/orders/timeline";
 import { ApiError } from "@/lib/api/client";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { AdminSkeleton } from "./admin-frame";
+import { UpdateFailed } from "./admin-list";
 import { CancelByShop } from "./cancel-by-shop";
 import { NextStep } from "./next-step";
-import { shopBadge, type ShopOrder } from "./shop-order";
+import { shopBadge, shopPaymentText, type ShopOrder } from "./shop-order";
 import { useOrderAction, useShopOrder, type OrderAction } from "./use-shop-orders";
 
 /** One order as the shop sees it: what to do next, and everything needed to do it. */
@@ -30,19 +31,9 @@ export function ShopOrderDetails({ id }: { id: string }) {
     return (
       <>
         {isError && (
-          <div role="alert" className="mb-3 flex flex-wrap items-center gap-4 panel lg:mb-4">
-            <p className="font-medium text-madder">
-              We could not update this page. The order may have changed.
-            </p>
-            <Button
-              size="sm"
-              variant="secondary"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Try again
-            </Button>
-          </div>
+          <UpdateFailed busy={isFetching} retry={refetch} className="mb-3 panel lg:mb-4">
+            We could not update this page. The order may have changed.
+          </UpdateFailed>
         )}
         <Details order={order} />
       </>
@@ -83,6 +74,12 @@ const BackLink = () => (
   </Link>
 );
 
+const cancelledBy = {
+  CUSTOMER: "Cancelled by the customer",
+  SHOP: "Cancelled by the shop",
+  SYSTEM: "Cancelled automatically",
+};
+
 function Details({ order }: { order: ShopOrder }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const { label, tone } = shopBadge[order.status];
@@ -119,7 +116,10 @@ function Details({ order }: { order: ShopOrder }) {
                 <Badge tone={tone}>{label}</Badge>
               </p>
             </div>
-            <p className="mt-1 text-ink-soft">Placed on {formatDateTime(order.createdAt)}</p>
+            <p className="mt-1 text-ink-soft">
+              {order.status === "PENDING" ? "Started" : "Placed"} on{" "}
+              {formatDateTime(order.createdAt)}
+            </p>
           </div>
           {order.canCancel && <CancelByShop order={order} run={run} />}
         </div>
@@ -151,7 +151,13 @@ function Details({ order }: { order: ShopOrder }) {
           </Section>
           <Section id="payment" title="Payment" divided className="pb-0">
             <TotalLines totals={order} />
-            <p className="mt-3 text-ink-soft">{paymentText(order)}</p>
+            <p className="mt-3 text-ink-soft">{shopPaymentText(order)}</p>
+            {order.gatewayPaymentId && (
+              <p className="mt-1 type-small text-ink-soft">
+                Razorpay payment:{" "}
+                <span className="wrap-anywhere select-all">{order.gatewayPaymentId}</span>
+              </p>
+            )}
           </Section>
         </div>
         <div className="panel">
@@ -184,7 +190,7 @@ function Details({ order }: { order: ShopOrder }) {
             <Timeline steps={timeline(order)} />
             {order.cancellation && (
               <p className="text-ink-soft">
-                Cancelled by the {order.cancellation.by === "SHOP" ? "shop" : "customer"}
+                {cancelledBy[order.cancellation.by]}
                 {order.cancellation.reason && `: ${order.cancellation.reason}`}
               </p>
             )}
@@ -194,10 +200,3 @@ function Details({ order }: { order: ShopOrder }) {
     </div>
   );
 }
-
-const paymentText = ({ paymentStatus, totalDiscountedPrice }: ShopOrder) =>
-  ({
-    PENDING: `Cash on delivery. The courier collects ${formatPrice(totalDiscountedPrice)}.`,
-    PAID: `${formatPrice(totalDiscountedPrice)} was collected in cash.`,
-    CANCELLED: "Nothing to collect. The order was cancelled.",
-  })[paymentStatus];

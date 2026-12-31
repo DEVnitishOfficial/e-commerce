@@ -1806,9 +1806,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
-                  "const { data } = pm.response.json();",
-                  "pm.test(\"Shows colours, sizes and categories with counts\", () => { for (const list of [data.colors, data.sizes, data.categories]) { pm.expect(list).to.be.an(\"array\").that.is.not.empty; list.forEach(({ count }) => pm.expect(count).to.be.above(0)); } });",
-                  "pm.test(\"Shows the price range\", () => pm.expect(data.price.min).to.be.at.most(data.price.max));"
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Shows colours, sizes and categories with counts\", () => { for (const list of [result.colors, result.sizes, result.categories]) { pm.expect(list).to.be.an(\"array\").that.is.not.empty; list.forEach(({ count }) => pm.expect(count).to.be.above(0)); } });",
+                  "pm.test(\"Shows the price range\", () => pm.expect(result.price.min).to.be.at.most(result.price.max));"
                 ]
               }
             }
@@ -4817,7 +4817,7 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                   "const { data: result } = pm.response.json();",
-                  "pm.test(\"Counts every status\", () => { pm.expect(result).to.have.all.keys(\"PLACED\", \"CONFIRMED\", \"SHIPPED\", \"OUT_FOR_DELIVERY\", \"DELIVERED\", \"CANCELLED\"); pm.expect(result.PLACED).to.be.at.least(1); });"
+                  "pm.test(\"Counts every status\", () => { pm.expect(result).to.have.all.keys(\"PENDING\", \"PLACED\", \"CONFIRMED\", \"SHIPPED\", \"OUT_FOR_DELIVERY\", \"DELIVERED\", \"CANCELLED\"); pm.expect(result.PLACED).to.be.at.least(1); });"
                 ]
               }
             }
@@ -7032,18 +7032,169 @@
       ]
     },
     {
-      "name": "08 Payment (not ready yet)",
-      "description": "Online payment is switched off until step 7 of the plan. These requests will be replaced then.",
+      "name": "08 Payment",
+      "description": "Needs Razorpay test keys in server/.env. Without them, online payment is not offered and most requests here are skipped.\n\nPaying itself needs Razorpay's window, so it is done on the website: http://localhost:3001/checkout",
       "item": [
         {
-          "name": "Create a payment",
+          "name": "Empty the cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add two to the cart",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"{{productId}}\",\n  \"size\": \"M\",\n  \"quantity\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/add",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "add"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Is online payment offered?",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.collectionVariables.set(\"expectedTotal\", result.totalDiscountedPrice);",
+                  "pm.collectionVariables.set(\"onlineReady\", result.paymentMethods.includes(\"ONLINE\") ? \"yes\" : \"no\");",
+                  "pm.test(\"Cash is always offered\", () => pm.expect(result.paymentMethods).to.include(\"COD\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/checkout/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "checkout",
+                "preview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Place an online order",
           "event": [
             {
               "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.collectionVariables.get(\"orderId\")) pm.collectionVariables.set(\"orderId\", \"507f1f77bcf86cd799439011\");"
+                  "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
                 ]
               }
             },
@@ -7052,7 +7203,77 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 503\", () => pm.response.to.have.status(503));"
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.collectionVariables.set(\"onlineOrderId\", result._id);",
+                  "pm.test(\"It waits for the payment\", () => { pm.expect(result.status).to.eql(\"PENDING\"); pm.expect(result.paymentStatus).to.eql(\"PENDING\"); });",
+                  "pm.test(\"It says until when\", () => pm.expect(Date.parse(result.payment.payBy)).to.be.above(Date.now()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"addressId\": \"{{addressId}}\",\n  \"paymentMethod\": \"ONLINE\",\n  \"expectedTotal\": {{expectedTotal}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Prepare the payment",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.collectionVariables.set(\"gatewayOrderId\", result.checkout.gatewayOrderId);",
+                  "pm.test(\"The discounted price, in paise\", () => pm.expect(result.checkout.amount).to.eql(pm.collectionVariables.get(\"expectedTotal\") * 100));",
+                  "pm.test(\"Only a test key\", () => pm.expect(result.checkout.keyId).to.match(/^rzp_test_/));"
                 ]
               }
             }
@@ -7071,28 +7292,408 @@
               ]
             },
             "url": {
-              "raw": "{{baseUrl}}/api/payments/{{orderId}}",
+              "raw": "{{baseUrl}}/api/payments/{{onlineOrderId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "payments",
-                "{{orderId}}"
+                "{{onlineOrderId}}"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "Update a payment",
+          "name": "Preparing it again gives the same payment",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status is 503\", () => pm.response.to.have.status(503));"
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Same Razorpay order\", () => pm.expect(result.checkout.gatewayOrderId).to.eql(pm.collectionVariables.get(\"gatewayOrderId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/{{onlineOrderId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "{{onlineOrderId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Should be refused",
+          "item": [
+            {
+              "name": "Paying for another customer's order",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{otherToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/payments/{{onlineOrderId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments",
+                    "{{onlineOrderId}}"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "A made-up signature",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 400\", () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{customerToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"orderId\": \"{{onlineOrderId}}\",\n  \"paymentId\": \"pay_MadeUp12345\",\n  \"signature\": \"0000000000000000000000000000000000000000000000000000000000000000\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/payments/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments",
+                    "verify"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "The shop confirms before it is paid",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 409\", () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "PUT",
+                "header": [],
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{adminToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/admin/orders/{{onlineOrderId}}/confirmed",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "admin",
+                    "orders",
+                    "{{onlineOrderId}}",
+                    "confirmed"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Paying without a login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Status is 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/payments/507f1f77bcf86cd799439011",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments",
+                    "507f1f77bcf86cd799439011"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "A webhook that Razorpay did not sign",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Refused: 400, or 503 when no webhook is set up\", () => pm.expect(pm.response.code).to.be.oneOf([400, 503]));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Razorpay-Signature",
+                    "value": "0000000000000000000000000000000000000000000000000000000000000000"
+                  }
+                ],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"event\": \"payment.captured\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/payments/webhook",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "payments",
+                    "webhook"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Cancel the unpaid order",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Nothing to refund\", () => { pm.expect(result.status).to.eql(\"CANCELLED\"); pm.expect(result.paymentStatus).to.eql(\"CANCELLED\"); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{onlineOrderId}}/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{onlineOrderId}}",
+                "cancel"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The items are back in the bag",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get(\"onlineReady\") !== \"yes\") pm.execution.skipRequest();"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Both are back\", () => pm.expect(result.totalItems).to.eql(2));"
                 ]
               }
             }
@@ -7111,13 +7712,13 @@
               ]
             },
             "url": {
-              "raw": "{{baseUrl}}/api/payments",
+              "raw": "{{baseUrl}}/api/cart",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "payments"
+                "cart"
               ]
             }
           },
