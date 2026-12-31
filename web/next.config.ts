@@ -1,6 +1,44 @@
 import type { NextConfig } from "next";
 
+const isDevelopment = process.env.NODE_ENV === "development";
+const isHttps = process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? false;
+const api = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").origin;
+
+/**
+ * What the browser may load. Even if somebody gets code into a page, it cannot send anything to their server.
+ * "unsafe-inline" is needed because Next.js writes small scripts into pages that are made in advance, and a
+ * code for each visit would mean that no page can be made in advance.
+ */
+const contentSecurityPolicy = Object.entries({
+  "default-src": ["'self'"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    "https://checkout.razorpay.com",
+    ...(isDevelopment ? ["'unsafe-eval'"] : []),
+  ],
+  "style-src": ["'self'", "'unsafe-inline'"],
+  // The shop can use photos from any address.
+  "img-src": ["'self'", "data:", "blob:", "https:"],
+  "connect-src": [
+    "'self'",
+    api,
+    "https://api.razorpay.com",
+    "https://lumberjack.razorpay.com",
+    ...(isDevelopment ? ["ws:"] : []),
+  ],
+  "frame-src": ["https://api.razorpay.com", "https://checkout.razorpay.com"],
+  "form-action": ["'self'", "https://api.razorpay.com"],
+  "object-src": ["'none'"],
+  "base-uri": ["'self'"],
+  "frame-ancestors": ["'none'"],
+})
+  .map(([name, values]) => [name, ...values].join(" "))
+  .join("; ");
+
 const nextConfig: NextConfig = {
+  // The browser tests build their own copy, so they never disturb this one.
+  distDir: process.env.NEXT_DIST_DIR ?? ".next",
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
@@ -14,6 +52,8 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
+          ...(isHttps ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },

@@ -21,6 +21,7 @@ export const metadata: Metadata = {
   title: { default: `${site.name} | Clothing and accessories`, template: `%s | ${site.name}` },
   description: site.description,
   openGraph: { siteName: site.name, type: "website", locale: "en_IN" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#1d1f63" };

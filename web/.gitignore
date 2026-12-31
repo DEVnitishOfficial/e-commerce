@@ -14,7 +14,11 @@
 /coverage
 
 # next.js
-/.next/
+/.next*/
+
+# browser tests
+/test-results/
+/playwright-report/
 /out/
 
 # production
