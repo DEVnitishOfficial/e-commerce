@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "../../lib/zod-setup.ts";
 
 export const reviewSchema = z.object({
   rating: z.number({ error: "Choose the number of stars" }).int().min(1).max(5),

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "../../lib/zod-setup.ts";
 import type { ProductSize } from "../catalog/types.ts";
 import type { ShopProduct } from "./shop-product.ts";
 
