@@ -1,11 +1,20 @@
 import { z } from "zod";
-import { objectId } from "./common.js";
+import { objectId, paginationSchema } from "./common.js";
 
-const ratingSchema = z.object({
-  productId: objectId,
-  rating: z.number().int("must be a whole number").min(1, "must be from 1 to 5").max(5, "must be from 1 to 5"),
+const rating = z.number().int("must be a whole number").min(1, "must be from 1 to 5").max(5, "must be from 1 to 5");
+const review = z
+  .string()
+  .trim()
+  .min(3, "must be at least 3 characters")
+  .max(2000, "must be at most 2000 characters");
+
+const ratingSchema = z.object({ productId: objectId, rating });
+const reviewSchema = z.object({ productId: objectId, review });
+// "review: null" removes the text. It must be sent, so the text cannot be removed by accident.
+const ownReviewSchema = z.object({ rating, review: review.nullable() });
+const productParams = z.object({ productId: objectId });
+const reviewListQuery = paginationSchema.extend({
+  rating: z.coerce.number().int().min(1).max(5).optional(),
 });
 
-const reviewSchema = z.object({ productId: objectId, review: z.string().trim().min(3).max(2000) });
-
-export { ratingSchema, reviewSchema };
+export { ratingSchema, reviewSchema, ownReviewSchema, productParams, reviewListQuery };

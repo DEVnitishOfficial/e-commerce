@@ -44,6 +44,8 @@ const newCustomer = async (firstName = "Asha") => {
     email,
     rate: (product, rating) => post("/api/ratings/create", { productId: product._id, rating }),
     review: (product, review) => post("/api/reviews/create", { productId: product._id, review }),
+    mine: (product) => api("GET", `/api/reviews/mine/${product._id}`, { token }),
+    save: (product, body) => api("PUT", `/api/reviews/mine/${product._id}`, { token, body }),
     remove: (id) => api("DELETE", `/api/reviews/${id}`, { token }),
   };
 };
@@ -193,5 +195,75 @@ describe("reviews", () => {
     const second = await writer.review(product, "Rude words");
     assert.equal(second.status, 201);
     assert.equal((await admin.remove(second.body.data._id)).status, 200);
+  });
+});
+
+describe("the customer's own review", () => {
+  it("says whether the customer may write, and what they wrote", async () => {
+    const product = await newProduct();
+    const [visitor, buyer] = [await newCustomer(), await newBuyer(product)];
+    assert.deepEqual((await visitor.mine(product)).body.data, { canReview: false, rating: null, review: null });
+    assert.deepEqual((await buyer.mine(product)).body.data, { canReview: true, rating: null, review: null });
+    await buyer.save(product, { rating: 4, review: "  Soft  " });
+    assert.deepEqual((await buyer.mine(product)).body.data, { canReview: true, rating: 4, review: "Soft" });
+    assert.equal((await visitor.mine(product)).body.data.rating, null, "never another customer's");
+    assert.equal((await visitor.save(product, { rating: 1, review: null })).status, 403);
+    assert.equal((await summary(product)).ratingCount, 1);
+  });
+
+  it("saves the rating and the text together, and can remove the text", async () => {
+    const product = await newProduct();
+    const buyer = await newBuyer(product);
+    assert.equal((await buyer.save(product, { rating: 5, review: "x" })).status, 400);
+    assert.equal((await summary(product)).ratingCount, 0, "not half saved");
+
+    await buyer.save(product, { rating: 5, review: "Lovely" });
+    await buyer.save(product, { rating: 2, review: "Shrank in the wash" });
+    const [listed] = (await reviews(product)).content;
+    assert.deepEqual([listed.rating, listed.review], [2, "Shrank in the wash"]);
+    assert.deepEqual([(await summary(product)).averageRating, (await reviews(product)).totalItems], [2, 1]);
+
+    const { data } = (await buyer.save(product, { rating: 3, review: null })).body;
+    assert.deepEqual(data, { canReview: true, rating: 3, review: null });
+    assert.equal((await reviews(product)).totalItems, 0);
+    const { ratingTotal, ratingCount } = await model("products").findById(product._id);
+    assert.deepEqual([ratingTotal, ratingCount], [3, 1]);
+  });
+
+  it("counts two clicks at the same moment once", async () => {
+    const product = await newProduct();
+    const buyer = await newBuyer(product);
+    const both = await Promise.all([1, 2].map(() => buyer.save(product, { rating: 4, review: "Good" })));
+    assert.deepEqual(both.map(({ status }) => status), [200, 200]);
+    const { ratingTotal, ratingCount } = await model("products").findById(product._id);
+    assert.deepEqual([ratingTotal, ratingCount], [4, 1]);
+  });
+
+  it("needs a login, a product and complete input", async () => {
+    const product = await newProduct();
+    const buyer = await newBuyer(product);
+    for (const method of ["GET", "PUT"]) {
+      assert.equal((await api(method, `/api/reviews/mine/${product._id}`)).status, 401);
+    }
+    assert.equal((await buyer.mine({ _id: MISSING_ID })).status, 404);
+    assert.equal((await buyer.mine({ _id: "bad" })).status, 400);
+    for (const body of [{}, { rating: 4 }, { review: "Good" }, { rating: 6, review: null }, { rating: "4", review: null }]) {
+      assert.equal((await buyer.save(product, body)).status, 400, JSON.stringify(body));
+    }
+  });
+});
+
+describe("reviews with one number of stars", () => {
+  it("lists and counts only those", async () => {
+    const product = await newProduct();
+    for (const rating of [5, 5, 1]) {
+      await (await newBuyer(product)).save(product, { rating, review: `Gave ${rating}` });
+    }
+    const five = await reviews(product, "rating=5");
+    assert.deepEqual([five.totalItems, five.content.every(({ rating }) => rating === 5)], [2, true]);
+    assert.equal((await reviews(product, "rating=3")).totalItems, 0);
+    for (const rating of ["0", "6", "x"]) {
+      assert.equal((await api("GET", `/api/reviews/product/${product._id}?rating=${rating}`)).status, 400);
+    }
   });
 });

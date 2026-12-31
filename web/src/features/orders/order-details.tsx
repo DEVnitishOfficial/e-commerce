@@ -134,6 +134,14 @@ function Details({ order }: { order: Order }) {
                   href={routes.product(item.product)}
                   total={item.unitDiscountedPrice * item.quantity}
                 />
+                {order.status === "DELIVERED" && (
+                  <Link
+                    href={routes.reviews(item.product)}
+                    className="ml-20 inline-flex min-h-11 items-center link-stitch"
+                  >
+                    Rate and review<span className="sr-only"> {item.title}</span>
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

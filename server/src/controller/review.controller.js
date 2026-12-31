@@ -1,7 +1,9 @@
 import {
   deleteReview,
+  getOwnReview,
   getRatingSummary,
   listReviews,
+  saveOwnReview,
   saveRating,
   saveReview,
 } from "../services/review.service.js";
@@ -22,6 +24,17 @@ const createReviews = asyncHandler(async (req, res) => {
   sendSuccess(res, { status: isNew ? 201 : 200, message: isNew ? "Review added" : "Review updated", data: review });
 });
 
+const getMyReview = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Your review fetched", data: await getOwnReview(req.user._id, req.params.productId) });
+});
+
+const saveMyReview = asyncHandler(async (req, res) => {
+  sendSuccess(res, {
+    message: "Your review is saved",
+    data: await saveOwnReview(req.user._id, req.params.productId, req.body),
+  });
+});
+
 const getAllReviews = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Reviews fetched", data: await listReviews(req.params.productId, req.query) });
 });
@@ -31,4 +44,4 @@ const removeReview = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Review deleted" });
 });
 
-export { createRatings, getProductsRatings, createReviews, getAllReviews, removeReview };
+export { createRatings, getProductsRatings, createReviews, getMyReview, saveMyReview, getAllReviews, removeReview };

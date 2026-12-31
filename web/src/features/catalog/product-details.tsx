@@ -1,9 +1,12 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { HashTarget } from "@/components/ui/hash-target";
 import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getReviews } from "@/features/reviews/api";
+import { Reviews, ReviewsSkeleton } from "@/features/reviews/reviews";
 import { promises } from "@/lib/promises";
 import { routes } from "@/lib/routes";
 import { sizeLabel } from "@/lib/stock";
@@ -52,7 +55,14 @@ export async function ProductDetails({ id }: { id: string }) {
             <div>
               <p className="type-small font-semibold text-ink-soft">{product.brand}</p>
               <h1 className="mt-1 type-h2 wrap-anywhere">{product.title}</h1>
-              <Rating average={product.averageRating} count={product.ratingCount} />
+              {product.ratingCount > 0 && (
+                <a
+                  href="#reviews"
+                  className="-my-1 inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                >
+                  <Rating average={product.averageRating} count={product.ratingCount} />
+                </a>
+              )}
               <Price
                 price={product.price}
                 discountedPrice={product.discountedPrice}
@@ -90,6 +100,15 @@ export async function ProductDetails({ id }: { id: string }) {
             </section>
           </div>
         </div>
+        <section id="reviews" aria-labelledby="reviews-title" className="panel">
+          <HashTarget id="reviews" />
+          <h2 id="reviews-title" className="mb-4 type-h2">
+            Ratings and reviews
+          </h2>
+          <Suspense fallback={<ReviewsSkeleton />}>
+            <ProductReviews id={product._id} />
+          </Suspense>
+        </section>
         <Suspense
           fallback={
             <div className="panel">
@@ -103,6 +122,13 @@ export async function ProductDetails({ id }: { id: string }) {
       <PurchaseBar />
     </PurchaseProvider>
   );
+}
+
+async function ProductReviews({ id }: { id: string }) {
+  // The product can be bought without its reviews, so the page must work without them.
+  const reviews = await getReviews(id).catch(() => null);
+  if (!reviews) return <p>We could not load the reviews. Please try again in a minute.</p>;
+  return <Reviews productId={id} {...reviews} />;
 }
 
 const ENOUGH = 6;

@@ -115,12 +115,15 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `Button` | `primary`, `secondary`, `quiet`, `danger`, and `accent` for indigo backgrounds. `loading` also blocks a second click |
 | `Field` | Label, hint and error are connected for screen readers. Optional fields say so |
 | `SelectField` | A choice from a fixed list, with the same label, hint and error as `Field` |
+| `TextAreaField` | Longer text, with the same label, hint and error as `Field` |
 | `PasswordField` | A `Field` with Show and Hide |
 | `FormAlert` | A problem with the whole form, above the first field. Problems with one field go beside that field |
 | `ConfirmDialog` | Asks before something that cannot be undone. The button names the action, such as "Delete address". It can hold a question, such as the reason for cancelling. Where undoing is possible, offer "Undo" instead and do not ask |
 | `Badge` | Status and offers |
 | `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
-| `Rating` | Hidden until there is a rating |
+| `Rating` | Hidden until there is a rating. On the product page it leads to the reviews |
+| `StarRow` | Five stars filled up to a rating, also in parts |
+| `StarPicker` | Choosing one to five stars. A radio group, with a word for each choice |
 | `Message` | Empty, missing and error states, always with a next step where one exists |
 | `Skeleton` | Same shape as what is loading, so the page does not jump |
 | `SmartImage` | Replaces a photo that fails to load |

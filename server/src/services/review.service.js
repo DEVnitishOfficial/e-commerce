@@ -6,49 +6,76 @@ import AppError from "../utils/AppError.js";
 import { averageOf, findProductById } from "./product.service.js";
 
 // Only real buyers may give an opinion. This keeps out most fake reviews.
+const hasReceived = async (userId, productId) =>
+  Boolean(await Order.exists({ user: userId, status: "DELIVERED", "items.product": productId }));
+
 const checkBuyer = async (userId, productId) => {
   await findProductById(productId);
-  if (!(await Order.exists({ user: userId, status: "DELIVERED", "items.product": productId }))) {
+  if (!(await hasReceived(userId, productId))) {
     throw new AppError(403, "You can rate and review this product after it has been delivered to you");
   }
 };
 
-// Saves the customer's rating. Rating again replaces the earlier one.
-const saveRating = async (userId, { productId, rating }) => {
+// Saves a rating, a text or both. What is not given stays as it was, and a null text is removed.
+// The transaction makes a second click at the same moment wait and update, instead of failing.
+const save = async (userId, productId, { rating, review }) => {
   await checkBuyer(userId, productId);
 
   return mongoose.connection.transaction(async (session) => {
     const before = await Review.findOneAndUpdate(
       { user: userId, product: productId },
-      { rating },
+      {
+        $set: { ...(rating && { rating }), ...(review && { review, reviewedAt: new Date() }) },
+        ...(review === null && { $unset: { review: 1, reviewedAt: 1 } }),
+      },
       { upsert: true, returnDocument: "before", session }
     );
-    const isNew = !before?.rating;
-    // The product keeps the sum and the count, so product lists can show ratings without extra queries.
-    await Product.updateOne(
-      { _id: productId },
-      { $inc: { ratingTotal: rating - (before?.rating ?? 0), ratingCount: isNew ? 1 : 0 } },
-      { session }
-    );
-    return { isNew, rating: { product: productId, rating } };
-  });
-};
-
-const saveReview = async (userId, { productId, review }) => {
-  await checkBuyer(userId, productId);
-
-  // The transaction makes a second click at the same moment wait and update, instead of failing.
-  return mongoose.connection.transaction(async (session) => {
-    const before = await Review.findOneAndUpdate(
-      { user: userId, product: productId },
-      { review, reviewedAt: new Date() },
-      { upsert: true, returnDocument: "before", session }
-    );
+    if (rating) {
+      // The product keeps the sum and the count, so product lists can show ratings without extra queries.
+      await Product.updateOne(
+        { _id: productId },
+        { $inc: { ratingTotal: rating - (before?.rating ?? 0), ratingCount: before?.rating ? 0 : 1 } },
+        { session }
+      );
+    }
     const saved = await Review.findOne({ user: userId, product: productId })
       .populate("user", "firstName lastName")
       .session(session);
-    return { isNew: !before?.review, review: toPublicReview(saved) };
+    return { before, saved };
   });
+};
+
+// Rating again replaces the earlier one.
+const saveRating = async (userId, { productId, rating }) => {
+  const { before } = await save(userId, productId, { rating });
+  return { isNew: !before?.rating, rating: { product: productId, rating } };
+};
+
+const saveReview = async (userId, { productId, review }) => {
+  const { before, saved } = await save(userId, productId, { review });
+  return { isNew: !before?.review, review: toPublicReview(saved) };
+};
+
+const toOwnReview = (canReview, saved) => ({
+  canReview,
+  rating: saved?.rating ?? null,
+  review: saved?.review ?? null,
+});
+
+// What the customer wrote about a product, and whether they may write at all.
+const getOwnReview = async (userId, productId) => {
+  await findProductById(productId);
+  const [canReview, saved] = await Promise.all([
+    hasReceived(userId, productId),
+    Review.findOne({ user: userId, product: productId }).lean(),
+  ]);
+  return toOwnReview(canReview, saved);
+};
+
+// The rating and the text together, so a form can never save only half of itself.
+const saveOwnReview = async (userId, productId, { rating, review }) => {
+  const { saved } = await save(userId, productId, { rating, review });
+  return toOwnReview(true, saved);
 };
 
 // Reviews are public, so only the first name and one initial are shown, such as "Asha R."
@@ -60,9 +87,9 @@ const toPublicReview = ({ _id, user, rating, review, reviewedAt }) => ({
   reviewedAt,
 });
 
-const listReviews = async (productId, { pageNumber, pageSize }) => {
+const listReviews = async (productId, { pageNumber, pageSize, rating }) => {
   await findProductById(productId);
-  const filter = { product: productId, review: { $type: "string" } };
+  const filter = { product: productId, review: { $type: "string" }, ...(rating && { rating }) };
   const [reviews, totalItems] = await Promise.all([
     Review.find(filter)
       .sort({ reviewedAt: -1, _id: -1 })
@@ -107,4 +134,12 @@ const deleteReview = async (user, reviewId) => {
   if (!modifiedCount) throw new AppError(404, "Review not found");
 };
 
-export { saveRating, saveReview, listReviews, getRatingSummary, deleteReview };
+export {
+  saveRating,
+  saveReview,
+  getOwnReview,
+  saveOwnReview,
+  listReviews,
+  getRatingSummary,
+  deleteReview,
+};
