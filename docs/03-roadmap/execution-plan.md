@@ -162,6 +162,8 @@ Also included: a startup check that all unique database indexes exist, refunds f
 | PUT | `/api/admin/orders/:orderId/out-for-delivery` | Admin | New |
 | PUT | `/api/admin/orders/:orderId/deliver` | Admin | Save delivery date; mark cash as collected |
 | PUT | `/api/admin/orders/:orderId/cancel` | Admin | Rebuild; needs a reason, returns stock. Refunds come with step 7 |
+| GET | `/api/admin/orders/counts` | Admin | Added in step 18: how many orders are in each status |
+| GET | `/api/admin/orders/:orderId` | Admin | Added in step 18: one order as the shop sees it |
 | DELETE | `/api/admin/orders/:orderId/delete` | Admin | Only cancelled, never-paid orders |
 
 An order can only move forward along this path:

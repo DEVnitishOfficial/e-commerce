@@ -58,4 +58,14 @@ export const routes = {
     return query ? `/account/orders?${query}` : "/account/orders";
   },
   order: (id: string) => `/account/orders/${id}`,
+  /** "show" is one of the groups in features/admin/shop-order.ts. */
+  adminOrders: ({ show = "all", search = "", page = 1 } = {}) => {
+    const params = new URLSearchParams();
+    if (show !== "all") params.set("show", show);
+    if (search) params.set("search", search);
+    if (page > 1) params.set("page", String(page));
+    const query = String(params);
+    return query ? `/admin/orders?${query}` : "/admin/orders";
+  },
+  adminOrder: (id: string) => `/admin/orders/${id}`,
 } as const;

@@ -46,6 +46,7 @@ const links = [
   { label: "My addresses", href: routes.addresses },
   { label: "Password", href: routes.password },
 ];
+const adminLink = { label: "Shop admin", href: routes.adminOrders() };
 const item =
   "flex min-h-11 w-full cursor-pointer items-center rounded-sm px-3 text-left hover:bg-mist";
 
@@ -75,7 +76,7 @@ function CustomerMenu({ user }: { user: User }) {
             <p className="truncate type-small text-ink-soft">{user.email}</p>
           </div>
           <ul className="border-b border-line py-1">
-            {links.map(({ label, href }) => (
+            {[...links, ...(user.role === "ADMIN" ? [adminLink] : [])].map(({ label, href }) => (
               <li key={href}>
                 <Popover.Close asChild>
                   <Link href={href} className={item}>

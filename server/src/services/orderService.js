@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
 import ClosedRequest from "../models/closedRequest.model.js";
 import { nextNumber } from "../models/counter.model.js";
-import Order from "../models/order.model.js";
+import Order, { ORDER_STATUSES } from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
@@ -219,6 +219,20 @@ const getAllOrders = async ({ status, paymentStatus, orderId, orderNumber, email
   return listOrders(filter, page, toAdminOrder, { path: "user", select: CUSTOMER_FIELDS });
 };
 
+// As the shop sees it, also when the admin placed the order themself.
+const findOrderForShop = async (orderId) => {
+  const order = await Order.findById(orderId);
+  if (!order) throw new AppError(404, "Order not found");
+  return toAdminOrder(await populateCustomer(order));
+};
+
+// Such as { PLACED: 3, CONFIRMED: 0, ... }, so the shop sees what is waiting.
+const countOrders = async () => {
+  const groups = await Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]);
+  const counts = Object.fromEntries(groups.map(({ _id, count }) => [_id, count]));
+  return Object.fromEntries(ORDER_STATUSES.map((status) => [status, counts[status] ?? 0]));
+};
+
 // Changes the status only if the order still has one of the allowed statuses at that moment.
 const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, session = null }) => {
   const order = await Order.findOneAndUpdate(
@@ -304,6 +318,8 @@ export {
   findOrderById,
   userOrderHistory,
   getAllOrders,
+  findOrderForShop,
+  countOrders,
   cancelOwnOrder,
   cancelByShop,
   confirmOrder,

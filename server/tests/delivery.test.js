@@ -176,6 +176,37 @@ describe("admin order list", () => {
     assert.equal((await list(email)).content[0].customer.firstName, "other");
   });
 
+  it("counts the orders in every status", async () => {
+    const counts = async () => (await admin.call("GET", "/api/admin/orders/counts")).body.data;
+    const before = await counts();
+    assert.deepEqual(Object.keys(before), [
+      "PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED",
+    ]);
+    await newOrder();
+    await advance(await newOrder(), 2);
+    assert.deepEqual(await counts(), { ...before, PLACED: before.PLACED + 1, SHIPPED: before.SHIPPED + 1 });
+  });
+
+  it("shows one order as the shop sees it, also the admin's own", async () => {
+    const id = await newOrder(admin);
+    await advance(id, 2);
+    const asShop = (await admin.call("GET", `/api/admin/orders/${id}`)).body.data;
+    assert.deepEqual([asShop.nextStatus, asShop.canCancel], ["OUT_FOR_DELIVERY", true]);
+    assert.equal(asShop.customer.email, "admin@example.com");
+    assert.equal(asShop.customer.password, undefined);
+    assert.equal((await admin.call("GET", `/api/orders/${id}`)).body.data.canCancel, false);
+    assert.equal((await admin.call("GET", "/api/admin/orders/507f1f77bcf86cd799439011")).status, 404);
+    assert.equal((await admin.call("GET", "/api/admin/orders/nonsense")).status, 400);
+  });
+
+  it("is closed to customers", async () => {
+    const id = await newOrder();
+    for (const path of ["", "/counts", `/${id}`]) {
+      assert.equal((await customer.call("GET", `/api/admin/orders${path}`)).status, 403, path);
+      assert.equal((await api("GET", `/api/admin/orders${path}`)).status, 401, path);
+    }
+  });
+
   it("uses Indian days for dates", async () => {
     const id = await newOrder();
     // 20:00 UTC on 9 March is 01:30 on 10 March in India.

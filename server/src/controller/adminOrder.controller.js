@@ -1,8 +1,10 @@
 import {
   cancelByShop,
   confirmOrder,
+  countOrders,
   deleteOrder,
   deliverOrder,
+  findOrderForShop,
   getAllOrders,
   sendOutForDelivery,
   shipOrder,
@@ -12,6 +14,14 @@ import sendSuccess from "../utils/sendSuccess.js";
 
 const getAllOrder = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Orders fetched", data: await getAllOrders(req.query) });
+});
+
+const getOrderCounts = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Orders counted", data: await countOrders() });
+});
+
+const getOrder = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Order fetched", data: await findOrderForShop(req.params.orderId) });
 });
 
 const confirmOrders = asyncHandler(async (req, res) => {
@@ -44,6 +54,8 @@ const deleteOrders = asyncHandler(async (req, res) => {
 
 export {
   getAllOrder,
+  getOrderCounts,
+  getOrder,
   confirmOrders,
   shipOrders,
   outForDeliveryOrders,

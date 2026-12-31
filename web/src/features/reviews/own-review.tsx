@@ -15,7 +15,7 @@ import type { OwnReview as Own } from "./review";
 import { reviewSchema } from "./schema";
 import { StarPicker } from "./star-picker";
 import { StarRow } from "./star-row";
-import { useOwnReview, useSaveReview } from "./use-reviews";
+import { useOwnReview, useRefreshReviews, useSaveReview } from "./use-reviews";
 
 /** The customer's own review, or how to write one. */
 export function OwnReview({ productId }: { productId: string }) {
@@ -65,6 +65,7 @@ type EditorProps = { user: User; own: Own; productId: string };
 function Editor({ user, own, productId }: EditorProps) {
   const [isOpen, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const refresh = useRefreshReviews(productId);
   const opener = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef(false);
 
@@ -89,6 +90,11 @@ function Editor({ user, own, productId }: EditorProps) {
     setSaved(isSaved);
     setOpen(false);
   };
+  const finish = async () => {
+    // The review is saved. If only this fails, the page offers to try it again.
+    await refresh.mutateAsync().catch(() => undefined);
+    close(true);
+  };
   const open = () => {
     setSaved(false);
     setOpen(true);
@@ -97,7 +103,13 @@ function Editor({ user, own, productId }: EditorProps) {
   return (
     <div>
       {isOpen ? (
-        <ReviewForm user={user} own={own} productId={productId} onClose={close} />
+        <ReviewForm
+          user={user}
+          own={own}
+          productId={productId}
+          onSaved={finish}
+          onCancel={() => close(false)}
+        />
       ) : own.rating || own.review ? (
         <div className="rounded-md bg-mist p-4">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -119,13 +131,26 @@ function Editor({ user, own, productId }: EditorProps) {
       <p role="status" className="type-small font-semibold text-leaf not-empty:mt-2">
         {saved && "Thank you. Your review is saved."}
       </p>
+      {saved && refresh.isError && (
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="type-small">This page does not show it everywhere yet.</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            loading={refresh.isPending}
+            onClick={() => refresh.mutate()}
+          >
+            Update the page
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
 
-type ReviewFormProps = EditorProps & { onClose: (isSaved: boolean) => void };
+type ReviewFormProps = EditorProps & { onSaved: () => Promise<void>; onCancel: () => void };
 
-function ReviewForm({ user, own, productId, onClose }: ReviewFormProps) {
+function ReviewForm({ user, own, productId, onSaved, onCancel }: ReviewFormProps) {
   const save = useSaveReview(productId);
   const form = useForm({
     resolver: zodResolver(reviewSchema),
@@ -139,7 +164,7 @@ function ReviewForm({ user, own, productId, onClose }: ReviewFormProps) {
   const submit = form.handleSubmit(async (body) => {
     try {
       await save.mutateAsync(body);
-      onClose(true);
+      await onSaved();
     } catch (error) {
       showApiError(form, error);
     }
@@ -164,7 +189,8 @@ function ReviewForm({ user, own, productId, onClose }: ReviewFormProps) {
           <StarPicker
             ref={field.ref}
             value={field.value}
-            onChange={field.onChange}
+            // What is on its way to the shop must stay what is shown.
+            onChange={(stars) => !isSubmitting && field.onChange(stars)}
             error={errors.rating?.message}
           />
         )}
@@ -182,12 +208,7 @@ function ReviewForm({ user, own, productId, onClose }: ReviewFormProps) {
         <Button type="submit" loading={isSubmitting}>
           Save review
         </Button>
-        <Button
-          variant="quiet"
-          className="px-3"
-          disabled={isSubmitting}
-          onClick={() => onClose(false)}
-        >
+        <Button variant="quiet" className="px-3" disabled={isSubmitting} onClick={onCancel}>
           Cancel
         </Button>
       </div>

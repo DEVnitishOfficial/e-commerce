@@ -118,7 +118,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `TextAreaField` | Longer text, with the same label, hint and error as `Field` |
 | `PasswordField` | A `Field` with Show and Hide |
 | `FormAlert` | A problem with the whole form, above the first field. Problems with one field go beside that field |
-| `ConfirmDialog` | Asks before something that cannot be undone. The button names the action, such as "Delete address". It can hold a question, such as the reason for cancelling. Where undoing is possible, offer "Undo" instead and do not ask |
+| `ConfirmDialog` | Asks before something that cannot be undone. The button names the action, such as "Delete address". It can hold a question, such as the reason for cancelling. Where undoing is possible, offer "Undo" instead and do not ask. Its button is red, or `primary` when the answer finishes something well, such as a delivery |
 | `Badge` | Status and offers |
 | `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
 | `Rating` | Hidden until there is a rating. On the product page it leads to the reviews |
@@ -139,6 +139,8 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `AuthPage` | Log in and sign up: the form, and beside it a photo on wide screens |
 | `AccountMenu` | In the header: "Log in" for visitors, a panel for customers |
 | `AccountFrame` | Every account page: name, links and log out beside the content. Sends visitors to log in |
+| `AdminFrame` | Every admin page. Customers read that it is for staff |
+| `NextStep` | On the shop's order page: the one thing that can happen now, with what to check before it |
 | `BagLink` | The bag in the header, with the number of items |
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
 | `BagItemRow` | One item: photo, notices, quantity, remove. The quantity is a normal select, because one choice is one request and phones show their own list |
