@@ -140,7 +140,9 @@ describe("security headers, origins and limits", () => {
 
   it("reports payment as unavailable without keys", async () => {
     const body = { addressId: MISSING_ID, paymentMethod: "ONLINE", expectedTotal: 0 };
-    assertError(await api("POST", "/api/orders", { token: customer, body }), 409);
+    const response = await api("POST", "/api/orders", { token: customer, body });
+    assertError(response, 409);
+    assert.match(response.body.message, /Online payment is not available/);
     assertError(await api("POST", "/api/payments/webhook", { body: {} }), 503);
   });
 

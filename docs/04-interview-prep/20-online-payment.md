@@ -39,7 +39,9 @@ A test pays for a cheap order and tries to use that payment for an expensive one
 
 Authorized means the bank holds the money for us. Captured means we take it. If nobody captures, the money goes back by itself.
 
-With automatic capture, a late payment for an order that already ended is taken, and we must refund it. We only capture while the order is still waiting. So money for a dead order is never taken, even when our server is down at that moment.
+With automatic capture, a late payment for an order that already ended is taken, and we must refund it. We only capture while the order is still waiting. So money for a dead order is normally never taken, even when our server is down at that moment.
+
+One gap stays: the customer cancels while our capture request is on its way. Then the money was taken for a cancelled order. Saving the payment notices this, because the order is no longer `PENDING`, and writes `REFUND_PENDING` instead.
 
 **Follow-up: what does it cost?** Our server has to do one more call, and a server that is down for longer than the holding time loses the sale. The customer never loses money.
 

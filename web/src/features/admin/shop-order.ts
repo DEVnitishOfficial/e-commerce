@@ -54,7 +54,7 @@ export function shopPaymentText(order: ShopOrder): string {
   switch (order.paymentStatus) {
     case "PENDING":
       return isOnline
-        ? `${total} is not paid yet.`
+        ? `We have not received ${total} yet.`
         : `Cash on delivery. The courier collects ${total}.`;
     case "PAID":
       return isOnline

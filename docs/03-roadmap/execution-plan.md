@@ -156,7 +156,7 @@ Delivery is free for every order for now.
 | POST | `/api/payments/verify` | Owner | Replaces `GET /api/payments`; check signature, order and amount (C7, F2) |
 | POST | `/api/payments/webhook` | Razorpay | New: records payment even if the customer closes the page |
 
-An online order starts as `PENDING` with its stock reserved, and has to be paid within 15 minutes. Razorpay only holds the money. The API takes it after asking Razorpay whether the order, the amount and the currency are right, and only while the order is still `PENDING`. A payment for an order that already ended is never taken, and goes back to the customer by itself.
+An online order starts as `PENDING` with its stock reserved, and has to be paid within 15 minutes. Razorpay only holds the money. The API takes it after asking Razorpay whether the order, the amount and the currency are right, and only while the order is still `PENDING`. A payment for an order that already ended is not taken, and goes back to the customer by itself. If the order is cancelled in the same moment as the money is taken, the server refunds it.
 
 A check runs every minute on the server. It finds payments that nobody reported, ends unpaid orders, and sends refunds. The items of an unpaid order go back into stock and into the customer's bag.
 

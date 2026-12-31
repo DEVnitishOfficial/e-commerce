@@ -40,7 +40,10 @@ test("a refund says how much comes back, and when", () => {
 });
 
 test("cancelling promises money back only when something was paid", () => {
-  assert.match(cancelText({ ...online("PENDING"), status: "PENDING" }), /back to your bag/);
+  assert.match(
+    cancelText({ ...online("PENDING"), status: "PENDING" }),
+    /just paid, you get the money back/,
+  );
   assert.match(cancelText(online("PAID")), /You get ₹1,200 back/);
   assert.match(cancelText(cash), /nothing to refund/);
 });

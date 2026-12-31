@@ -35,6 +35,7 @@ declare global {
   }
 }
 
+const LOAD_TIMEOUT_MS = 15_000;
 const SCRIPT = "https://checkout.razorpay.com/v1/checkout.js";
 let loading: Promise<void> | undefined;
 
@@ -43,14 +44,21 @@ export const loadPaymentWindow = () =>
   (loading ??= new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = SCRIPT;
-    script.onload = () => resolve();
-    script.onerror = () => {
+    const fail = () => {
+      clearTimeout(deadline);
       // The next try starts again.
       script.remove();
       loading = undefined;
       reject(
         new ApiError(0, "The payment window did not open. Check your connection and try again."),
       );
+    };
+    // On a very slow connection the browser may never say that it failed.
+    const deadline = setTimeout(fail, LOAD_TIMEOUT_MS);
+    script.onerror = fail;
+    script.onload = () => {
+      clearTimeout(deadline);
+      resolve();
     };
     document.head.append(script);
   }));
