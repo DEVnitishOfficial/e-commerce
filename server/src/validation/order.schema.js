@@ -1,15 +1,24 @@
 import { z } from "zod";
+import { addressFields } from "../models/address.model.js";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "../models/order.model.js";
 import { PAYMENT_METHODS } from "../services/orderService.js";
 import { objectId, paginationSchema } from "./common.js";
 
 const previewSchema = z.object({ addressId: objectId.optional() });
 
+const seenText = z.string().max(500);
+const seenAddress = z.object(Object.fromEntries(Object.keys(addressFields).map((field) => [field, seenText])));
+
 const createOrderSchema = z.object({
   addressId: objectId,
   paymentMethod: z.enum(PAYMENT_METHODS),
   // The total the customer saw. It is only compared, never used as the price.
   expectedTotal: z.number().min(0),
+  // What else the customer saw. A different size or a changed street can leave the total the same.
+  expectedItems: z.array(z.object({ productId: objectId, size: seenText, quantity: z.number() })).max(100).optional(),
+  expectedAddress: seenAddress.optional(),
+  // A new random text for each purchase. Sending the same one again gives the same order back.
+  requestKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/, "must be 16 to 64 letters, digits or dashes").optional(),
 });
 
 const orderHistorySchema = paginationSchema.extend({ status: z.enum(ORDER_STATUSES).optional() });

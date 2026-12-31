@@ -28,7 +28,7 @@ export function BagItemRow({ item, problem, onChange, onRemove }: BagItemRowProp
 
   return (
     <div className="flex gap-3 sm:gap-5">
-      <ItemPhoto item={item} className="w-22 self-start sm:w-28" />
+      <ItemPhoto src={known ? product.imageUrl : undefined} className="w-22 self-start sm:w-28" />
       <div className="min-w-0 flex-1">
         <div className="flex justify-between gap-x-6 max-sm:flex-col">
           <div className="min-w-0">

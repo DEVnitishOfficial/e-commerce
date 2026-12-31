@@ -3513,6 +3513,15 @@
           "name": "Place the order",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"orderKey\", \"postman-\" + pm.variables.replaceIn(\"{{$guid}}\"));"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -3520,7 +3529,8 @@
                   "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
                   "const { data: result } = pm.response.json();",
                   "pm.collectionVariables.set(\"orderId\", result._id);",
-                  "pm.test(\"Order keeps its own details\", () => { pm.expect(result.status).to.eql(\"PLACED\"); pm.expect(result.totalDiscountedPrice).to.eql(1200); pm.expect(result.shippingAddress.city).to.eql(\"Pune\"); });"
+                  "pm.test(\"Order keeps its own details\", () => { pm.expect(result.status).to.eql(\"PLACED\"); pm.expect(result.totalDiscountedPrice).to.eql(1200); pm.expect(result.shippingAddress.city).to.eql(\"Pune\"); });",
+                  "pm.collectionVariables.set(\"firstOrderId\", pm.response.json().data._id);"
                 ]
               }
             }
@@ -3540,7 +3550,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"addressId\": \"{{addressId}}\",\n  \"paymentMethod\": \"COD\",\n  \"expectedTotal\": {{expectedTotal}}\n}",
+              "raw": "{\n  \"addressId\": \"{{addressId}}\",\n  \"paymentMethod\": \"COD\",\n  \"expectedTotal\": {{expectedTotal}},\n  \"requestKey\": \"{{orderKey}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3558,6 +3568,56 @@
               ]
             },
             "description": "`expectedTotal` is the `totalDiscountedPrice` from the preview. The order is refused if the price has changed."
+          },
+          "response": []
+        },
+        {
+          "name": "Send the same order again",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"It is the same order\", () => pm.expect(pm.response.json().data._id).to.eql(pm.collectionVariables.get(\"firstOrderId\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"addressId\": \"{{addressId}}\",\n  \"paymentMethod\": \"COD\",\n  \"expectedTotal\": {{expectedTotal}},\n  \"requestKey\": \"{{orderKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders"
+              ]
+            },
+            "description": "A repeated request, for example after a lost connection, gives the same order back."
           },
           "response": []
         },

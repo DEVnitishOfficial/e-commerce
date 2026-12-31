@@ -1,0 +1,80 @@
+"use client";
+
+import { AlertDialog } from "radix-ui";
+import { useState, type ReactNode } from "react";
+import { errorMessage } from "@/lib/api/client";
+import { Button } from "./button";
+
+type ConfirmDialogProps = {
+  trigger: ReactNode;
+  /** A question, such as "Delete this address?" */
+  title: string;
+  /** What happens then. */
+  children: ReactNode;
+  confirmLabel: string;
+  cancelLabel?: string;
+  /** The dialog closes when it has worked, and shows the error when it has not. */
+  onConfirm: () => Promise<unknown>;
+};
+
+/** Asks before something that cannot be undone. */
+export function ConfirmDialog({
+  trigger,
+  title,
+  children,
+  confirmLabel,
+  cancelLabel = "Cancel",
+  onConfirm,
+}: ConfirmDialogProps) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+
+  const confirm = async () => {
+    setBusy(true);
+    setProblem("");
+    try {
+      await onConfirm();
+      setOpen(false);
+    } catch (error) {
+      setProblem(errorMessage(error));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AlertDialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (busy) return;
+        setProblem("");
+        setOpen(next);
+      }}
+    >
+      <AlertDialog.Trigger asChild>{trigger}</AlertDialog.Trigger>
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className="fixed inset-0 z-40 animate-fade-in bg-ink/50" />
+        <AlertDialog.Content className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md -translate-1/2 animate-fade-in rounded-md bg-white p-6 shadow-float">
+          <AlertDialog.Title className="type-h3">{title}</AlertDialog.Title>
+          <AlertDialog.Description className="mt-2 text-ink-soft">
+            {children}
+          </AlertDialog.Description>
+          <p role="alert" className="type-small font-medium text-madder not-empty:mt-3">
+            {problem}
+          </p>
+          <div className="mt-6 flex flex-wrap justify-end gap-3">
+            <AlertDialog.Cancel asChild>
+              <Button variant="secondary" disabled={busy}>
+                {cancelLabel}
+              </Button>
+            </AlertDialog.Cancel>
+            <Button variant="danger" loading={busy} onClick={() => void confirm()}>
+              {confirmLabel}
+            </Button>
+          </div>
+        </AlertDialog.Content>
+      </AlertDialog.Portal>
+    </AlertDialog.Root>
+  );
+}

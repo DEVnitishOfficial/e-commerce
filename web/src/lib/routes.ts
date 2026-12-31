@@ -38,12 +38,15 @@ export const routes = {
   },
   product: (id: string) => `/products/${id}`,
   cart: "/cart",
+  checkout: "/checkout",
+  orderPlaced: (id: string) => `/checkout/placed/${id}`,
   login: (next?: string, reason?: LoginReason) => {
     const path = withNext("/login", next);
     return reason ? `${path}${path.includes("?") ? "&" : "?"}for=${reason}` : path;
   },
   signup: (next?: string) => withNext("/signup", next),
   account: "/account",
+  addresses: "/account/addresses",
   password: "/account/password",
   orders: "/account/orders",
 } as const;

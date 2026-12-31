@@ -56,8 +56,8 @@ One branch and one pull request per step.
 | 10 | Design system, layout, home page, demo catalogue | Done |
 | 11 | Product list, filters, search, product page | Done |
 | 12 | Sign up, log in, profile, password | Done |
-| 13 | Shopping bag | Done. "Go to checkout" starts working in step 14 |
-| 14 | Addresses and checkout, cash on delivery | |
+| 13 | Shopping bag | Done |
+| 14 | Addresses and checkout, cash on delivery | Done |
 | 15 | Order history, tracking, cancelling | |
 | 16 | Reviews and ratings | |
 | 17 | Online payment, with backend step 7 | Needs Razorpay test keys |
@@ -97,6 +97,8 @@ One branch and one pull request per step.
 - Address, review, then place order. Totals come from the API preview, never from the browser.
 - The button cannot place the same order twice.
 - A confirmation page with the order number and next steps.
+- Customers keep their addresses in "My addresses", and can add or change one during checkout.
+- **Backend change:** `requestKey` when placing an order, so trying again after a lost connection gives the same order. Until the result is known, the page keeps the order exactly as it was sent.
 
 ### Step 15. Orders
 

@@ -114,8 +114,10 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | --- | --- |
 | `Button` | `primary`, `secondary`, `quiet`, `danger`, and `accent` for indigo backgrounds. `loading` also blocks a second click |
 | `Field` | Label, hint and error are connected for screen readers. Optional fields say so |
+| `SelectField` | A choice from a fixed list, with the same label, hint and error as `Field` |
 | `PasswordField` | A `Field` with Show and Hide |
 | `FormAlert` | A problem with the whole form, above the first field. Problems with one field go beside that field |
+| `ConfirmDialog` | Asks before something that cannot be undone. The button names the action, such as "Delete address". Where undoing is possible, offer "Undo" instead and do not ask |
 | `Badge` | Status and offers |
 | `Price` | Bold price, old price crossed out, and the saving in green. All are explained to screen readers |
 | `Rating` | Hidden until there is a rating |
@@ -137,7 +139,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `BagLink` | The bag in the header, with the number of items |
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
 | `BagItemRow` | One item: photo, notices, quantity, remove. The quantity is a normal select, because one choice is one request and phones show their own list |
-| `CheckoutBar` | Keeps the total and the button in reach on phones |
+| `Summary`, `SummaryBar` | The totals with the main action. On phones, the bar keeps the total and the button in reach |
+| `ItemLine` | An item that cannot be changed any more, at checkout and in an order |
+| `AddressForm`, `AddressText` | Used at checkout and in "My addresses" |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
 
 ## Words

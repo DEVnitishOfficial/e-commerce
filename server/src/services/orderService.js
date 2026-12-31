@@ -1,4 +1,6 @@
+import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
+import ClosedRequest from "../models/closedRequest.model.js";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
@@ -108,20 +110,36 @@ const toOrderItem = ({ product, size, quantity }) => ({
   unitDiscountedPrice: product.discountedPrice,
 });
 
+const toSeenItem = ({ product, size, quantity }) => ({ productId: String(product._id), size, quantity });
+
 // Saving the order, taking the stock and emptying the cart all happen, or none of them does.
-// Sending the request twice is safe: the second one finds an empty cart.
-const createOrder = (userId, { addressId, paymentMethod, expectedTotal }) =>
+// Sending the request twice is safe: the second one gets the same order back, or finds an empty cart when it
+// has no requestKey.
+const createOrder = (userId, purchase) =>
   mongoose.connection.transaction(async (session) => {
+    const { addressId, paymentMethod, expectedTotal, expectedItems, expectedAddress, requestKey } = purchase;
+    const existing = requestKey && (await Order.findOne({ user: userId, requestKey }).session(session));
+    if (existing) return toPublicOrder(existing);
+    if (requestKey && (await ClosedRequest.exists({ user: userId, requestKey }).session(session))) {
+      throw new AppError(409, "This order was cancelled. To order again, please start from your bag");
+    }
+
     const cart = await loadCart(userId, session);
     const priced = await priceCart(cart, session);
-    if (!priced.items.length) throw new AppError(409, "Your cart is empty");
+    if (!priced.items.length) throw new AppError(409, "Your bag is empty");
     if (!priced.canCheckout) {
-      throw new AppError(409, "Some items in your cart cannot be bought right now. Please check your cart");
+      throw new AppError(409, "Some items in your bag cannot be bought right now. Please check your bag");
+    }
+    if (expectedItems && !isDeepStrictEqual(priced.items.map(toSeenItem), expectedItems)) {
+      throw new AppError(409, "Your bag has changed. Please check your items");
     }
     if (priced.totalDiscountedPrice !== expectedTotal) {
-      throw new AppError(409, "The price of your cart has changed. Please check the new total");
+      throw new AppError(409, "The price of your bag has changed. Please check the new total");
     }
     const address = await findOwnAddress(userId, addressId, session);
+    if (expectedAddress && !isDeepStrictEqual(addressDetails(address), expectedAddress)) {
+      throw new AppError(409, "The delivery address has changed. Please check it");
+    }
 
     // One at a time: a transaction does not support parallel operations.
     for (const item of priced.items) await takeStock(item, session);
@@ -130,6 +148,7 @@ const createOrder = (userId, { addressId, paymentMethod, expectedTotal }) =>
       [
         {
           user: userId,
+          requestKey,
           items: priced.items.map(toOrderItem),
           shippingAddress: addressDetails(address),
           totalItems: priced.totalItems,
@@ -248,14 +267,22 @@ const sendOutForDelivery = (adminId, orderId) => advanceOrder(adminId, orderId, 
 const deliverOrder = (adminId, orderId) =>
   advanceOrder(adminId, orderId, "DELIVERED", { deliveredAt: new Date(), paymentStatus: "PAID" });
 
-const deleteOrder = async (orderId) => {
-  const order = await Order.findOneAndDelete({ _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED" });
-  if (order) return;
-  if (await Order.exists({ _id: orderId })) {
-    throw new AppError(409, "Only cancelled orders that were never paid can be deleted");
-  }
-  throw new AppError(404, "Order not found");
-};
+const deleteOrder = (orderId) =>
+  mongoose.connection.transaction(async (session) => {
+    const order = await Order.findOneAndDelete(
+      { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED" },
+      { session }
+    );
+    if (order) {
+      const { user, requestKey } = order;
+      if (requestKey) await ClosedRequest.create([{ user, requestKey }], { session });
+      return;
+    }
+    if (await Order.exists({ _id: orderId }).session(session)) {
+      throw new AppError(409, "Only cancelled orders that were never paid can be deleted");
+    }
+    throw new AppError(404, "Order not found");
+  });
 
 export {
   PAYMENT_METHODS,

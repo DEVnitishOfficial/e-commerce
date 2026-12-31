@@ -19,6 +19,10 @@ export class ApiError extends Error {
   }
 }
 
+/** What the customer reads about any error. */
+export const errorMessage = (error: unknown) =>
+  error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
+
 type Query = Record<string, string | number | undefined>;
 export type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";

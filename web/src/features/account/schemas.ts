@@ -3,7 +3,7 @@ import { z } from "zod";
 // The API has the final word. These rules repeat server/src/validation/user.schema.js, so that a mistake
 // shows next to the input before anything is sent.
 
-const name = (label: string) =>
+export const name = (label: string) =>
   z.string().trim().min(1, `Enter your ${label}`).max(50, "Use at most 50 characters");
 
 const email = z
@@ -15,7 +15,7 @@ const email = z
   .pipe(z.email("Enter an email address such as name@example.com"));
 
 // People write numbers as "+91 98765 43210". Empty means that there is none.
-const mobileNo = z
+export const mobileNo = z
   .string()
   .transform((value) => value.replace(/[\s()-]/g, ""))
   .refine((value) => value === "" || /^\+?[0-9]{10,15}$/.test(value), "Enter 10 to 15 digits");
