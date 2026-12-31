@@ -37,9 +37,13 @@ const createProductSchema = z
 const createProductsSchema = z.array(createProductSchema).min(1).max(100);
 
 const updateProductSchema = z
-  .strictObject(fields)
+  .strictObject({
+    ...fields,
+    // The stock the admin saw. If something was sold since then, the new sizes are refused.
+    expectedSizes: z.array(z.strictObject({ name: z.string().max(20), quantity: z.number() })).max(30),
+  })
   .partial()
-  .refine((value) => Object.keys(value).length > 0, "Send at least one field to update");
+  .refine(({ expectedSizes, ...changes }) => Object.keys(changes).length > 0, "Send at least one field to update");
 
 // "?color=" counts as no filter.
 const optional = (schema) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
@@ -69,6 +73,11 @@ const checkPriceRange = (schema) =>
     message: "cannot be higher than maxPrice",
   });
 
+const shopProductsSchema = paginationSchema.extend({
+  group: optional(z.enum(["ON_SALE", "LOW_STOCK", "SOLD_OUT", "HIDDEN"])),
+  query: optional(text(2, 100)),
+});
+
 const listProductsSchema = checkPriceRange(filters);
 const searchProductsSchema = checkPriceRange(filters.extend({ query: text(2, 100) }));
 const filterValuesSchema = checkPriceRange(filters.extend({ query: optional(text(2, 100)) }));
@@ -80,4 +89,5 @@ export {
   listProductsSchema,
   searchProductsSchema,
   filterValuesSchema,
+  shopProductsSchema,
 };

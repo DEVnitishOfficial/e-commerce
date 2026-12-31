@@ -282,8 +282,103 @@ describe("admin changes", () => {
     assert.equal((await addToCart()).status, 409);
     const update = await api("PATCH", `/api/cart_items/${item}`, { token: customer, body: { quantity: 2 } });
     assert.equal(update.status, 409);
-    assert.equal((await edit(_id, { price: 2000 })).status, 404);
     assert.equal((await remove(_id)).status, 404);
     assert.ok(await mongoose.model("products").exists({ _id }));
+  });
+
+  it("lets the shop change a hidden product and put it back on sale", async () => {
+    const { _id } = (await create()).body.data;
+    await remove(_id);
+    const edited = await edit(_id, { price: 2000 });
+    assert.equal(edited.status, 200);
+    assert.ok(edited.body.data.hiddenAt);
+    assert.equal((await api("GET", `/api/products/id/${_id}`)).status, 404, "still hidden after the change");
+
+    const restore = (id) => api("PUT", `/api/admin/products/${id}/restore`, { token: admin });
+    for (const attempt of [1, 2]) {
+      const { status, body } = await restore(_id);
+      assert.deepEqual([status, body.data.hiddenAt, body.data.category.name], [200, null, "Kurtas"], `attempt ${attempt}`);
+    }
+    const { body } = await api("GET", `/api/products/id/${_id}`);
+    assert.equal(body.data.price, 2000);
+    assert.ok(!("hiddenAt" in body.data), "customers do not see the shop's fields");
+    assert.equal((await restore("507f1f77bcf86cd799439011")).status, 404);
+    await remove(_id);
+  });
+
+  it("refuses new stock when something was sold in the meantime", async () => {
+    const { _id, sizes } = (await create()).body.data;
+    const products = mongoose.model("products");
+    const sell = () =>
+      products.updateOne({ _id, "sizes.name": "M" }, { $inc: { "sizes.$.quantity": -1, quantity: -1 } });
+    await sell();
+
+    const refused = await edit(_id, { sizes: [{ name: "M", quantity: 20 }], expectedSizes: sizes, price: 3000 });
+    assert.equal(refused.status, 409);
+    const { price, quantity } = await products.findById(_id);
+    assert.deepEqual([price, quantity], [1000, 4], "nothing was saved");
+
+    const seen = [{ name: "M", quantity: 4 }];
+    assert.equal((await edit(_id, { title: "Other title", expectedSizes: sizes })).status, 200, "stock was not touched");
+    assert.equal((await edit(_id, { sizes: [{ name: "M", quantity: 20 }], expectedSizes: seen })).body.data.quantity, 20);
+    assert.equal((await edit(_id, { expectedSizes: seen })).status, 400, "nothing to change");
+    await remove(_id);
+  });
+
+  it("never loses a sale that happens at the same moment", async () => {
+    const products = mongoose.model("products");
+    for (let round = 0; round < 10; round += 1) {
+      const { _id, sizes } = (await create()).body.data;
+      const [saved] = await Promise.all([
+        edit(_id, { sizes: [{ name: "M", quantity: 50 }], expectedSizes: sizes }),
+        products.updateOne({ _id, "sizes.name": "M" }, { $inc: { "sizes.$.quantity": -1, quantity: -1 } }),
+      ]);
+      const { quantity, sizes: [size] } = await products.findById(_id);
+      assert.ok([200, 409].includes(saved.status), String(saved.status));
+      assert.deepEqual([quantity, size.quantity], saved.status === 200 ? [49, 49] : [4, 4]);
+      await remove(_id);
+    }
+  });
+});
+
+describe("the shop's product list", () => {
+  const shop = (path = "") => api("GET", `/api/admin/products${path}`, { token: admin });
+
+  it("groups products by what the shop has to do, with matching numbers", async () => {
+    const hidden = (await create({ title: "Hidden thing" })).body.data;
+    await remove(hidden._id);
+    const plenty = (await create({ title: "Plenty", sizes: [{ name: "M", quantity: 7 }] })).body.data;
+
+    const counts = (await shop("/counts")).body.data;
+    const titlesIn = async (group) =>
+      (await shop(`?pageSize=100&group=${group}`)).body.data.content.map(({ title }) => title).sort();
+    assert.deepEqual(await titlesIn("SOLD_OUT"), ["Bracelet"]);
+    assert.deepEqual(await titlesIn("LOW_STOCK"), ["Cotton Kurta", "Diver"]);
+    assert.ok((await titlesIn("ON_SALE")).includes("Plenty"));
+    assert.ok((await titlesIn("HIDDEN")).includes("Hidden thing"));
+    for (const [group, count] of Object.entries(counts)) {
+      assert.equal((await titlesIn(group)).length, count, group);
+    }
+    const all = (await shop("?pageSize=1")).body.data;
+    assert.equal(all.totalItems, counts.ON_SALE + counts.HIDDEN);
+    await remove(plenty._id);
+  });
+
+  it("searches hidden products too, and opens one", async () => {
+    const found = (await shop("?query=hidden thing")).body.data.content;
+    assert.equal(found.length, 1);
+    assert.ok(found[0].hiddenAt);
+    assert.equal((await shop(`/${found[0]._id}`)).body.data.title, "Hidden thing");
+    assert.deepEqual((await shop("?query=.*")).body.data.content, []);
+    assert.equal((await shop("/507f1f77bcf86cd799439011")).status, 404);
+    assert.equal((await shop("/bad")).status, 400);
+    assert.equal((await shop("?group=OTHER")).status, 400);
+  });
+
+  it("is only for admins", async () => {
+    for (const [method, path] of [["GET", ""], ["GET", "/counts"], ["GET", `/${ids.Diver}`], ["PUT", `/${ids.Diver}/restore`]]) {
+      assert.equal((await api(method, `/api/admin/products${path}`, { token: customer })).status, 403, method + path);
+      assert.equal((await api(method, `/api/admin/products${path}`)).status, 401, method + path);
+    }
   });
 });

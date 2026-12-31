@@ -14,5 +14,6 @@ const reviewSchema = new mongoose.Schema(
 
 reviewSchema.index({ user: 1, product: 1 }, { unique: true });
 reviewSchema.index({ product: 1, reviewedAt: -1 });
+reviewSchema.index({ reviewedAt: -1 });
 
 export default mongoose.model("reviews", reviewSchema);

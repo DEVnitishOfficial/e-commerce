@@ -42,6 +42,7 @@ const newCustomer = async (firstName = "Asha") => {
   return {
     id: user._id,
     email,
+    token,
     rate: (product, rating) => post("/api/ratings/create", { productId: product._id, rating }),
     review: (product, review) => post("/api/reviews/create", { productId: product._id, review }),
     mine: (product) => api("GET", `/api/reviews/mine/${product._id}`, { token }),
@@ -266,5 +267,39 @@ describe("reviews with one number of stars", () => {
     for (const rating of ["0", "6", "x"]) {
       assert.equal((await api("GET", `/api/reviews/product/${product._id}?rating=${rating}`)).status, 400);
     }
+  });
+});
+
+describe("the shop's review list", () => {
+  it("shows who wrote what about which product, newest first", async () => {
+    const [first, second] = [await newProduct(), await newProduct()];
+    const [writer, admin] = [await newBuyer(first), await newCustomer()];
+    await model("users").updateOne({ email: admin.email }, { role: "ADMIN" });
+    const list = (query = "", token = admin.token) => api("GET", `/api/admin/reviews?${query}`, { token });
+
+    await writer.save(first, { rating: 1, review: "Older text" });
+    await (await newBuyer(second)).save(second, { rating: 5, review: "Newer text" });
+    await (await newBuyer(second)).save(second, { rating: 5, review: null });
+
+    const answer = await list();
+    assert.equal(answer.status, 200, JSON.stringify(answer.body));
+    const { content } = answer.body.data;
+    assert.deepEqual(content.slice(0, 2).map(({ review }) => review), ["Newer text", "Older text"]);
+    assert.equal(content[1].customer.email, writer.email);
+    assert.equal(content[1].product._id, String(first._id));
+    assert.equal(content[1].customer.password, undefined);
+
+    const ofFirst = (await list(`productId=${first._id}`)).body.data;
+    assert.deepEqual(ofFirst.content.map(({ review }) => review), ["Older text"]);
+
+    // A hidden product and a deleted account must not break the list.
+    await model("products").updateOne({ _id: first._id }, { deletedAt: new Date() });
+    await model("users").deleteOne({ email: writer.email });
+    const [orphan] = (await list(`productId=${first._id}`)).body.data.content;
+    assert.deepEqual([orphan.customer, orphan.name, orphan.product.title], [null, "Customer", "Kurta"]);
+
+    assert.equal((await list("productId=bad")).status, 400);
+    assert.equal((await list("", (await newCustomer()).token)).status, 403);
+    assert.equal((await api("GET", "/api/admin/reviews")).status, 401);
   });
 });

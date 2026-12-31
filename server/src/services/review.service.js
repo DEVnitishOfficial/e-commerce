@@ -87,25 +87,50 @@ const toPublicReview = ({ _id, user, rating, review, reviewedAt }) => ({
   reviewedAt,
 });
 
-const listReviews = async (productId, { pageNumber, pageSize, rating }) => {
-  await findProductById(productId);
-  const filter = { product: productId, review: { $type: "string" }, ...(rating && { rating }) };
+// The shop has to know who wrote it and about what. Both can be missing after they were deleted.
+const toShopReview = ({ user, product, ...review }) => ({
+  ...toPublicReview({ user, ...review }),
+  customer: user && { _id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email },
+  product: product && { _id: product._id, title: product.title, imageUrl: product.imageUrl },
+});
+
+// Written reviews, newest first.
+const findWritten = async (choice, { pageNumber, pageSize }, populate, format) => {
+  const filter = { ...choice, review: { $type: "string" } };
   const [reviews, totalItems] = await Promise.all([
     Review.find(filter)
       .sort({ reviewedAt: -1, _id: -1 })
       .skip((pageNumber - 1) * pageSize)
       .limit(pageSize)
-      .populate("user", "firstName lastName")
+      .populate(populate)
       .lean(),
     Review.countDocuments(filter),
   ]);
   return {
-    content: reviews.map(toPublicReview),
+    content: reviews.map(format),
     currentPage: pageNumber,
     totalPages: Math.ceil(totalItems / pageSize),
     totalItems,
   };
 };
+
+const listReviews = async (productId, { rating, ...page }) => {
+  await findProductById(productId);
+  const author = { path: "user", select: "firstName lastName" };
+  return findWritten({ product: productId, ...(rating && { rating }) }, page, author, toPublicReview);
+};
+
+// The reviews of all products, also of hidden ones.
+const listReviewsForShop = ({ productId, ...page }) =>
+  findWritten(
+    productId ? { product: productId } : {},
+    page,
+    [
+      { path: "user", select: "firstName lastName email" },
+      { path: "product", select: "title imageUrl" },
+    ],
+    toShopReview
+  );
 
 const getRatingSummary = async (productId) => {
   const product = await findProductById(productId);
@@ -140,6 +165,7 @@ export {
   getOwnReview,
   saveOwnReview,
   listReviews,
+  listReviewsForShop,
   getRatingSummary,
   deleteReview,
 };

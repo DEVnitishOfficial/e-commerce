@@ -17,4 +17,6 @@ const reviewListQuery = paginationSchema.extend({
   rating: z.coerce.number().int().min(1).max(5).optional(),
 });
 
-export { ratingSchema, reviewSchema, ownReviewSchema, productParams, reviewListQuery };
+const shopReviewsQuery = paginationSchema.extend({ productId: objectId.optional() });
+
+export { shopReviewsQuery, ratingSchema, reviewSchema, ownReviewSchema, productParams, reviewListQuery };

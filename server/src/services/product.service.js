@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Category from "../models/category.model.js";
 import Product from "../models/product.model.js";
 import AppError from "../utils/AppError.js";
+import escapeRegex from "../utils/escapeRegex.js";
 import { findCategoryIds, findOrCreateCategory } from "./category.service.js";
 
 const CATEGORY_FIELDS = "name path";
@@ -36,6 +37,9 @@ const toPublicProduct = (product) => ({
   createdAt: product.createdAt,
 });
 
+// With what only the shop may see. "hiddenAt" is null while the product is on sale.
+const toShopProduct = (product) => ({ ...toPublicProduct(product), hiddenAt: product.deletedAt ?? null });
+
 // Worked out from the real values, so they can never disagree with the price or the sizes.
 const calculatedFields = ({ price, discountedPrice, sizes }) => ({
   discountPercent: Math.floor(((price - discountedPrice) * 100) / price),
@@ -65,26 +69,52 @@ const findActiveProduct = async (id) => {
 
 const findProductById = async (id) => toPublicProduct(await findActiveProduct(id));
 
-const updateProduct = async (id, { category, ...changes }) => {
-  const product = await findActiveProduct(id);
-  product.set(changes);
-  if (product.discountedPrice > product.price) {
-    throw new AppError(400, "The discounted price cannot be higher than the price");
-  }
-  if (category) product.category = await findOrCreateCategory(category);
-
-  // Stock is only written when the admin sends new sizes, so an edit cannot undo a sale.
-  const { discountPercent, quantity } = calculatedFields(product);
-  product.set({ discountPercent, ...(changes.sizes && { quantity }) });
-  return toPublicProduct(await product.save());
+// Also finds hidden products, which the shop can still change and put back on sale.
+const findProductForShop = async (id, session = null) => {
+  const product = await Product.findById(id).populate("category", CATEGORY_FIELDS).session(session);
+  if (!product) throw new AppError(404, "Product not found");
+  return product;
 };
+
+const getShopProduct = async (id) => toShopProduct(await findProductForShop(id));
+
+const hasSameStock = (sizes, expected) =>
+  sizes.length === expected.length &&
+  expected.every(({ name, quantity }) => sizes.some((size) => size.name === name && size.quantity === quantity));
+
+// If an order takes stock while this runs, the transaction starts again and sees the new stock.
+const updateProduct = (id, { category, expectedSizes, ...changes }) =>
+  mongoose.connection.transaction(async (session) => {
+    const product = await findProductForShop(id, session);
+    if (changes.sizes && expectedSizes && !hasSameStock(product.sizes, expectedSizes)) {
+      throw new AppError(409, "The stock changed in the meantime. Please check it again");
+    }
+    product.set(changes);
+    if (product.discountedPrice > product.price) {
+      throw new AppError(400, "The discounted price cannot be higher than the price");
+    }
+    if (category) product.category = await findOrCreateCategory(category);
+
+    // Stock is only written when the admin sends new sizes, so an edit cannot undo a sale.
+    const { discountPercent, quantity } = calculatedFields(product);
+    product.set({ discountPercent, ...(changes.sizes && { quantity }) });
+    return toShopProduct(await product.save({ session }));
+  });
 
 const deleteProduct = async (id) => {
   const product = await Product.findOneAndUpdate({ _id: id, deletedAt: null }, { deletedAt: new Date() });
   if (!product) throw new AppError(404, "Product not found");
 };
 
-const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Puts a hidden product back on sale. Doing it twice changes nothing.
+const restoreProduct = async (id) => {
+  const product = await Product.findByIdAndUpdate(id, { deletedAt: null }, { returnDocument: "after" }).populate(
+    "category",
+    CATEGORY_FIELDS
+  );
+  if (!product) throw new AppError(404, "Product not found");
+  return toShopProduct(product);
+};
 
 // Every word must match the start of a word in the title, brand, colour or category.
 const searchFilter = async (query) => {
@@ -133,8 +163,7 @@ const buildFilter = async ({ query, category, color, size, minPrice, maxPrice, m
   return filter;
 };
 
-const getAllProducts = async ({ sort, pageNumber, pageSize, ...choices }) => {
-  const filter = await buildFilter(choices);
+const listProducts = async (filter, { sort, pageNumber, pageSize }, format) => {
   if (!filter) return { content: [], currentPage: pageNumber, totalPages: 0, totalItems: 0 };
 
   const [products, totalItems] = await Promise.all([
@@ -147,11 +176,35 @@ const getAllProducts = async ({ sort, pageNumber, pageSize, ...choices }) => {
     Product.countDocuments(filter),
   ]);
   return {
-    content: products.map(toPublicProduct),
+    content: products.map(format),
     currentPage: pageNumber,
     totalPages: Math.ceil(totalItems / pageSize),
     totalItems,
   };
+};
+
+const getAllProducts = async ({ sort, pageNumber, pageSize, ...choices }) =>
+  listProducts(await buildFilter(choices), { sort, pageNumber, pageSize }, toPublicProduct);
+
+// The groups on the shop's product page. A product with a few left in one size is low on stock,
+// even when it has plenty of the other sizes. Keep the number in step with the website's shop-product.ts.
+const LOW_STOCK = 2;
+const SHOP_GROUPS = {
+  ON_SALE: { deletedAt: null },
+  LOW_STOCK: { deletedAt: null, quantity: { $gt: 0 }, "sizes.quantity": { $lte: LOW_STOCK } },
+  SOLD_OUT: { deletedAt: null, quantity: 0 },
+  HIDDEN: { deletedAt: { $ne: null } },
+};
+
+const getShopProducts = async ({ group, query, pageNumber, pageSize }) => {
+  const search = query ? await searchFilter(query) : {};
+  const filter = search && { ...(group && SHOP_GROUPS[group]), ...search };
+  return listProducts(filter, { sort: "newest", pageNumber, pageSize }, toShopProduct);
+};
+
+const countShopProducts = async () => {
+  const counts = await Promise.all(Object.values(SHOP_GROUPS).map((filter) => Product.countDocuments(filter)));
+  return Object.fromEntries(Object.keys(SHOP_GROUPS).map((group, index) => [group, counts[index]]));
 };
 
 // "Light Blue" and "Dark Blue" are both offered as "Blue". The filter finds them by the same word.
@@ -220,6 +273,10 @@ const getFilterValues = async (options) => {
 
 export {
   averageOf,
+  countShopProducts,
+  getShopProduct,
+  getShopProducts,
+  restoreProduct,
   createProduct,
   createMultipleProduct,
   findProductById,

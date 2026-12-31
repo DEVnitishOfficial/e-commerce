@@ -261,4 +261,25 @@ describe("user list", () => {
       assert.equal((await list(query)).status, 400, query);
     }
   });
+
+  it("finds customers by name, email or number, and counts their orders", async () => {
+    const { email, token } = await newUser();
+    await model("users").updateOne({ email }, { role: "ADMIN" });
+    const known = await model("users").create({
+      firstName: "Zubeda", lastName: "De Souza", email: "zubeda.find@example.com", password: "x", mobileNo: "9123456780",
+    });
+    await model("orders").collection.insertMany([1, 2].map((n) => ({ user: known._id, orderNumber: `TA-count-${n}` })));
+
+    const find = async (search) =>
+      (await api("GET", `/user/allusers?search=${encodeURIComponent(search)}`, { token })).body.data.content;
+    for (const search of ["zubeda", "SOUZA", "zubeda souza", "zubeda.find@", "345678", " Zubeda "]) {
+      const found = await find(search);
+      assert.deepEqual(found.map(({ email, orderCount }) => [email, orderCount]), [["zubeda.find@example.com", 2]], search);
+    }
+    for (const search of ["ubeda", "zubeda nobody", ".*", "("]) {
+      assert.deepEqual(await find(search), [], search);
+    }
+    assert.ok((await find("")).length > 1, "no text means everyone");
+    assert.equal((await api("GET", "/user/allusers?search[$ne]=x", { token })).status, 400);
+  });
 });

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mobileNo, name } from "./common.js";
+import { mobileNo, name, paginationSchema } from "./common.js";
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email("must be a valid email address"));
 
@@ -33,4 +33,7 @@ const changePasswordSchema = z
     message: "must be different from the current password",
   });
 
-export { signupSchema, loginSchema, updateProfileSchema, changePasswordSchema };
+// Part of a name, an email address or a mobile number.
+const listUsersSchema = paginationSchema.extend({ search: z.string().trim().max(254).optional() });
+
+export { listUsersSchema, signupSchema, loginSchema, updateProfileSchema, changePasswordSchema };
