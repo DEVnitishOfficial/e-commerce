@@ -37,11 +37,16 @@ function useRemoveReview() {
         if (!(error instanceof ApiError && error.status === 404)) throw error;
       }
       // Without this, the product's page still shows the text for a minute.
-      if (product) await refreshProduct(product._id).catch(() => undefined);
+      const isInShop =
+        !product ||
+        (await refreshProduct(product._id)
+          .then(() => true)
+          .catch(() => false));
       void queries.invalidateQueries({ queryKey: ["reviews", product?._id] });
       void queries.invalidateQueries({ queryKey: ["own-review"] });
       // The row has to be gone before the question closes, or the focus would return to its button.
       await queries.invalidateQueries({ queryKey: [shopReviews] });
+      return isInShop;
     },
   });
 }
@@ -97,8 +102,12 @@ export function ShopReviews() {
             review={review}
             onRemove={async () => {
               setNote("");
-              await remove.mutateAsync(review);
-              setNote("The text is removed. The stars still count.");
+              const isInShop = await remove.mutateAsync(review);
+              setNote(
+                isInShop
+                  ? "The text is removed. The stars still count."
+                  : "The text is removed. The product's page may still show it for a minute.",
+              );
               heading.current?.focus();
             }}
           />

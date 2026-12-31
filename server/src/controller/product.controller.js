@@ -28,8 +28,7 @@ const updateProducts = asyncHandler(async (req, res) => {
 });
 
 const deleteProducts = asyncHandler(async (req, res) => {
-  await deleteProduct(req.params.id);
-  sendSuccess(res, { message: "Product deleted" });
+  sendSuccess(res, { message: "Product deleted", data: await deleteProduct(req.params.id) });
 });
 
 const findProductByIds = asyncHandler(async (req, res) => {

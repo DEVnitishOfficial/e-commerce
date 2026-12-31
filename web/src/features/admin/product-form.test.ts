@@ -135,3 +135,17 @@ test("the badge shows the most important thing", () => {
   assert.equal(label({ quantity: 0 }), "Sold out");
   assert.equal(label({ quantity: 0, hiddenAt: "2026-12-31T00:00:00Z" }), "Hidden");
 });
+
+test("answers at once for a very long text", () => {
+  const start = performance.now();
+  assert.equal(readNumber(`${"1".repeat(5000)}x`), undefined);
+  assert.ok(performance.now() - start < 200);
+});
+
+test("names of a new category that was not chosen are ignored", () => {
+  const typed = { department: "x".repeat(51), group: "Other", type: "Other" };
+  assert.deepEqual(mistakes(typed), []);
+  assert.equal(change(typed), undefined);
+  assert.deepEqual(change({ ...typed, title: "Linen shirts" }), { title: "Linen shirts" });
+  assert.deepEqual(mistakes({ ...typed, category: NEW_CATEGORY }), ["department"]);
+});

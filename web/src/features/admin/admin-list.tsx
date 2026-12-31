@@ -88,6 +88,23 @@ export const GroupLinks = ({ label, groups, current }: GroupLinksProps) => (
   </nav>
 );
 
+type UpdateFailedProps = {
+  children: string;
+  busy: boolean;
+  retry: () => unknown;
+  className?: string;
+};
+
+/** Above something that is still on the screen but may be out of date. */
+export const UpdateFailed = ({ children, busy, retry, className }: UpdateFailedProps) => (
+  <div role="alert" className={cn("flex flex-wrap items-center gap-4", className)}>
+    <p className="font-medium text-madder">{children}</p>
+    <Button size="sm" variant="secondary" loading={busy} onClick={() => void retry()}>
+      Try again
+    </Button>
+  </div>
+);
+
 type AdminResultsProps<Item> = {
   list: ReturnType<typeof useShopList<Item>>;
   /** Such as "orders". */
@@ -140,6 +157,11 @@ export function AdminResults<Item>({
       aria-busy={isPlaceholderData}
       className={cn("transition-opacity", isPlaceholderData && "opacity-50 delay-150")}
     >
+      {isError && (
+        <UpdateFailed busy={isFetching} retry={refetch} className="mb-4">
+          {`We could not update the ${things}. This list may be out of date.`}
+        </UpdateFailed>
+      )}
       {data.content.length ? (
         <ul className="divide-y divide-line border-y border-line">{data.content.map(row)}</ul>
       ) : (

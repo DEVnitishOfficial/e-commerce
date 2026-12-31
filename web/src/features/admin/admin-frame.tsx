@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { DialogsHidden } from "@/components/ui/confirm-dialog";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequireLogin } from "@/features/account/use-require-login";
@@ -26,7 +27,8 @@ export function AdminFrame({ children }: { children: ReactNode }) {
           (isError ? <CheckFailed busy={isFetching} retry={refetch} /> : <AdminSkeleton />)}
         <div hidden={isUnsure}>
           <AdminNav />
-          {children}
+          {/* A dialog is drawn outside of this page, so hiding the page does not hide it. */}
+          <DialogsHidden value={isUnsure}>{children}</DialogsHidden>
         </div>
       </>
     );

@@ -17,6 +17,7 @@ import { ApiError } from "@/lib/api/client";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { AdminSkeleton } from "./admin-frame";
+import { UpdateFailed } from "./admin-list";
 import { CancelByShop } from "./cancel-by-shop";
 import { NextStep } from "./next-step";
 import { shopBadge, type ShopOrder } from "./shop-order";
@@ -30,19 +31,9 @@ export function ShopOrderDetails({ id }: { id: string }) {
     return (
       <>
         {isError && (
-          <div role="alert" className="mb-3 flex flex-wrap items-center gap-4 panel lg:mb-4">
-            <p className="font-medium text-madder">
-              We could not update this page. The order may have changed.
-            </p>
-            <Button
-              size="sm"
-              variant="secondary"
-              loading={isFetching}
-              onClick={() => void refetch()}
-            >
-              Try again
-            </Button>
-          </div>
+          <UpdateFailed busy={isFetching} retry={refetch} className="mb-3 panel lg:mb-4">
+            We could not update this page. The order may have changed.
+          </UpdateFailed>
         )}
         <Details order={order} />
       </>
