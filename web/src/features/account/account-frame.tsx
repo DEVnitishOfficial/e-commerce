@@ -31,6 +31,7 @@ const pages = [
   { label: "My addresses", href: routes.addresses },
   { label: "Password", href: routes.password },
 ];
+const adminPage = { label: "Shop admin", href: routes.adminOrders() };
 
 /**
  * The frame of every account page. Visitors go to the login page first and then come back.
@@ -67,7 +68,7 @@ export function AccountFrame({ children }: { children: ReactNode }) {
           <p className="truncate type-small text-ink-soft">{user.email}</p>
           <nav aria-label="Account pages" className="mt-4">
             <ul className="flex flex-wrap gap-1 lg:flex-col">
-              {pages.map(({ label, href }) => (
+              {[...pages, ...(user.role === "ADMIN" ? [adminPage] : [])].map(({ label, href }) => (
                 <li key={href}>
                   <Link
                     href={href}

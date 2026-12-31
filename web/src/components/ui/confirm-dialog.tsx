@@ -15,6 +15,8 @@ type ConfirmDialogProps = {
   fields?: ReactNode;
   confirmLabel: string;
   cancelLabel?: string;
+  /** "primary" for an answer that finishes something well. */
+  variant?: "danger" | "primary";
   /** The dialog closes when it has worked, and shows the error when it has not. */
   onConfirm: () => Promise<unknown>;
   /** For a page that has to know whether the question is on the screen. */
@@ -29,6 +31,7 @@ export function ConfirmDialog({
   fields,
   confirmLabel,
   cancelLabel = "Cancel",
+  variant = "danger",
   onConfirm,
   onOpenChange,
 }: ConfirmDialogProps) {
@@ -81,7 +84,7 @@ export function ConfirmDialog({
                 {cancelLabel}
               </Button>
             </AlertDialog.Cancel>
-            <Button variant="danger" loading={busy} onClick={() => void confirm()}>
+            <Button variant={variant} loading={busy} onClick={() => void confirm()}>
               {confirmLabel}
             </Button>
           </div>

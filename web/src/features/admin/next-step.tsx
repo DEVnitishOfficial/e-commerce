@@ -1,0 +1,177 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useId, useState } from "react";
+import { useForm } from "react-hook-form";
+import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Field } from "@/components/ui/field";
+import { FormAlert } from "@/components/ui/form-alert";
+import { showApiError } from "@/features/account/form-errors";
+import { errorMessage } from "@/lib/api/client";
+import { formatPrice } from "@/lib/format";
+import { shipmentSchema, today } from "./shipment-schema";
+import type { ShopOrder } from "./shop-order";
+import type { OrderAction } from "./use-shop-orders";
+
+export type StepProps = {
+  order: ShopOrder;
+  /** Does it and moves on. Fails only when trying again can help. */
+  run: (action: OrderAction) => Promise<void>;
+};
+
+/** The one thing that can happen to this order now. */
+export function NextStep({ order, run }: StepProps) {
+  switch (order.nextStatus) {
+    case "CONFIRMED":
+      return (
+        <SimpleStep run={run} action="confirmed" label="Confirm order">
+          Check that you have the items and that the address is complete. The customer then sees
+          that you are packing the order.
+        </SimpleStep>
+      );
+    case "SHIPPED":
+      return <ShipmentForm run={run} />;
+    case "OUT_FOR_DELIVERY":
+      return (
+        <SimpleStep run={run} action="out-for-delivery" label="Mark as out for delivery">
+          Do this when the courier is bringing the parcel to the customer today.
+        </SimpleStep>
+      );
+    case "DELIVERED":
+      return <DeliveredStep order={order} run={run} />;
+    default:
+      return (
+        <p className="text-ink-soft">
+          {order.status === "CANCELLED"
+            ? "Nothing to do. The order is cancelled and its items are back in stock."
+            : "Nothing to do. The customer has the parcel and can review the items."}
+        </p>
+      );
+  }
+}
+
+type SimpleStepProps = Pick<StepProps, "run"> & {
+  action: Exclude<OrderAction["name"], "ship" | "cancel">;
+  label: string;
+  children: string;
+};
+
+function SimpleStep({ run, action, label, children }: SimpleStepProps) {
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
+  return (
+    <div className="space-y-4">
+      <p className="max-w-prose">{children}</p>
+      <FormAlert>{problem}</FormAlert>
+      <Button
+        loading={busy}
+        onClick={async () => {
+          setProblem("");
+          setBusy(true);
+          try {
+            await run({ name: action });
+          } catch (error) {
+            setProblem(errorMessage(error));
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        {label}
+      </Button>
+    </div>
+  );
+}
+
+function DeliveredStep({ order, run }: StepProps) {
+  const amount = formatPrice(order.totalDiscountedPrice);
+  return (
+    <div className="space-y-4">
+      <p className="max-w-prose">
+        Do this when the customer has the parcel and the courier has collected {amount} in cash.
+      </p>
+      <ConfirmDialog
+        variant="primary"
+        trigger={<Button>Mark as delivered</Button>}
+        title={`Was ${order.orderNumber} delivered?`}
+        confirmLabel="Mark as delivered"
+        cancelLabel="Not yet"
+        onConfirm={() => run({ name: "deliver" })}
+      >
+        The order becomes paid, with {amount} in cash. This cannot be undone.
+      </ConfirmDialog>
+    </div>
+  );
+}
+
+const couriers = ["Blue Dart", "Delhivery", "DTDC", "Ekart", "India Post", "XpressBees"];
+
+function ShipmentForm({ run }: Pick<StepProps, "run">) {
+  const listId = useId();
+  const form = useForm({
+    resolver: zodResolver(shipmentSchema),
+    defaultValues: { courier: "", trackingNumber: "", trackingUrl: "", expectedDelivery: "" },
+  });
+  const { errors, isSubmitting } = form.formState;
+
+  const submit = form.handleSubmit(async (body) => {
+    try {
+      await run({ name: "ship", body });
+    } catch (error) {
+      showApiError(form, error);
+    }
+  });
+
+  return (
+    <form method="post" noValidate onSubmit={submit} className="max-w-2xl space-y-5">
+      <p className="max-w-prose">
+        Pack the items, give the parcel to the courier, and enter the details here. The customer
+        sees them and can follow the parcel.
+      </p>
+      <FormAlert>{errors.root?.message}</FormAlert>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          label="Courier"
+          required
+          list={listId}
+          autoComplete="off"
+          error={errors.courier?.message}
+          {...form.register("courier")}
+        />
+        <datalist id={listId}>
+          {couriers.map((name) => (
+            <option key={name} value={name} />
+          ))}
+        </datalist>
+        <Field
+          label="Tracking number"
+          required
+          autoComplete="off"
+          error={errors.trackingNumber?.message}
+          {...form.register("trackingNumber")}
+        />
+        <Field
+          label="Expected delivery"
+          type="date"
+          required
+          min={today()}
+          error={errors.expectedDelivery?.message}
+          {...form.register("expectedDelivery")}
+        />
+        <Field
+          label="Tracking link"
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          placeholder="https://"
+          error={errors.trackingUrl?.message}
+          {...form.register("trackingUrl")}
+        />
+      </div>
+      <Button type="submit" loading={isSubmitting}>
+        Mark as sent
+      </Button>
+    </form>
+  );
+}
