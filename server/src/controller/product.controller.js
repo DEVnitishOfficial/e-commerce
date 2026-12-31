@@ -1,10 +1,14 @@
 import {
+  countShopProducts,
   createMultipleProduct,
   createProduct,
   deleteProduct,
   findProductById,
   getAllProducts,
   getFilterValues,
+  getShopProduct,
+  getShopProducts,
+  restoreProduct,
   updateProduct,
 } from "../services/product.service.js";
 import asyncHandler from "../utils/asyncHandler.js";
@@ -40,7 +44,27 @@ const getFilters = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Filters fetched", data: await getFilterValues(req.query) });
 });
 
+const getProductsForShop = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Products fetched", data: await getShopProducts(req.query) });
+});
+
+const getProductCounts = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Counts fetched", data: await countShopProducts() });
+});
+
+const getProductForShop = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Product fetched", data: await getShopProduct(req.params.id) });
+});
+
+const restoreProducts = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Product is on sale again", data: await restoreProduct(req.params.id) });
+});
+
 export {
+  getProductsForShop,
+  getProductCounts,
+  getProductForShop,
+  restoreProducts,
   createProducts,
   deleteProducts,
   updateProducts,

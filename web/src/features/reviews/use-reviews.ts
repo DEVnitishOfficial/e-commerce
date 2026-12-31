@@ -66,7 +66,7 @@ export function useRefreshReviews(productId: string) {
     mutationFn: () =>
       Promise.all([
         refreshProduct(productId),
-        queries.invalidateQueries({ queryKey: ["reviews", productId] }),
+        queries.invalidateQueries({ queryKey: ["reviews", productId] }, { throwOnError: true }),
       ]),
   });
 }

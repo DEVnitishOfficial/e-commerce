@@ -7,15 +7,30 @@ import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRequireLogin } from "@/features/account/use-require-login";
 import { routes } from "@/lib/routes";
+import { AdminNav } from "./admin-nav";
 
 /**
  * Shows the admin pages to admins only. This is for convenience: the API checks the role on every request,
  * so nobody gets data or changes anything by getting around it.
+ *
+ * When another tab changes the login, the page is hidden until we know who it is. If it is the same admin,
+ * it comes back as it was, with everything they typed.
  */
 export function AdminFrame({ children }: { children: ReactNode }) {
-  const { data: user, isError, isFetching, refetch } = useRequireLogin();
+  const { data: user, isError, isFetching, isUnsure, refetch } = useRequireLogin();
 
-  if (user?.role === "ADMIN") return children;
+  if (user?.role === "ADMIN") {
+    return (
+      <>
+        {isUnsure &&
+          (isError ? <CheckFailed busy={isFetching} retry={refetch} /> : <AdminSkeleton />)}
+        <div hidden={isUnsure}>
+          <AdminNav />
+          {children}
+        </div>
+      </>
+    );
+  }
   if (user) {
     return (
       <Message
@@ -32,24 +47,24 @@ export function AdminFrame({ children }: { children: ReactNode }) {
       </Message>
     );
   }
-  if (isError) {
-    return (
-      <Message
-        heading="h1"
-        className="bg-white"
-        title="We could not check your login"
-        action={
-          <Button loading={isFetching} onClick={() => void refetch()}>
-            Try again
-          </Button>
-        }
-      >
-        Check your connection. You are still logged in.
-      </Message>
-    );
-  }
+  if (isError) return <CheckFailed busy={isFetching} retry={refetch} />;
   return <AdminSkeleton />;
 }
+
+const CheckFailed = ({ busy, retry }: { busy: boolean; retry: () => unknown }) => (
+  <Message
+    heading="h1"
+    className="bg-white"
+    title="We could not check your login"
+    action={
+      <Button loading={busy} onClick={() => void retry()}>
+        Try again
+      </Button>
+    }
+  >
+    Check your connection. You are still logged in.
+  </Message>
+);
 
 export const AdminSkeleton = () => (
   <div role="status" className="space-y-4 panel">

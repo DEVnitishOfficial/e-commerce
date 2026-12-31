@@ -1,20 +1,24 @@
 "use client";
 
-import { ChevronRight, Search } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
 import { Message } from "@/components/ui/message";
-import { Pagination } from "@/components/ui/pagination";
-import { Skeleton } from "@/components/ui/skeleton";
 import { itemCount } from "@/features/bag/summary";
-import { cn } from "@/lib/cn";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { wholeNumber } from "@/lib/whole-number";
-import { isShopOrderGroup, orderGroups, readSearch, shopBadge, type ShopOrder } from "./shop-order";
+import { AdminResults, AdminSearch, GroupLinks } from "./admin-list";
+import {
+  isShopOrderGroup,
+  orderGroups,
+  readSearch,
+  shopBadge,
+  type ShopOrder,
+  type ShopOrderGroup,
+} from "./shop-order";
 import { useOrderCounts, useShopOrders } from "./use-shop-orders";
 
 const groups = Object.keys(orderGroups).filter(isShopOrderGroup);
@@ -26,14 +30,32 @@ export function ShopOrderList() {
   const show = params.get("show");
   const group = !search && isShopOrderGroup(show) ? show : "all";
   const page = wholeNumber(params.get("page"), 1, 100_000) ?? 1;
+  const { data: counts } = useOrderCounts();
 
   return (
     <div className="panel">
       <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
         <h1 className="type-h2">Orders</h1>
-        <SearchOrders key={search} search={search} />
+        <AdminSearch
+          name="Orders"
+          label="Order number or email"
+          search={search}
+          href={(text) => routes.adminOrders({ search: text })}
+        />
       </div>
-      <Groups current={search ? undefined : group} />
+      <GroupLinks
+        label="Which orders to show"
+        current={search ? undefined : group}
+        groups={groups.map((name) => {
+          const { label, status } = orderGroups[name];
+          return {
+            name,
+            label,
+            count: status && counts?.[status],
+            href: routes.adminOrders({ show: name }),
+          };
+        })}
+      />
       {search && !readSearch(search) ? (
         <Message title="We cannot search for this" action={<ShowAll />}>
           Enter an order number such as TA-10245, or the customer&apos;s whole email address.
@@ -45,137 +67,25 @@ export function ShopOrderList() {
   );
 }
 
-function SearchOrders({ search }: { search: string }) {
-  const router = useRouter();
-  return (
-    <form
-      role="search"
-      noValidate
-      aria-label="Orders"
-      className="flex w-full items-end gap-2 sm:max-w-md"
-      onSubmit={(event) => {
-        event.preventDefault();
-        const text = new FormData(event.currentTarget).get("search");
-        router.push(routes.adminOrders({ search: String(text ?? "").trim() }));
-      }}
-    >
-      <Field
-        label="Order number or email"
-        name="search"
-        type="search"
-        required
-        defaultValue={search}
-        maxLength={254}
-        className="min-w-0 flex-1"
-      />
-      <Button type="submit" variant="secondary" className="h-12">
-        <Search aria-hidden />
-        <span className="max-sm:sr-only">Search</span>
-      </Button>
-    </form>
-  );
-}
-
-function Groups({ current }: { current: string | undefined }) {
-  const { data: counts } = useOrderCounts();
-  return (
-    <nav aria-label="Which orders to show" className="mt-5 mb-5">
-      <ul className="flex flex-wrap gap-2">
-        {groups.map((name) => {
-          const { label, status } = orderGroups[name];
-          return (
-            <li key={name}>
-              <Link
-                href={routes.adminOrders({ show: name })}
-                scroll={false}
-                aria-current={name === current ? "true" : undefined}
-                className={cn(
-                  "flex h-11 items-center gap-2 rounded-sm border px-3.5 font-medium transition-colors",
-                  name === current
-                    ? "border-ink bg-ink text-white"
-                    : "border-line-strong hover:border-ink",
-                )}
-              >
-                {label}
-                {status && counts && <span className="tabular-nums">{counts[status]}</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
 const ShowAll = () => (
   <Button asChild variant="secondary">
     <Link href={routes.adminOrders()}>Show all orders</Link>
   </Button>
 );
 
-type ResultsProps = Parameters<typeof useShopOrders>[0];
+type ResultsProps = { group: ShopOrderGroup; search: string; page: number };
 
-function Results({ group, search, page }: ResultsProps) {
-  const { data, isError, isFetching, isPlaceholderData, refetch } = useShopOrders({
-    group,
-    search,
-    page,
-  });
-
-  if (!data) {
-    return isError ? (
-      <Message
-        title="We could not load the orders"
-        action={
-          <Button loading={isFetching} onClick={() => void refetch()}>
-            Try again
-          </Button>
-        }
-      >
-        Check your connection and try again.
-      </Message>
-    ) : (
-      <div role="status" className="space-y-3">
-        <span className="sr-only">Loading orders</span>
-        {[1, 2, 3, 4].map((key) => (
-          <Skeleton key={key} className="h-20" />
-        ))}
-      </div>
-    );
-  }
-
-  const isPastEnd = data.totalItems > 0;
-  const nothing = search ? `No order found for ${search}` : "No orders here";
-  return (
-    <div
-      aria-busy={isPlaceholderData}
-      className={cn("transition-opacity", isPlaceholderData && "opacity-50 delay-150")}
-    >
-      {data.content.length ? (
-        <ul className="divide-y divide-line border-y border-line">
-          {data.content.map((order) => (
-            <OrderRow key={order._id} order={order} />
-          ))}
-        </ul>
-      ) : (
-        <Message
-          title={isPastEnd ? "There are no orders on this page" : nothing}
-          action={(isPastEnd || search || group !== "all") && <ShowAll />}
-        />
-      )}
-      <div className="mt-6 empty:hidden">
-        {/* While another list loads, the number of pages still belongs to the old one. */}
-        {data.group === group && data.search === search && (
-          <Pagination
-            current={page}
-            total={data.totalPages}
-            href={(next) => routes.adminOrders({ show: group, search, page: next })}
-          />
-        )}
-      </div>
-    </div>
-  );
-}
+const Results = ({ group, search, page }: ResultsProps) => (
+  <AdminResults
+    list={useShopOrders({ group, search, page })}
+    things="orders"
+    page={page}
+    href={(next) => routes.adminOrders({ show: group, search, page: next })}
+    nothing={search ? `No order found for ${search}` : "No orders here"}
+    showAll={(search || group !== "all") && <ShowAll />}
+    row={(order) => <OrderRow key={order._id} order={order} />}
+  />
+);
 
 function OrderRow({ order }: { order: ShopOrder }) {
   const { label, tone } = shopBadge[order.status];

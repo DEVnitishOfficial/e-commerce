@@ -3,6 +3,7 @@ import {
   getOwnReview,
   getRatingSummary,
   listReviews,
+  listReviewsForShop,
   saveOwnReview,
   saveRating,
   saveReview,
@@ -39,9 +40,22 @@ const getAllReviews = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Reviews fetched", data: await listReviews(req.params.productId, req.query) });
 });
 
+const getReviewsForShop = asyncHandler(async (req, res) => {
+  sendSuccess(res, { message: "Reviews fetched", data: await listReviewsForShop(req.query) });
+});
+
 const removeReview = asyncHandler(async (req, res) => {
   await deleteReview(req.user, req.params.id);
   sendSuccess(res, { message: "Review deleted" });
 });
 
-export { createRatings, getProductsRatings, createReviews, getMyReview, saveMyReview, getAllReviews, removeReview };
+export {
+  createRatings,
+  getProductsRatings,
+  createReviews,
+  getMyReview,
+  saveMyReview,
+  getAllReviews,
+  getReviewsForShop,
+  removeReview,
+};

@@ -22,6 +22,14 @@ const withNext = (path: string, next?: string) =>
 /** "bag" explains on the login page why it opened. */
 type LoginReason = "bag";
 
+/** An address with only the choices that differ from the normal page. */
+const listPath = (path: string, choices: Record<string, string>, page: number) => {
+  const params = new URLSearchParams(Object.entries(choices).filter(([, value]) => value));
+  if (page > 1) params.set("page", String(page));
+  const query = String(params);
+  return query ? `${path}?${query}` : path;
+};
+
 /** Every address in the shop, so a link can never be mistyped. */
 export const routes = {
   home: "/",
@@ -50,22 +58,20 @@ export const routes = {
   addresses: "/account/addresses",
   password: "/account/password",
   /** "show" is one of the groups in features/orders/progress.ts. */
-  orders: (show = "all", page = 1) => {
-    const params = new URLSearchParams();
-    if (show !== "all") params.set("show", show);
-    if (page > 1) params.set("page", String(page));
-    const query = String(params);
-    return query ? `/account/orders?${query}` : "/account/orders";
-  },
+  orders: (show = "all", page = 1) =>
+    listPath("/account/orders", { show: show === "all" ? "" : show }, page),
   order: (id: string) => `/account/orders/${id}`,
   /** "show" is one of the groups in features/admin/shop-order.ts. */
-  adminOrders: ({ show = "all", search = "", page = 1 } = {}) => {
-    const params = new URLSearchParams();
-    if (show !== "all") params.set("show", show);
-    if (search) params.set("search", search);
-    if (page > 1) params.set("page", String(page));
-    const query = String(params);
-    return query ? `/admin/orders?${query}` : "/admin/orders";
-  },
+  adminOrders: ({ show = "all", search = "", page = 1 } = {}) =>
+    listPath("/admin/orders", { show: show === "all" ? "" : show, search }, page),
   adminOrder: (id: string) => `/admin/orders/${id}`,
+  /** "show" is one of the groups in features/admin/shop-product.ts. */
+  adminProducts: ({ show = "all", search = "", page = 1 } = {}) =>
+    listPath("/admin/products", { show: show === "all" ? "" : show, search }, page),
+  adminProduct: (id: string) => `/admin/products/${id}`,
+  adminNewProduct: "/admin/products/new",
+  adminCustomers: ({ search = "", page = 1 } = {}) =>
+    listPath("/admin/customers", { search }, page),
+  /** "product" shows only the reviews of that product. */
+  adminReviews: ({ product = "", page = 1 } = {}) => listPath("/admin/reviews", { product }, page),
 } as const;

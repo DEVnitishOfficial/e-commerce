@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { api, ApiError } from "@/lib/api/client";
-import { productTag } from "@/lib/product-tag";
+import { catalogTag, productTag } from "@/lib/product-tag";
 import type { ProductQuery } from "@/lib/routes";
 import type { Category, FilterValues, Product, ProductPage } from "./types";
 
@@ -16,6 +16,7 @@ const toApiQuery = ({ page, color, size, ...filters }: ProductQuery) => ({
 export async function getProducts(filters: ProductQuery, pageSize: number): Promise<ProductPage> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
   return api<ProductPage>(filters.query ? "/api/products/search" : "/api/products", {
     query: { ...toApiQuery(filters), pageSize },
   });
@@ -24,12 +25,14 @@ export async function getProducts(filters: ProductQuery, pageSize: number): Prom
 export async function getFilterValues(filters: ProductQuery): Promise<FilterValues> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
   return api<FilterValues>("/api/products/filters", { query: toApiQuery(filters) });
 }
 
 export async function getCategories(): Promise<Category[]> {
   "use cache";
   cacheLife("minutes");
+  cacheTag(catalogTag);
   return api<Category[]>("/api/categories");
 }
 

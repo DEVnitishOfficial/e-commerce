@@ -1,7 +1,9 @@
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
+import Order from "../models/order.model.js";
 import User from "../models/user.model.js";
 import AppError from "../utils/AppError.js";
+import escapeRegex from "../utils/escapeRegex.js";
 import { createCart } from "./cart.service.js";
 import { endAllSessions } from "./session.service.js";
 
@@ -58,16 +60,39 @@ const changePassword = async (userId, { currentPassword, newPassword }) => {
   await endAllSessions(userId);
 };
 
-const getAllUser = async ({ pageNumber, pageSize }) => {
+// Every word must start a name or the email address, or be part of the mobile number.
+const userFilter = (search) => {
+  const words = search?.split(/\s+/).filter(Boolean) ?? [];
+  if (!words.length) return {};
+  return {
+    $and: words.map((word) => {
+      const text = escapeRegex(word);
+      const start = { $regex: `(^|\\s)${text}`, $options: "i" };
+      return { $or: [{ firstName: start }, { lastName: start }, { email: start }, { mobileNo: { $regex: text } }] };
+    }),
+  };
+};
+
+const countOrdersOf = async (users) => {
+  const groups = await Order.aggregate([
+    { $match: { user: { $in: users.map(({ _id }) => _id) } } },
+    { $group: { _id: "$user", count: { $sum: 1 } } },
+  ]);
+  return new Map(groups.map(({ _id, count }) => [String(_id), count]));
+};
+
+const getAllUser = async ({ search, pageNumber, pageSize }) => {
+  const filter = userFilter(search);
   const [users, totalItems] = await Promise.all([
-    User.find()
+    User.find(filter)
       .sort({ createdAt: -1, _id: -1 })
       .skip((pageNumber - 1) * pageSize)
       .limit(pageSize),
-    User.countDocuments(),
+    User.countDocuments(filter),
   ]);
+  const orderCounts = await countOrdersOf(users);
   return {
-    content: users.map(toPublicUser),
+    content: users.map((user) => ({ ...toPublicUser(user), orderCount: orderCounts.get(String(user._id)) ?? 0 })),
     currentPage: pageNumber,
     totalPages: Math.ceil(totalItems / pageSize),
     totalItems,

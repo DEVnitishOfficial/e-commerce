@@ -26,7 +26,28 @@ import { useOrderAction, useShopOrder, type OrderAction } from "./use-shop-order
 export function ShopOrderDetails({ id }: { id: string }) {
   const { data: order, isError, error, isFetching, refetch } = useShopOrder(id);
 
-  if (order) return <Details order={order} />;
+  if (order) {
+    return (
+      <>
+        {isError && (
+          <div role="alert" className="mb-3 flex flex-wrap items-center gap-4 panel lg:mb-4">
+            <p className="font-medium text-madder">
+              We could not update this page. The order may have changed.
+            </p>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={isFetching}
+              onClick={() => void refetch()}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+        <Details order={order} />
+      </>
+    );
+  }
   if (!isError) return <AdminSkeleton />;
   return (
     <div className="panel">

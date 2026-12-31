@@ -124,6 +124,9 @@ const currentToken = async () => {
   return mayBeSignedIn() ? refreshToken() : null;
 };
 
+/** The access token, for a server action of this website that has to ask the API who is calling. */
+export const accessToken = currentToken;
+
 /**
  * Calls the API as the logged-in customer, and renews the login when needed. An answer counts only for the
  * login that asked for it. Otherwise one customer's data could reach the next one at this computer.

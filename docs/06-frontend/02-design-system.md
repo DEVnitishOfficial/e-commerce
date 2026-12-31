@@ -140,6 +140,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `AccountMenu` | In the header: "Log in" for visitors, a panel for customers |
 | `AccountFrame` | Every account page: name, links and log out beside the content. Sends visitors to log in |
 | `AdminFrame` | Every admin page. Customers read that it is for staff |
+| `AdminNav` | The parts of the shop admin, above every admin page |
+| `AdminSearch`, `GroupLinks`, `AdminResults` | Every admin list is made of these: a search, groups with their numbers, and rows with pages. All choices are kept in the address |
+| `ProductFields` | A long form in white blocks. The bar with the save button stays at the bottom of the screen and also shows the problem with the whole form, because the top is out of sight |
 | `NextStep` | On the shop's order page: the one thing that can happen now, with what to check before it |
 | `BagLink` | The bag in the header, with the number of items |
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
