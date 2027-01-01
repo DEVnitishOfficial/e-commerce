@@ -9,6 +9,7 @@ import { issueMissingInvoices } from "./services/invoice.service.ts";
 import { checkDueRefunds } from "./services/refund.service.ts";
 
 const PAYMENT_CHECK_MS = 60 * 1000;
+const INVOICE_RETRY_MS = 60 * 1000;
 
 const fail = (error: unknown) => {
   console.error("Could not start the server:", errorMessage(error));
@@ -26,18 +27,17 @@ const server = app.listen(env.PORT, () => {
 server.on("error", fail);
 
 // Once is enough, because every newly confirmed order gets its own. After a problem it is tried again.
-let hasAllInvoices = false;
-const addMissingInvoices = async () => {
-  if (hasAllInvoices) return;
-  await issueMissingInvoices();
-  hasAllInvoices = true;
-};
+const addMissingInvoices = () =>
+  issueMissingInvoices().catch((error) => {
+    console.error("Some invoices are missing:", errorMessage(error));
+    setTimeout(addMissingInvoices, INVOICE_RETRY_MS).unref();
+  });
+void addMissingInvoices();
 
 // The next round starts only after this one, so rounds never overlap.
 const checkPayments = async () => {
   await checkDuePayments().catch((error) => console.error("The payment check failed:", errorMessage(error)));
   await checkDueRefunds().catch((error) => console.error("The refund check failed:", errorMessage(error)));
-  await addMissingInvoices().catch((error) => console.error("Some invoices are missing:", errorMessage(error)));
   setTimeout(checkPayments, PAYMENT_CHECK_MS).unref();
 };
 void checkPayments();
