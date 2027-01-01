@@ -146,6 +146,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `AdminSearch`, `GroupLinks`, `AdminResults` | Every admin list is made of these: a search, groups with their numbers, and rows with pages. All choices are kept in the address |
 | `ProductFields` | A long form in white blocks. The bar with the save button stays at the bottom of the screen and also shows the problem with the whole form, because the top is out of sight |
 | `NextStep` | On the shop's order page: the one thing that can happen now, with what to check before it |
+| `ReturnStep`, `ShipmentForm`, `CourierField` | The same for a return. A replacement is sent with the same form as an order |
+| `OrderReturns` | On the customer's order page, above the delivery, because it is the newest thing that happens. One card for each return, with what happens now in a sentence |
+| `ReturnFields` | Asking for a return: which items, why, and money or a replacement. The refund is shown before choosing. A choice that is not possible stays visible and says why |
 | `BagLink` | The bag in the header, with the number of items |
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
 | `MoveToBag` | On the wishlist. Asks for the size in a small panel when there are several |
@@ -158,7 +161,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `PaymentDue` | The button for an order that is not paid yet. After a payment that we could not confirm it says "Check my payment", so nobody pays twice |
 | `UpdateFailed` | Above something that is still on the screen but may be out of date, with "Try again" |
 | `ItemLine` | An item that cannot be changed any more, at checkout and in an order |
-| `Timeline` | The steps of a delivery, done and still ahead, with times. "Not yet" is read out for steps ahead |
+| `Timeline` | The steps of a delivery or a return, done and still ahead, with times. "Not yet" is read out for steps ahead |
 | `AddressForm`, `AddressText` | Used at checkout and in "My addresses" |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
 

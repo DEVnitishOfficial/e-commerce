@@ -24,16 +24,24 @@ import type {
   getFilterValues,
   getShopProduct,
 } from "./services/product.service.ts";
+import type {
+  countReturns,
+  getReturnForShop,
+  getReturnOptions,
+  previewReturn,
+  toPublicReturn,
+} from "./services/return.service.ts";
 import type { getOwnReview, getRatingSummary, listReviews, listReviewsForShop } from "./services/review.service.ts";
 import type { getAllUser, toPublicUser } from "./services/user.service.ts";
 import type { startSession } from "./controller/auth.controller.ts";
 import type { listWishlist } from "./services/wishlist.service.ts";
 import type { OrderStatus, PaymentMethod, PaymentStatus } from "./utils/orderStatus.ts";
+import type { ReturnKind, ReturnReason, ReturnStatus } from "./utils/returnStatus.ts";
 import type { toPage } from "./utils/page.ts";
 
 type Answer<Work extends (...args: never[]) => unknown> = Awaited<ReturnType<Work>>;
 
-export type { BagIssue, CouponIssue, CouponState, OrderStatus, PaymentMethod, PaymentStatus, Stars };
+export type { BagIssue, CouponIssue, CouponState, OrderStatus, PaymentMethod, PaymentStatus, ReturnKind, ReturnReason, ReturnStatus, Stars };
 
 /** One page of a list. Every list of the API has this shape. */
 export type Page<Item> = ReturnType<typeof toPage<Item>>;
@@ -73,6 +81,13 @@ export type AddressDetails = Order["shippingAddress"];
 /** An order with what only the shop may see. */
 export type ShopOrder = Answer<typeof findOrderForShop>;
 export type OrderCounts = Answer<typeof countOrders>;
+
+export type Return = Answer<typeof toPublicReturn>;
+export type ReturnOptions = Answer<typeof getReturnOptions>;
+export type ReturnPreview = Answer<typeof previewReturn>;
+/** A return with what only the shop may see. */
+export type ShopReturn = Answer<typeof getReturnForShop>;
+export type ReturnCounts = Answer<typeof countReturns>;
 
 export type PaymentStart = Answer<typeof startPayment>;
 /** What Razorpay's window needs for paying an order. */

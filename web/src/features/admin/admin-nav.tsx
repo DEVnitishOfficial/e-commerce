@@ -7,6 +7,7 @@ import { routes } from "@/lib/routes";
 
 const pages = [
   { label: "Orders", href: routes.adminOrders() },
+  { label: "Returns", href: routes.adminReturns() },
   { label: "Products", href: routes.adminProducts() },
   { label: "Coupons", href: routes.adminCoupons() },
   { label: "Customers", href: routes.adminCustomers() },
@@ -18,16 +19,16 @@ export function AdminNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Shop admin" className="mb-3 rounded-md bg-white lg:mb-4">
-      <ul className="flex flex-wrap sm:gap-2 sm:px-3">
+      <ul className="flex max-sm:grid max-sm:grid-cols-3 sm:gap-2 sm:px-3">
         {pages.map(({ label, href }) => {
           const isHere = pathname === href;
           return (
-            <li key={href} className="max-sm:flex-auto">
+            <li key={href}>
               <Link
                 href={href}
                 aria-current={isHere ? "page" : undefined}
                 className={cn(
-                  "flex h-12 items-center justify-center border-b-3 px-0.5 font-semibold transition-colors max-sm:type-caption max-sm:font-semibold sm:px-3",
+                  "flex h-12 items-center justify-center border-b-3 px-0.5 font-semibold transition-colors max-sm:type-small max-sm:font-semibold sm:px-3",
                   isHere || pathname.startsWith(`${href}/`)
                     ? "border-indigo text-indigo"
                     : "border-transparent hover:border-line-strong",

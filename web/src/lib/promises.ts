@@ -5,5 +5,5 @@ export const promises = [
   { icon: Truck, title: "Free delivery", text: "On every order, of any size" },
   { icon: BadgeIndianRupee, title: "Pay your way", text: "Choose at checkout" },
   { icon: PackageCheck, title: "Tracked orders", text: "Follow each step to your door" },
-  { icon: Undo2, title: "Easy cancelling", text: "Any time before it is shipped" },
+  { icon: Undo2, title: "Easy returns", text: "Within 7 days, with free pickup" },
 ];

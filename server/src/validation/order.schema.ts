@@ -14,6 +14,9 @@ const seenAddress = z.object(
   >
 );
 
+// A new random text for each request. Sending the same one again gives the first answer back.
+const requestKey = z.string().regex(/^[A-Za-z0-9-]{16,64}$/, "must be 16 to 64 letters, digits or dashes");
+
 const createOrderSchema = z.object({
   addressId: objectId,
   paymentMethod: z.enum(PAYMENT_METHODS),
@@ -22,8 +25,7 @@ const createOrderSchema = z.object({
   // What else the customer saw. A different size or a changed street can leave the total the same.
   expectedItems: z.array(z.object({ productId: objectId, size: seenText, quantity: z.number() })).max(100).optional(),
   expectedAddress: seenAddress.optional(),
-  // A new random text for each purchase. Sending the same one again gives the same order back.
-  requestKey: z.string().regex(/^[A-Za-z0-9-]{16,64}$/, "must be 16 to 64 letters, digits or dashes").optional(),
+  requestKey: requestKey.optional(),
 });
 
 // "PLACED,CONFIRMED" finds orders with either status.
@@ -49,12 +51,14 @@ const shipOrderSchema = z.object({
   expectedDelivery: day.refine((value) => value >= todayInIndia(), "cannot be in the past"),
 });
 
+const orderNumber = z.string().trim().toUpperCase().regex(/^TA-\d+$/, "must look like TA-10245");
+
 const adminOrderListSchema = paginationSchema
   .extend({
     status: z.enum(ORDER_STATUSES).optional(),
     paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
     orderId: objectId.optional(),
-    orderNumber: z.string().trim().toUpperCase().regex(/^TA-\d+$/, "must look like TA-10245").optional(),
+    orderNumber: orderNumber.optional(),
     email: z.string().trim().toLowerCase().max(254).optional(),
     from: day.optional(),
     to: day.optional(),
@@ -68,6 +72,9 @@ const adminOrderListSchema = paginationSchema
   }));
 
 export {
+  reason,
+  requestKey,
+  orderNumber,
   previewSchema,
   createOrderSchema,
   orderHistorySchema,

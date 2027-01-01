@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { after as afterAll, before as beforeAll, beforeEach, describe, it } from "node:test";
 import mongoose from "mongoose";
 import { startApi } from "./helpers.js";
@@ -19,7 +19,7 @@ const sign = (text, secret = KEYS.RAZORPAY_SECRET) => createHmac("sha256", secre
 const gateway = { orders: new Map(), payments: new Map(), refunds: [], calls: [], count: 0 };
 const refuse = (description) => ({ status: 400, body: { error: { description } } });
 const answer = (method, path, body) => {
-  const [, collection, id, action] = path.split("/");
+  const [, collection, id, action] = path.replace(/\?.*/, "").split("/");
   if (collection === "orders" && !id) {
     const order = { id: `order_${++gateway.count}`, ...body };
     gateway.orders.set(order.id, order);
@@ -34,8 +34,14 @@ const answer = (method, path, body) => {
   }
   if (action === "refund") {
     if (body.amount > payment.amount - payment.amount_refunded) return refuse("The payment has been fully refunded already.");
-    payment.amount_refunded += body.amount;
-    const refund = { payment_id: id, amount: body.amount, status: gateway.refundStatus };
+    if (body.receipt && gateway.refunds.some((r) => r.payment_id === id && r.receipt === body.receipt)) {
+      return refuse("Duplicate receipt found for this refund request.");
+    }
+    if (gateway.refundStatus !== "failed") payment.amount_refunded += body.amount;
+    const refund = {
+      id: `rfnd_${++gateway.count}`, payment_id: id, amount: body.amount, receipt: body.receipt ?? null,
+      status: gateway.refundStatus,
+    };
     gateway.refunds.push(refund);
     return { body: refund };
   }
@@ -417,6 +423,98 @@ describe("refunds", () => {
     assert.equal((await remove()).status, 409);
     await checkDuePayments();
     assert.equal((await remove()).status, 409);
+  });
+});
+
+describe("returning a part of a paid order", () => {
+  const SHIPMENT = { courier: "Delhivery", trackingNumber: "DL-12345", expectedDelivery: "2099-01-05" };
+  let checkDueRefunds;
+  let shop;
+  beforeAll(async () => {
+    ({ checkDueRefunds } = await import("../src/services/refund.service.ts"));
+    shop = await newCustomer();
+    await mongoose.model("users").updateOne({ email: shop.email }, { role: "ADMIN" });
+  });
+
+  // A paid and delivered order of two pieces, of which the shop has received one back.
+  const received = async () => {
+    const buyer = await started();
+    const { id } = pay(buyer.gatewayOrderId);
+    await buyer.read();
+    await buyer.start();
+    for (const [step, body] of [["confirmed"], ["ship", SHIPMENT], ["out-for-delivery"], ["deliver"]]) {
+      assert.equal((await shop.call("PUT", `/api/admin/orders/${buyer.order._id}/${step}`, body)).status, 200);
+    }
+    const path = `/api/orders/${buyer.order._id}/returns`;
+    const giveBack = async () => {
+      const [item] = buyer.order.items;
+      const made = await buyer.call("POST", path, {
+        kind: "REFUND", reason: "CHANGED_MIND", items: [{ itemId: item._id, quantity: 1 }], requestKey: randomUUID(),
+      });
+      assert.equal(made.status, 201, JSON.stringify(made.body));
+      const { _id } = made.body.data;
+      const act = (step, body) => shop.call("PUT", `/api/admin/returns/${_id}/${step}`, body);
+      assert.equal((await act("approve", { courier: "Delhivery", pickupOn: "2099-01-05" })).status, 200);
+      // Nothing is sent back before the items are here.
+      await checkDueRefunds();
+      assert.equal((await act("receive", { restock: true })).body.data.nextStep, null);
+      assert.equal((await act("refund", { reference: "UTR123456" })).status, 409);
+      return {
+        read: async () => (await buyer.call("GET", path)).body.data.find((found) => found._id === _id),
+        due: () => mongoose.model("returns").updateOne({ _id }, { "refund.checkAt": new Date(0) }),
+      };
+    };
+    return { ...buyer, giveBack, sent: () => gateway.refunds.filter((r) => r.payment_id === id), paymentId: id };
+  };
+
+  it("sends back only that part, and the rest with the last piece", async () => {
+    const buyer = await received();
+    const first = await buyer.giveBack();
+    assert.equal(buyer.sent().length, 0);
+    await checkDueRefunds();
+    const found = await first.read();
+    assert.deepEqual([found.status, found.refund.method, found.refund.reference], ["COMPLETED", "ONLINE", buyer.sent()[0].id]);
+    assert.deepEqual(buyer.sent().map(({ amount }) => amount), [60000]);
+    await buyer.giveBack();
+    await checkDueRefunds();
+    assert.deepEqual(buyer.sent().map(({ amount }) => amount), [60000, 60000]);
+    assert.deepEqual(states(await buyer.read()), ["DELIVERED", "PAID"]);
+  });
+
+  it("never sends it twice when the answer was lost", async () => {
+    const buyer = await received();
+    const back = await buyer.giveBack();
+    const real = globalThis.fetch;
+    globalThis.fetch = async (url, options) => {
+      const response = await real(url, options);
+      if (options?.method === "POST" && String(url).endsWith("/refund")) throw new TypeError("connection lost");
+      return response;
+    };
+    await checkDueRefunds();
+    globalThis.fetch = real;
+    assert.equal((await back.read()).status, "RECEIVED");
+    await back.due();
+    await checkDueRefunds();
+    assert.equal((await back.read()).status, "COMPLETED");
+    assert.equal(buyer.sent().length, 1);
+  });
+
+  it("waits for a slow refund, and repeats one that failed", async () => {
+    const buyer = await received();
+    const back = await buyer.giveBack();
+    gateway.refundStatus = "failed";
+    await checkDueRefunds();
+    assert.equal((await back.read()).status, "RECEIVED");
+    gateway.refundStatus = "pending";
+    await back.due();
+    await checkDueRefunds();
+    assert.equal((await back.read()).status, "RECEIVED");
+    assert.equal(buyer.sent().length, 2);
+    // Razorpay tells us when it is done.
+    buyer.sent()[1].status = "processed";
+    assert.equal((await webhook({ refund: { entity: { payment_id: buyer.paymentId } } })).status, 200);
+    assert.equal((await back.read()).status, "COMPLETED");
+    assert.equal(buyer.sent().length, 2);
   });
 });
 

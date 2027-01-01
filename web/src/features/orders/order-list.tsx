@@ -99,6 +99,7 @@ function OrderCard({ order }: { order: Order }) {
   const { label, tone } = statusBadge(order.status);
   const [first, ...others] = order.items;
   const more = others.length;
+  const inReturn = order.items.reduce((sum, item) => sum + item.inReturn, 0);
 
   return (
     <li className="relative flex gap-4 rounded-md border border-line p-3 transition-colors hover:border-ink sm:p-4">
@@ -106,6 +107,7 @@ function OrderCard({ order }: { order: Order }) {
       <div className="min-w-0 flex-1">
         <Badge tone={tone}>{label}</Badge>
         <p className="mt-1.5 font-semibold">{progressText(order)}</p>
+        {inReturn > 0 && <p className="font-medium text-indigo">Return of {itemCount(inReturn)}</p>}
         <p className="mt-0.5 truncate text-ink-soft">
           {first?.title}
           {more > 0 && ` and ${more} more`}

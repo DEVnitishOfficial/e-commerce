@@ -20,11 +20,12 @@ A complete shop for clothing and accessories: customers search, order, pay and f
 - Search, categories and filters by size, colour, price and discount
 - Accounts, a shopping bag, a wishlist that shows price drops, saved addresses, coupons and checkout
 - Online payment with Razorpay (UPI, cards, net banking) or cash on delivery
-- Order tracking, cancelling with refunds, and reviews by people who received the product
+- Order tracking, cancelling, returns with a refund or another size, and reviews by people who received the product
 
 **For the shop**
 
 - Orders from confirmation to delivery, with only the allowed next step offered
+- Returns from the request to the refund or the replacement
 - Products with stock per size, coupons with limits, customers, and reviews
 
 ## How it is built

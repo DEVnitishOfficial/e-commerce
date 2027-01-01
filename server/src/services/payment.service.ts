@@ -1,11 +1,12 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import env from "../config/env.ts";
-import { callRazorpay } from "../config/razorpay.ts";
+import { callRazorpay, toPaise } from "../config/razorpay.ts";
 import Order, { type OrderDocument } from "../models/order.model.ts";
 import AppError from "../utils/AppError.ts";
 import errorMessage from "../utils/errorMessage.ts";
 import type { Id } from "../utils/types.ts";
 import type { PaymentProof } from "../validation/payment.schema.ts";
+import { checkRefundsOf } from "./refund.service.ts";
 import { releaseUnpaidOrder, statusEntry, toPublicOrder } from "./order.service.ts";
 
 // How a payment works:
@@ -40,9 +41,6 @@ type WebhookEvent = {
     refund?: { entity?: { payment_id?: string } };
   };
 };
-
-// Razorpay counts in paise.
-const toPaise = (rupees: number) => Math.round(rupees * 100);
 
 const isSignedBy = (secret: string, text: string | Buffer, signature: string) => {
   const expected = createHmac("sha256", secret).update(text).digest();
@@ -234,8 +232,9 @@ const handleWebhook = async (body: unknown, signature: string) => {
 
   const refunded = payload?.refund?.entity?.payment_id;
   if (refunded) {
-    const order = await Order.findOne({ "payment.paymentId": isText(refunded), paymentStatus: "REFUND_PENDING" });
-    if (order) await refund(order);
+    const order = await Order.findOne({ "payment.paymentId": isText(refunded) });
+    if (order?.paymentStatus === "REFUND_PENDING") await refund(order);
+    else if (order) await checkRefundsOf(order._id);
     return;
   }
   const gatewayOrderId = payload?.payment?.entity?.order_id;
