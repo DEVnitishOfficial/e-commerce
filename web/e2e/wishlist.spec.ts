@@ -72,10 +72,18 @@ test("a product goes from a heart to the wishlist, to the bag and back", async (
     await expect(heading(page, "Shopping bag")).toBeVisible();
     await expect(page.getByText("is on your wishlist now")).toBeHidden();
     // Two quick clicks are one move, and it can still be undone.
+    const sent: string[] = [];
+    page.on("request", (request) => {
+      if (/wishlist|cart_items/.test(request.url())) sent.push(request.method());
+    });
     await page.getByRole("button", { name: `Move to wishlist ${JEANS}` }).dblclick();
     await expect(heading(page, "Your bag is empty")).toBeVisible();
     await page.waitForLoadState("networkidle");
     await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+    expect(sent.filter((method) => method === "PUT" || method === "DELETE")).toEqual([
+      "PUT",
+      "DELETE",
+    ]);
   });
 
   await test.step("says so when it cannot know what is saved, and can try again", async () => {
