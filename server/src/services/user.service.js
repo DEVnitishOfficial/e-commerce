@@ -2,8 +2,8 @@ import bcrypt from "bcrypt";
 import mongoose from "mongoose";
 import Order from "../models/order.model.js";
 import User from "../models/user.model.js";
-import AppError from "../utils/AppError.js";
-import escapeRegex from "../utils/escapeRegex.js";
+import AppError from "../utils/AppError.ts";
+import escapeRegex from "../utils/escapeRegex.ts";
 import { createCart } from "./cart.service.js";
 import { endAllSessions } from "./session.service.js";
 

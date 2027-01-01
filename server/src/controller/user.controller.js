@@ -1,6 +1,6 @@
 import { changePassword, getAllUser, toPublicUser, updateProfile } from "../services/user.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 import { startSession } from "./auth.controller.js";
 
 const getUserProfile = asyncHandler(async (req, res) => {

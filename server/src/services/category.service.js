@@ -1,8 +1,6 @@
 import Category from "../models/category.model.js";
 import Product from "../models/product.model.js";
-
-const slugify = (name) =>
-  name.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+import slugify from "../utils/slugify.ts";
 
 // Takes names from top to bottom, such as ["Men", "Clothing", "Kurtas"], and creates the missing ones.
 const findOrCreateCategory = async (names) => {
@@ -42,4 +40,4 @@ const getCategoryTree = async () => {
   return childrenOf("");
 };
 
-export { slugify, findOrCreateCategory, findCategoryIds, getCategoryTree };
+export { findOrCreateCategory, findCategoryIds, getCategoryTree };

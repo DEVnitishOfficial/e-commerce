@@ -1,4 +1,4 @@
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 
 // validate({ body, params, query }) checks each part with a zod schema and keeps only the parsed values.
 const validate = (schemas) => (req, res, next) => {

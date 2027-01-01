@@ -1,6 +1,6 @@
 import { handleWebhook, startPayment, verifyPayment } from "../services/payment.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const startOrderPayment = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Payment ready", data: await startPayment(req.user._id, req.params.id) });

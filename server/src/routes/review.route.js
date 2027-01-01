@@ -8,7 +8,7 @@ import {
 } from "../controller/review.controller.js";
 import authenticate from "../middleware/authenticate.js";
 import validate from "../middleware/validate.js";
-import { ownReviewSchema, productParams, reviewListQuery, reviewSchema } from "../validation/review.schema.js";
+import { ownReviewSchema, productParams, reviewListQuery, reviewSchema } from "../validation/review.schema.ts";
 
 const router = Router();
 

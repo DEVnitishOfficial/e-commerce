@@ -1,8 +1,8 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import env from "../config/env.js";
-import { callRazorpay } from "../config/razorpay.js";
+import env from "../config/env.ts";
+import { callRazorpay } from "../config/razorpay.ts";
 import Order from "../models/order.model.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 import { releaseUnpaidOrder, statusEntry, toPublicOrder } from "./orderService.js";
 
 // How a payment works:

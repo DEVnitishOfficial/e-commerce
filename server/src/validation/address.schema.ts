@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mobileNo, name } from "./common.js";
+import { mobileNo, name } from "./common.ts";
 
 const place = z.string().trim().min(2, "must be at least 2 characters").max(60);
 
@@ -14,6 +14,8 @@ const fields = {
   mobile: mobileNo,
 };
 
+const ADDRESS_FIELDS = Object.keys(fields) as (keyof typeof fields)[];
+
 const createAddressSchema = z.object({ ...fields, isDefault: z.boolean().optional() });
 
 const updateAddressSchema = z
@@ -24,4 +26,7 @@ const updateAddressSchema = z
   .partial()
   .refine((value) => Object.keys(value).length > 0, "Send at least one field to update");
 
-export { createAddressSchema, updateAddressSchema };
+export { ADDRESS_FIELDS, createAddressSchema, updateAddressSchema };
+
+export type NewAddress = z.infer<typeof createAddressSchema>;
+export type AddressChanges = z.infer<typeof updateAddressSchema>;

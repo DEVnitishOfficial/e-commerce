@@ -1,7 +1,7 @@
-import { verifyToken } from "../config/jwtProvider.js";
+import { verifyToken } from "../config/jwtProvider.ts";
 import User from "../models/user.model.js";
-import AppError from "../utils/AppError.js";
-import asyncHandler from "../utils/asyncHandler.js";
+import AppError from "../utils/AppError.ts";
+import asyncHandler from "../utils/asyncHandler.ts";
 
 const invalidSession = () => new AppError(401, "Your session is invalid or has expired");
 

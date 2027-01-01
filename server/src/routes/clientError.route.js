@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { reportLimiter } from "../middleware/rateLimit.js";
 import validate from "../middleware/validate.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const router = Router();
 

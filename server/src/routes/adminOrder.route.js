@@ -2,7 +2,7 @@ import { Router } from "express";
 import authenticate from "../middleware/authenticate.js";
 import requireAdmin from "../middleware/requireAdmin.js";
 import validate from "../middleware/validate.js";
-import { adminOrderListSchema, cancelByShopSchema, shipOrderSchema } from "../validation/order.schema.js";
+import { adminOrderListSchema, cancelByShopSchema, shipOrderSchema } from "../validation/order.schema.ts";
 import {
   cancelOrders,
   confirmOrders,

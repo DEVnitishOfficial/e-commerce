@@ -5,8 +5,8 @@ import {
   previewCheckout,
   userOrderHistory,
 } from "../services/orderService.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const checkoutPreview = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Checkout preview", data: await previewCheckout(req.user._id, req.body) });

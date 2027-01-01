@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Cart from "../models/cart.model.js";
 import Product from "../models/product.model.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 
 const MAX_QUANTITY = 10;
 const MAX_ITEMS = 50;

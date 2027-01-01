@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 import Category from "../models/category.model.js";
 import Product from "../models/product.model.js";
-import AppError from "../utils/AppError.js";
-import escapeRegex from "../utils/escapeRegex.js";
+import AppError from "../utils/AppError.ts";
+import escapeRegex from "../utils/escapeRegex.ts";
 import { findCategoryIds, findOrCreateCategory } from "./category.service.js";
 
 const CATEGORY_FIELDS = "name path";

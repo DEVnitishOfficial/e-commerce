@@ -11,8 +11,8 @@ import {
   restoreProduct,
   updateProduct,
 } from "../services/product.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const createProducts = asyncHandler(async (req, res) => {
   sendSuccess(res, { status: 201, message: "Product created", data: await createProduct(req.body) });

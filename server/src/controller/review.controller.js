@@ -8,8 +8,8 @@ import {
   saveRating,
   saveReview,
 } from "../services/review.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const createRatings = asyncHandler(async (req, res) => {
   const { isNew, rating } = await saveRating(req.user._id, req.body);

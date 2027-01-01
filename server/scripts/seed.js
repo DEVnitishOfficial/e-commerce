@@ -2,8 +2,8 @@
 // With --fresh it first deletes every product, category, order and review, and empties the carts. Accounts are kept.
 import mongoose from "mongoose";
 import { readFile } from "node:fs/promises";
-import env from "../src/config/env.js";
-import connectDb from "../src/config/db.js";
+import env from "../src/config/env.ts";
+import connectDb from "../src/config/db.ts";
 import Cart from "../src/models/cart.model.js";
 import Category from "../src/models/category.model.js";
 import Order from "../src/models/order.model.js";

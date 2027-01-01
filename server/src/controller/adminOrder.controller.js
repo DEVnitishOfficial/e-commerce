@@ -9,8 +9,8 @@ import {
   sendOutForDelivery,
   shipOrder,
 } from "../services/orderService.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const getAllOrder = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Orders fetched", data: await getAllOrders(req.query) });

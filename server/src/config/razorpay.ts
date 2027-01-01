@@ -1,5 +1,6 @@
-import env from "./env.js";
-import AppError from "../utils/AppError.js";
+import env from "./env.ts";
+import AppError from "../utils/AppError.ts";
+import errorMessage from "../utils/errorMessage.ts";
 
 const API_URL = "https://api.razorpay.com/v1";
 const TIMEOUT_MS = 8000;
@@ -7,11 +8,12 @@ const TIMEOUT_MS = 8000;
 const isOnlinePaymentReady = () => Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_SECRET);
 
 // Returns Razorpay's answer. "path" starts with a slash, such as "/orders".
-const callRazorpay = async (method, path, body) => {
+// The caller says what the answer looks like. TypeScript cannot check what another company sends.
+const callRazorpay = async <Answer>(method: "GET" | "POST", path: string, body?: object): Promise<Answer> => {
   if (!isOnlinePaymentReady()) throw new AppError(503, "Online payment is not available");
   const login = Buffer.from(`${env.RAZORPAY_KEY_ID}:${env.RAZORPAY_SECRET}`).toString("base64");
 
-  let response;
+  let response: Response;
   let result;
   try {
     response = await fetch(API_URL + path, {
@@ -22,7 +24,7 @@ const callRazorpay = async (method, path, body) => {
     });
     result = await response.json();
   } catch (error) {
-    console.error(`Razorpay ${method} ${path} could not be reached:`, error.message);
+    console.error(`Razorpay ${method} ${path} could not be reached:`, errorMessage(error));
     throw new AppError(502, "The payment service did not answer. Please try again");
   }
   if (!response.ok) {

@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import mongoose from "mongoose";
-import env from "../config/env.js";
+import env from "../config/env.ts";
 import Session from "../models/session.model.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 
 const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 // Two browser tabs may refresh at the same moment, or a page may close before the new token arrives.

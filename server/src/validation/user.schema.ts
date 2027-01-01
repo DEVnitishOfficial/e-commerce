@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mobileNo, name, paginationSchema } from "./common.js";
+import { mobileNo, name, paginationSchema } from "./common.ts";
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email("must be a valid email address"));
 
@@ -37,3 +37,9 @@ const changePasswordSchema = z
 const listUsersSchema = paginationSchema.extend({ search: z.string().trim().max(254).optional() });
 
 export { listUsersSchema, signupSchema, loginSchema, updateProfileSchema, changePasswordSchema };
+
+export type NewUser = z.infer<typeof signupSchema>;
+export type Login = z.infer<typeof loginSchema>;
+export type ProfileChanges = z.infer<typeof updateProfileSchema>;
+export type PasswordChange = z.infer<typeof changePasswordSchema>;
+export type UserQuery = z.infer<typeof listUsersSchema>;

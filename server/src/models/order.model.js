@@ -1,11 +1,6 @@
 import mongoose from "mongoose";
+import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "../utils/orderStatus.ts";
 import { addressFields } from "./address.model.js";
-
-// PENDING: waiting for an online payment. The order is not placed yet.
-const ORDER_STATUSES = ["PENDING", "PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
-const PAYMENT_METHODS = ["ONLINE", "COD"];
-// CANCELLED: nothing was paid, and nothing has to be.
-const PAYMENT_STATUSES = ["PENDING", "PAID", "CANCELLED", "REFUND_PENDING", "REFUNDED"];
 
 const text = { type: String, required: true };
 const amount = { type: Number, required: true, min: 0 };
@@ -90,5 +85,4 @@ orderSchema.index({ "payment.checkAt": 1 }, { partialFilterExpression: { "paymen
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 
-export { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES };
 export default mongoose.model("orders", orderSchema);

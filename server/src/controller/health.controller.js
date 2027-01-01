@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
-import AppError from "../utils/AppError.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import AppError from "../utils/AppError.ts";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const PING_TIMEOUT_MS = 2000;
 

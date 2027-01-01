@@ -5,8 +5,8 @@ import {
   removeCartItem,
   updateCartItem,
 } from "../services/cart.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 // Every change returns the whole updated cart, so the website does not have to ask for it again.
 const findUserCarts = asyncHandler(async (req, res) => {

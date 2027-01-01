@@ -1,6 +1,6 @@
 import { createAddress, deleteAddress, listAddresses, updateAddress } from "../services/address.service.js";
-import asyncHandler from "../utils/asyncHandler.js";
-import sendSuccess from "../utils/sendSuccess.js";
+import asyncHandler from "../utils/asyncHandler.ts";
+import sendSuccess from "../utils/sendSuccess.ts";
 
 const getAddresses = asyncHandler(async (req, res) => {
   sendSuccess(res, { message: "Addresses fetched", data: await listAddresses(req.user._id) });
