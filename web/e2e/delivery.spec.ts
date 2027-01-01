@@ -29,10 +29,10 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
   await page.getByRole("link", { name: product }).first().click();
   await expect(heading(page, product)).toBeVisible();
   await page.getByRole("button", { name: "Add to bag" }).click();
-  await page.getByRole("link", { name: "Create an account" }).click();
-  await fillSignUp(page, newEmail());
   await expect(page.getByRole("dialog").getByText("Added to your bag")).toBeVisible();
   await page.goto("/checkout");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await fillSignUp(page, newEmail());
   await saveAddress(page);
   await page.getByRole("button", { name: "Place order" }).click();
   await expect(heading(page, "Thank you, Asha")).toBeVisible();

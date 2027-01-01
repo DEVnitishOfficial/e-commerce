@@ -2,7 +2,6 @@
 
 import { Check, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { Dialog } from "radix-ui";
 import {
   createContext,
@@ -15,13 +14,12 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
-import { ApiError, errorMessage } from "@/lib/api/client";
+import { errorMessage } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { sizeText } from "@/lib/stock";
-import { waitingForBag } from "@/lib/waiting";
 import { ItemPhoto } from "./item-photo";
-import { useAddItem, useBag } from "./use-bag";
+import { useAddItem, useBag, useJoinAfterLogin } from "./use-bag";
 
 type Added = { productId: string; size: string };
 /** Gives back a message when it did not work. */
@@ -37,8 +35,8 @@ export function useAddToBag() {
 
 /** Puts products in the bag, and opens a panel that shows it worked. */
 export function BagPanel({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const addItem = useAddItem();
+  useJoinAfterLogin();
   const [added, setAdded] = useState<Added>();
   const [open, setOpen] = useState(false);
   const opener = useRef<Element | null>(null);
@@ -59,12 +57,10 @@ export function BagPanel({ children }: { children: ReactNode }) {
         setAdded({ productId, size });
         setOpen(true);
       } catch (error) {
-        if (!(error instanceof ApiError && error.status === 401)) return errorMessage(error);
-        waitingForBag.keep(productId, size);
-        router.push(routes.login(routes.product(productId), "bag"));
+        return errorMessage(error);
       }
     },
-    [addItem, router],
+    [addItem],
   );
 
   return (

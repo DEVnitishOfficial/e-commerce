@@ -3,7 +3,6 @@
 import {
   createContext,
   use,
-  useCallback,
   useEffect,
   useRef,
   useState,
@@ -12,12 +11,10 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
-import { useUser } from "@/features/account/user";
 import { useAddToBag } from "@/features/bag/bag-panel";
 import { HeartButtonLarge } from "@/features/wishlist/heart-button";
 import type { Product } from "@/lib/api/types";
 import { LOW_STOCK, sizeLabel } from "@/lib/stock";
-import { waitingForBag } from "@/lib/waiting";
 import { SizePicker } from "./size-picker";
 
 type Purchase = {
@@ -28,7 +25,7 @@ type Purchase = {
   /** Why the last try did not work. */
   problem: string | undefined;
   adding: boolean;
-  add: () => void;
+  add: () => Promise<void>;
   picker: RefObject<HTMLDivElement | null>;
 };
 
@@ -48,8 +45,6 @@ export function PurchaseProvider({ product, children }: { product: Product; chil
   const [problem, setProblem] = useState<string>();
   const [adding, setAdding] = useState(false);
   const addToBag = useAddToBag();
-  const { data: user } = useUser();
-  const isCustomer = Boolean(user);
   const picker = useRef<HTMLDivElement>(null);
 
   const choose = (next: string) => {
@@ -57,30 +52,10 @@ export function PurchaseProvider({ product, children }: { product: Product; chil
     setSizeMissing(false);
     setProblem(undefined);
   };
-  const send = useCallback(
-    async (chosen: string) => {
-      setAdding(true);
-      setProblem(undefined);
-      setProblem(await addToBag(product._id, chosen));
-      setAdding(false);
-    },
-    [addToBag, product._id],
-  );
-
   // Next.js keeps this page in memory after leaving it. An old message must not stay in it.
   useEffect(() => () => setProblem(undefined), []);
 
-  // A visitor pressed the button, logged in and came back. Finish what they started.
-  useEffect(() => {
-    if (!isCustomer) return;
-    const waiting = waitingForBag.take(product._id);
-    if (!waiting) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSize(waiting);
-    void send(waiting);
-  }, [isCustomer, product._id, send]);
-
-  const add = () => {
+  const add = async () => {
     if (!size) {
       setSizeMissing(true);
       picker.current?.scrollIntoView({ block: "center" });
@@ -89,7 +64,10 @@ export function PurchaseProvider({ product, children }: { product: Product; chil
         ?.focus({ preventScroll: true });
       return;
     }
-    void send(size);
+    setAdding(true);
+    setProblem(undefined);
+    setProblem(await addToBag(product._id, size));
+    setAdding(false);
   };
 
   return (
@@ -103,7 +81,13 @@ function AddButton({ className }: { className?: string }) {
   const { product, add, adding } = usePurchase();
   const soldOut = product.quantity === 0;
   return (
-    <Button size="lg" disabled={soldOut} loading={adding} onClick={add} className={className}>
+    <Button
+      size="lg"
+      disabled={soldOut}
+      loading={adding}
+      onClick={() => void add()}
+      className={className}
+    >
       {soldOut ? "Sold out" : "Add to bag"}
     </Button>
   );

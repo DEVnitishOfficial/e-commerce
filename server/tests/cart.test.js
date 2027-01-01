@@ -23,6 +23,7 @@ const newCustomer = async () => {
   const body = { firstName: "A", lastName: "B", email: `c${++count}@example.com`, password: "password123" };
   const token = (await api("POST", "/auth/signup", { body })).body.data.jwt;
   return {
+    token,
     get: async () => (await api("GET", "/api/cart", { token })).body.data,
     add: (product, size, quantity) =>
       api("PUT", "/api/cart/add", { token, body: { productId: product._id ?? product, size, quantity } }),
@@ -157,6 +158,78 @@ describe("cart when products change", () => {
     assert.equal((await customer.set(cart.items[1]._id, 1)).status, 409);
     for (const { _id } of cart.items.slice(1, 4)) assert.equal((await customer.remove(_id)).status, 200);
     assert.equal((await customer.set(cart.items[4]._id, 1)).body.data.canCheckout, true);
+  });
+});
+
+describe("the bag of a visitor", () => {
+  const preview = (items) => api("POST", "/api/cart/preview", { body: { items } });
+  const join = async () => {
+    const customer = await newCustomer();
+    return { ...customer, join: (items) => api("POST", "/api/cart/join", { token: customer.token, body: { items } }) };
+  };
+  const line = ({ size, quantity, previousPrice }) => [size, quantity, previousPrice];
+
+  it("is priced without a login, and nothing is saved", async () => {
+    const before = await mongoose.model("cart").countDocuments();
+    const [product, soldOut] = [await newProduct(), await newProduct()];
+    const { status, body } = await preview([
+      { productId: product._id, size: "m", quantity: 2, seenPrice: 500 },
+      { productId: soldOut._id, size: "XL", quantity: 1 },
+      { productId: MISSING_ID, size: "M", quantity: 1 },
+    ]);
+    assert.equal(status, 200);
+    assert.deepEqual(totals(body.data), [2, 2000, 1200, 800]);
+    assert.deepEqual(body.data.items.map(({ issue }) => issue), [null, "OUT_OF_STOCK", "UNAVAILABLE"]);
+    assert.equal(body.data.items[0].previousPrice, 500);
+    assert.equal(body.data.canCheckout, false);
+    assert.deepEqual((await preview([])).body.data.items, []);
+    assert.equal(await mongoose.model("cart").countDocuments(), before);
+  });
+
+  it("refuses lists that are damaged or too long", async () => {
+    const item = { productId: MISSING_ID, size: "M", quantity: 1 };
+    const customer = await join();
+    for (const items of [undefined, "x", [{}], [{ ...item, quantity: 0 }], [{ ...item, productId: { $ne: 1 } }], Array(51).fill(item)]) {
+      assert.equal((await preview(items)).status, 400, JSON.stringify(items)?.slice(0, 60));
+      assert.equal((await customer.join(items)).status, 400);
+    }
+    assert.equal((await api("POST", "/api/cart/join", { body: { items: [item] } })).status, 401);
+  });
+
+  it("joins the customer's own bag, and doing it again changes nothing", async () => {
+    const customer = await join();
+    const [product, other] = [await newProduct(), await newProduct()];
+    await customer.add(product, "M", 3);
+    await customer.add(product, "L", 1);
+    const items = [
+      { productId: product._id, size: "M", quantity: 2, seenPrice: 1 },
+      { productId: product._id, size: "L", quantity: 2 },
+      { productId: other._id, size: "M", quantity: 400, seenPrice: 650 },
+      { productId: MISSING_ID, size: "M", quantity: 1 },
+    ];
+    const first = (await customer.join(items)).body.data;
+    assert.deepEqual(first.items.map(line), [["M", 3, null], ["L", 2, null], ["M", 10, 650]]);
+    assert.deepEqual((await customer.join(items)).body.data, first);
+    assert.deepEqual(await customer.get(), first);
+  });
+
+  it("keeps what is sold out, and never more than the bag can hold", async () => {
+    const customer = await join();
+    const product = await newProduct();
+    const sizes = Array.from({ length: 50 }, (_, index) => ({ name: `S${index}`, quantity: 1 }));
+    const wide = await newProduct({ sizes });
+    const { items } = (await customer.join([{ productId: product._id, size: "XL", quantity: 1 }])).body.data;
+    assert.equal(items[0].issue, "OUT_OF_STOCK");
+    const full = await customer.join(sizes.map(({ name }) => ({ productId: wide._id, size: name, quantity: 1 })));
+    assert.equal(full.body.data.items.length, 50);
+  });
+
+  it("joins once when two tabs do it at the same time", async () => {
+    const customer = await join();
+    const items = [{ productId: (await newProduct())._id, size: "M", quantity: 2 }];
+    const answers = await Promise.all([customer.join(items), customer.join(items)]);
+    assert.deepEqual(answers.map(({ status }) => status), [200, 200]);
+    assert.deepEqual((await customer.get()).items.map(line), [["M", 2, null]]);
   });
 });
 

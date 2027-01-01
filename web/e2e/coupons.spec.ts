@@ -67,8 +67,6 @@ test("the shop adds a coupon, and a customer saves with it", async ({ page, brow
 
   await test.step("the product's page shows it at once", async () => {
     await putInBag();
-    await page.getByRole("link", { name: "Create an account" }).click();
-    await fillSignUp(page, newEmail());
     await expect(panel.getByText("Added to your bag")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.getByText(code)).toBeVisible();
@@ -76,6 +74,9 @@ test("the shop adds a coupon, and a customer saves with it", async ({ page, brow
 
   await test.step("a wrong code says so, and an offer needs one press", async () => {
     await page.goto("/cart");
+    await page.getByRole("link", { name: "Use a coupon" }).click();
+    await page.getByRole("link", { name: "Create an account" }).click();
+    await fillSignUp(page, newEmail());
     await choose.click();
     await expectAccessible(page);
     await panel.getByLabel("Coupon code").fill("nonsense");

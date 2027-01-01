@@ -4,11 +4,10 @@ import type { Order } from "../models/order.model.ts";
 import Product, { type Product as ProductFields } from "../models/product.model.ts";
 import AppError from "../utils/AppError.ts";
 import type { DbSession, Id } from "../utils/types.ts";
-import type { CartItemChange, NewCartItem } from "../validation/cart.schema.ts";
+import { MAX_ITEMS, type CartItemChange, type NewCartItem, type VisitorBag } from "../validation/cart.schema.ts";
 import { checkCoupon, listBagOffers, priceCoupon } from "./coupon.service.ts";
 
 const MAX_QUANTITY = 10;
-const MAX_ITEMS = 50;
 
 const createCart = (userId: Id, session: DbSession) => new Cart({ user: userId }).save({ session });
 
@@ -187,6 +186,31 @@ const returnToCart = async ({ user, items, coupon }: Pick<Order, "user" | "items
   await cart.save({ session });
 };
 
+const toCartItem = ({ productId, size, quantity, seenPrice }: VisitorBag["items"][number]) => ({
+  product: productId,
+  size,
+  quantity,
+  seenPrice,
+});
+
+// The bag of someone who is not logged in. Nothing is saved: their browser keeps it.
+const priceVisitorBag = ({ items }: VisitorBag) => priceCart(new Cart({ items: items.map(toCartItem) }));
+
+// Puts what a visitor chose into their own bag after logging in. The larger quantity of the two counts, so
+// sending it again after a lost answer adds nothing twice. Stock is not checked here, because the bag already
+// shows what cannot be bought. Leaving it out would look as if it was lost.
+const joinVisitorBag = (userId: Id, { items }: VisitorBag) =>
+  changeCart(userId, async (cart, session) => {
+    const known = await Product.distinct("_id", { _id: { $in: items.map(({ productId }) => productId) } }).session(session);
+    const knownIds = new Set(known.map(String));
+    for (const item of items.filter(({ productId }) => knownIds.has(productId))) {
+      const quantity = Math.min(item.quantity, MAX_QUANTITY);
+      const existing = cart.items.find(({ product, size }) => product.equals(item.productId) && size === item.size);
+      if (existing) existing.set({ quantity: Math.max(existing.quantity, quantity) });
+      else if (cart.items.length < MAX_ITEMS) cart.items.push(toCartItem({ ...item, quantity }));
+    }
+  });
+
 const emptyCart = { items: [], couponCode: null };
 const clearCart = (userId: Id) => changeCart(userId, (cart) => cart.set(emptyCart));
 
@@ -199,6 +223,8 @@ export {
   priceCart,
   returnToCart,
   findUserCart,
+  priceVisitorBag,
+  joinVisitorBag,
   addCartItem,
   updateCartItem,
   removeCartItem,

@@ -8,7 +8,7 @@ import type { LoginReason } from "@/lib/routes";
 export const metadata: Metadata = { title: "Log in", robots: { index: false } };
 
 const notes: Record<LoginReason, string> = {
-  bag: "Log in and we will put it in your bag.",
+  bag: "Log in or create an account to go on. Your bag comes with you.",
   wishlist: "Log in and we will save it to your wishlist.",
 };
 

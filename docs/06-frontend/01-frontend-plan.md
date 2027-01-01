@@ -89,7 +89,7 @@ One branch and one pull request per step.
 - Changes show at once and are undone if the API refuses them.
 - Clear messages when stock or price changed after the product was added.
 - A removed item can be put back with "Undo".
-- **Decided:** visitors who add something are asked to log in, and then it is added for them. This works once, on the same product page, for half an hour. A bag for visitors without an account can come later as an add-on.
+- **Decided:** visitors who add something are asked to log in, and then it is added for them. Replaced in step 28: visitors have a bag of their own, and it joins their account's bag after logging in.
 - **Backend change:** the cart saves the price when a customer adds or changes an item, not when they look at it, and returns it as `previousPrice` when it is different now.
 
 ### Step 14. Checkout

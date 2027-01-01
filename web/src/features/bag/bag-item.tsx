@@ -19,7 +19,8 @@ type BagItemRowProps = {
   isMoving: boolean;
   onChange: (quantity: number) => void;
   onRemove: () => void;
-  onMove: () => void;
+  /** Not for visitors, who have no wishlist. */
+  onMove?: () => void;
 };
 
 export function BagItemRow({
@@ -85,7 +86,7 @@ export function BagItemRow({
             <Button variant="quiet" className="px-3" disabled={isMoving} onClick={onRemove}>
               Remove <span className="sr-only">{title}</span>
             </Button>
-            {issue !== "UNAVAILABLE" && (
+            {onMove && issue !== "UNAVAILABLE" && (
               <Button variant="quiet" className="px-3" loading={isMoving} onClick={onMove}>
                 Move to wishlist <span className="sr-only">{title}</span>
               </Button>

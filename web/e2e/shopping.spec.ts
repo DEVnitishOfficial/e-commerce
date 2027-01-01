@@ -20,14 +20,12 @@ test("a new customer finds a product, orders it and cancels the order", async ({
     await expect(heading(page, "Light-wash slim jeans")).toBeVisible();
   });
 
-  await test.step("a visitor signs up and the product goes into the bag by itself", async () => {
+  await test.step("a visitor fills a bag without an account", async () => {
     const add = page.getByRole("button", { name: "Add to bag" });
     await add.click();
     await expect(page.getByText("Choose a size first")).toBeVisible();
     await page.getByRole("radio", { name: "28" }).click();
     await add.click();
-    await page.getByRole("link", { name: "Create an account" }).click();
-    await fillSignUp(page, email);
     await expect(panel.getByText("Added to your bag")).toBeVisible();
     await panel.getByRole("link", { name: "View bag" }).click();
     await expect(heading(page, "Shopping bag")).toBeVisible();
@@ -35,8 +33,11 @@ test("a new customer finds a product, orders it and cancels the order", async ({
   });
 
   let order = "";
-  await test.step("checkout", async () => {
+  await test.step("checkout, after making an account", async () => {
     await page.getByRole("link", { name: "Go to checkout" }).click();
+    await expect(page.getByText("Your bag comes with you")).toBeVisible();
+    await page.getByRole("link", { name: "Create an account" }).click();
+    await fillSignUp(page, email);
     await saveAddress(page);
     await page.getByRole("button", { name: "Place order" }).click();
     await expect(heading(page, "Thank you, Asha")).toBeVisible();
