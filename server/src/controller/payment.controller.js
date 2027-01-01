@@ -1,4 +1,4 @@
-import { handleWebhook, startPayment, verifyPayment } from "../services/payment.service.js";
+import { handleWebhook, startPayment, verifyPayment } from "../services/payment.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

@@ -10,7 +10,7 @@ import {
   getShopProducts,
   restoreProduct,
   updateProduct,
-} from "../services/product.service.js";
+} from "../services/product.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

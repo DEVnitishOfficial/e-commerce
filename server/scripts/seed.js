@@ -4,14 +4,14 @@ import mongoose from "mongoose";
 import { readFile } from "node:fs/promises";
 import env from "../src/config/env.ts";
 import connectDb from "../src/config/db.ts";
-import Cart from "../src/models/cart.model.js";
-import Category from "../src/models/category.model.js";
-import Order from "../src/models/order.model.js";
-import Product from "../src/models/product.model.js";
-import Review from "../src/models/review.model.js";
-import User from "../src/models/user.model.js";
-import { createMultipleProduct } from "../src/services/product.service.js";
-import { createUser } from "../src/services/user.service.js";
+import Cart from "../src/models/cart.model.ts";
+import Category from "../src/models/category.model.ts";
+import Order from "../src/models/order.model.ts";
+import Product from "../src/models/product.model.ts";
+import Review from "../src/models/review.model.ts";
+import User from "../src/models/user.model.ts";
+import { createMultipleProduct } from "../src/services/product.service.ts";
+import { createUser } from "../src/services/user.service.ts";
 
 const PASSWORD = "password123";
 const USERS = [

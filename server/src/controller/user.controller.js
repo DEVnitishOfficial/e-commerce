@@ -1,4 +1,4 @@
-import { changePassword, getAllUser, toPublicUser, updateProfile } from "../services/user.service.js";
+import { changePassword, getAllUser, toPublicUser, updateProfile } from "../services/user.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import { startSession } from "./auth.controller.js";

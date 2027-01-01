@@ -1,26 +1,30 @@
 import { isDeepStrictEqual } from "node:util";
-import mongoose from "mongoose";
+import mongoose, { type ClientSession, type QueryFilter, type Types, type UpdateQuery } from "mongoose";
 import { isOnlinePaymentReady } from "../config/razorpay.ts";
-import ClosedRequest from "../models/closedRequest.model.js";
-import { nextNumber } from "../models/counter.model.js";
-import Order from "../models/order.model.js";
-import { ORDER_STATUSES } from "../utils/orderStatus.ts";
-import Product from "../models/product.model.js";
-import User from "../models/user.model.js";
+import ClosedRequest from "../models/closedRequest.model.ts";
+import { nextNumber } from "../models/counter.model.ts";
+import Order, { type Order as OrderFields, type OrderDocument } from "../models/order.model.ts";
+import Product from "../models/product.model.ts";
+import User, { type UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
-import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.js";
-import { loadCart, priceCart, returnToCart } from "./cart.service.js";
+import { ORDER_STATUSES, type OrderStatus, type PaymentMethod } from "../utils/orderStatus.ts";
+import { skipTo, toPage } from "../utils/page.ts";
+import type { Id } from "../utils/types.ts";
+import type { PageRequest } from "../validation/common.ts";
+import type { NewOrder, OrderHistoryQuery, Shipment, ShopOrderQuery } from "../validation/order.schema.ts";
+import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.ts";
+import { isBuyable, loadCart, priceCart, returnToCart, type BuyableItem } from "./cart.service.ts";
 
 const MINUTE_MS = 60 * 1000;
 const PAY_WITHIN_MS = 15 * MINUTE_MS;
 // A payment made in the last second still has to reach us before the order is given up.
 const PAYMENT_GRACE_MS = 2 * MINUTE_MS;
-const CUSTOMER_CAN_CANCEL = ["PENDING", "PLACED", "CONFIRMED"];
+const CUSTOMER_CAN_CANCEL: OrderStatus[] = ["PENDING", "PLACED", "CONFIRMED"];
 // The shop can also close an order whose parcel came back, for example because the customer refused it.
 // It cannot touch an order that is waiting for payment, which ends by itself.
-const SHOP_CAN_CANCEL = ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY"];
+const SHOP_CAN_CANCEL: OrderStatus[] = ["PLACED", "CONFIRMED", "SHIPPED", "OUT_FOR_DELIVERY"];
 // Each status can only be reached from the one before it.
-const NEXT_STATUS = {
+const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus>> = {
   PLACED: "CONFIRMED",
   CONFIRMED: "SHIPPED",
   SHIPPED: "OUT_FOR_DELIVERY",
@@ -30,7 +34,10 @@ const NEXT_STATUS = {
 // The first order is TA-10001.
 const newOrderNumber = async () => `TA-${10000 + (await nextNumber("orders"))}`;
 
-const toPublicOrder = (order) => ({
+/** An order as a document or as plain data. The user can be an id or filled in, so it is left out here. */
+type AnyOrder = Omit<OrderFields, "user"> & { _id: Types.ObjectId };
+
+const toPublicOrder = (order: AnyOrder) => ({
   _id: order._id,
   orderNumber: order.orderNumber,
   status: order.status,
@@ -46,10 +53,10 @@ const toPublicOrder = (order) => ({
   payment:
     order.paymentMethod === "ONLINE"
       ? {
-          payBy: order.payment.expiresAt,
-          method: order.payment.method ?? null,
-          paidAt: order.payment.paidAt ?? null,
-          refundedAt: order.payment.refundedAt ?? null,
+          payBy: order.payment?.expiresAt,
+          method: order.payment?.method ?? null,
+          paidAt: order.payment?.paidAt ?? null,
+          refundedAt: order.payment?.refundedAt ?? null,
         }
       : null,
   shipment: order.shipment?.courier
@@ -69,9 +76,13 @@ const toPublicOrder = (order) => ({
 });
 
 const CUSTOMER_FIELDS = "firstName lastName email mobileNo";
+/** Null when the account was deleted. */
+type WithCustomer = {
+  user: Pick<UserDocument, "_id" | "firstName" | "lastName" | "email" | "mobileNo"> | null;
+};
 
 // Expects "user" to be populated with CUSTOMER_FIELDS.
-const toAdminOrder = (order) => ({
+const toAdminOrder = (order: AnyOrder & WithCustomer) => ({
   ...toPublicOrder(order),
   canCancel: SHOP_CAN_CANCEL.includes(order.status),
   nextStatus: NEXT_STATUS[order.status] ?? null,
@@ -86,12 +97,12 @@ const toAdminOrder = (order) => ({
   },
 });
 
-const statusEntry = (status, by) => ({ status, at: new Date(), by });
+const statusEntry = (status: OrderStatus, by?: Id) => ({ status, at: new Date(), by });
 
-const paymentMethods = () => (isOnlinePaymentReady() ? ["ONLINE", "COD"] : ["COD"]);
+const paymentMethods = (): PaymentMethod[] => (isOnlinePaymentReady() ? ["ONLINE", "COD"] : ["COD"]);
 
 // What the customer sees before ordering. Saves nothing.
-const previewCheckout = async (userId, { addressId }) => {
+const previewCheckout = async (userId: Id, { addressId }: { addressId?: string }) => {
   const [cart, address] = await Promise.all([
     loadCart(userId).then((loaded) => priceCart(loaded)),
     addressId ? findOwnAddress(userId, addressId) : findDefaultAddress(userId),
@@ -105,7 +116,7 @@ const previewCheckout = async (userId, { addressId }) => {
 };
 
 // Checks and reduces the stock in one operation, so two customers cannot both buy the last piece.
-const takeStock = async ({ product, size, quantity }, session) => {
+const takeStock = async ({ product, size, quantity }: BuyableItem, session: ClientSession) => {
   const { modifiedCount } = await Product.updateOne(
     { _id: product._id, deletedAt: null, sizes: { $elemMatch: { name: size, quantity: { $gte: quantity } } } },
     { $inc: { "sizes.$.quantity": -quantity, quantity: -quantity } },
@@ -115,14 +126,14 @@ const takeStock = async ({ product, size, quantity }, session) => {
 };
 
 // Matches nothing if the admin has removed this size since. Then there is nothing to put back.
-const returnStock = ({ product, size, quantity }, session) =>
+const returnStock = ({ product, size, quantity }: OrderFields["items"][number], session: ClientSession) =>
   Product.updateOne(
     { _id: product, "sizes.name": size },
     { $inc: { "sizes.$.quantity": quantity, quantity } },
     { session }
   );
 
-const toOrderItem = ({ product, size, quantity }) => ({
+const toOrderItem = ({ product, size, quantity }: BuyableItem) => ({
   product: product._id,
   title: product.title,
   brand: product.brand,
@@ -134,13 +145,13 @@ const toOrderItem = ({ product, size, quantity }) => ({
   unitDiscountedPrice: product.discountedPrice,
 });
 
-const toSeenItem = ({ product, size, quantity }) => ({ productId: String(product._id), size, quantity });
+const toSeenItem = ({ product, size, quantity }: BuyableItem) => ({ productId: String(product._id), size, quantity });
 
 // Saving the order, taking the stock and emptying the cart all happen, or none of them does.
 // Sending the request twice is safe: the second one gets the same order back, or finds an empty cart when it
 // has no requestKey.
 // An online order is PENDING until it is paid. Its stock is taken now, so nobody pays for something that is gone.
-const createOrder = (userId, purchase) =>
+const createOrder = (userId: Id, purchase: NewOrder) =>
   mongoose.connection.transaction(async (session) => {
     const { addressId, paymentMethod, expectedTotal, expectedItems, expectedAddress, requestKey } = purchase;
     const existing = requestKey && (await Order.findOne({ user: userId, requestKey }).session(session));
@@ -154,11 +165,12 @@ const createOrder = (userId, purchase) =>
     }
     const cart = await loadCart(userId, session);
     const priced = await priceCart(cart, session);
-    if (!priced.items.length) throw new AppError(409, "Your bag is empty");
-    if (!priced.canCheckout) {
+    const { items } = priced;
+    if (!items.length) throw new AppError(409, "Your bag is empty");
+    if (!items.every(isBuyable)) {
       throw new AppError(409, "Some items in your bag cannot be bought right now. Please check your bag");
     }
-    if (expectedItems && !isDeepStrictEqual(priced.items.map(toSeenItem), expectedItems)) {
+    if (expectedItems && !isDeepStrictEqual(items.map(toSeenItem), expectedItems)) {
       throw new AppError(409, "Your bag has changed. Please check your items");
     }
     if (priced.totalDiscountedPrice !== expectedTotal) {
@@ -170,43 +182,38 @@ const createOrder = (userId, purchase) =>
     }
 
     // One at a time: a transaction does not support parallel operations.
-    for (const item of priced.items) await takeStock(item, session);
+    for (const item of items) await takeStock(item, session);
 
     const isOnline = paymentMethod === "ONLINE";
     const status = isOnline ? "PENDING" : "PLACED";
     const expiresAt = new Date(Date.now() + PAY_WITHIN_MS);
-    const [order] = await Order.create(
-      [
-        {
-          user: userId,
-          orderNumber: await newOrderNumber(),
-          requestKey,
-          items: priced.items.map(toOrderItem),
-          shippingAddress: addressDetails(address),
-          totalItems: priced.totalItems,
-          totalPrice: priced.totalPrice,
-          totalDiscountedPrice: priced.totalDiscountedPrice,
-          discount: priced.discount,
-          paymentMethod,
-          ...(isOnline && {
-            payment: { expiresAt, checkAt: new Date(expiresAt.getTime() + PAYMENT_GRACE_MS) },
-          }),
-          status,
-          statusHistory: [statusEntry(status, userId)],
-        },
-      ],
-      { session }
-    );
+    const order = await new Order({
+      user: userId,
+      orderNumber: await newOrderNumber(),
+      requestKey,
+      items: items.map(toOrderItem),
+      shippingAddress: addressDetails(address),
+      totalItems: priced.totalItems,
+      totalPrice: priced.totalPrice,
+      totalDiscountedPrice: priced.totalDiscountedPrice,
+      discount: priced.discount,
+      paymentMethod,
+      ...(isOnline && {
+        payment: { expiresAt, checkAt: new Date(expiresAt.getTime() + PAYMENT_GRACE_MS) },
+      }),
+      status,
+      statusHistory: [statusEntry(status, userId)],
+    }).save({ session });
 
-    cart.items = [];
+    cart.set({ items: [] });
     await cart.save({ session });
     return toPublicOrder(order);
   });
 
-const populateCustomer = (order) => order.populate("user", CUSTOMER_FIELDS);
+const populateCustomer = (order: OrderDocument) => order.populate<WithCustomer>("user", CUSTOMER_FIELDS);
 
 // The owner is part of the query. Another customer's order is reported as missing.
-const findOrderById = async (user, orderId) => {
+const findOrderById = async (user: UserDocument, orderId: Id) => {
   const isAdmin = user.role === "ADMIN";
   const order = await Order.findOne({ _id: orderId, ...(!isAdmin && { user: user._id }) });
   if (!order) throw new AppError(404, "Order not found");
@@ -214,29 +221,18 @@ const findOrderById = async (user, orderId) => {
   return order.user.equals(user._id) ? toPublicOrder(order) : toAdminOrder(await populateCustomer(order));
 };
 
-const listOrders = async (filter, { pageNumber, pageSize }, format, populate = []) => {
-  const [orders, totalItems] = await Promise.all([
-    Order.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((pageNumber - 1) * pageSize)
-      .limit(pageSize)
-      .populate(populate)
-      .lean(),
-    Order.countDocuments(filter),
-  ]);
-  return {
-    content: orders.map(format),
-    currentPage: pageNumber,
-    totalPages: Math.ceil(totalItems / pageSize),
-    totalItems,
-  };
+const findNewest = (filter: QueryFilter<OrderFields>, page: PageRequest) =>
+  Order.find(filter).sort({ createdAt: -1, _id: -1 }).skip(skipTo(page)).limit(page.pageSize);
+
+const userOrderHistory = async (userId: Id, { status, ...page }: OrderHistoryQuery) => {
+  const filter = { user: userId, ...(status && { status: { $in: status } }) };
+  const [orders, totalItems] = await Promise.all([findNewest(filter, page).lean(), Order.countDocuments(filter)]);
+  return toPage(orders.map(toPublicOrder), totalItems, page);
 };
 
-const userOrderHistory = (userId, { status, ...page }) =>
-  listOrders({ user: userId, ...(status && { status: { $in: status } }) }, page, toPublicOrder);
-
-const getAllOrders = async ({ status, paymentStatus, orderId, orderNumber, email, from, to, ...page }) => {
-  const filter = {
+const getAllOrders = async (query: ShopOrderQuery) => {
+  const { status, paymentStatus, orderId, orderNumber, email, from, to, ...page } = query;
+  const filter: QueryFilter<OrderFields> = {
     ...(status && { status }),
     ...(paymentStatus && { paymentStatus }),
     ...(orderId && { _id: orderId }),
@@ -245,11 +241,15 @@ const getAllOrders = async ({ status, paymentStatus, orderId, orderNumber, email
   // An unknown email gives null, which matches no order.
   if (email) filter.user = (await User.exists({ email }))?._id ?? null;
   if (from || to) filter.createdAt = { ...(from && { $gte: from }), ...(to && { $lt: to }) };
-  return listOrders(filter, page, toAdminOrder, { path: "user", select: CUSTOMER_FIELDS });
+  const [orders, totalItems] = await Promise.all([
+    findNewest(filter, page).populate<WithCustomer>("user", CUSTOMER_FIELDS).lean(),
+    Order.countDocuments(filter),
+  ]);
+  return toPage(orders.map(toAdminOrder), totalItems, page);
 };
 
 // As the shop sees it, also when the admin placed the order themself.
-const findOrderForShop = async (orderId) => {
+const findOrderForShop = async (orderId: Id) => {
   const order = await Order.findById(orderId);
   if (!order) throw new AppError(404, "Order not found");
   return toAdminOrder(await populateCustomer(order));
@@ -257,13 +257,28 @@ const findOrderForShop = async (orderId) => {
 
 // Such as { PLACED: 3, CONFIRMED: 0, ... }, so the shop sees what is waiting.
 const countOrders = async () => {
-  const groups = await Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]);
-  const counts = Object.fromEntries(groups.map(({ _id, count }) => [_id, count]));
-  return Object.fromEntries(ORDER_STATUSES.map((status) => [status, counts[status] ?? 0]));
+  const groups = await Order.aggregate<{ _id: OrderStatus; count: number }>([
+    { $group: { _id: "$status", count: { $sum: 1 } } },
+  ]);
+  const counts = new Map(groups.map(({ _id, count }) => [_id, count]));
+  const all = ORDER_STATUSES.map((status) => [status, counts.get(status) ?? 0]);
+  return Object.fromEntries(all) as Record<OrderStatus, number>;
+};
+
+type Move = {
+  filter: { _id: Id; user?: Id };
+  allowed: OrderStatus[];
+  status: OrderStatus;
+  /** Missing when the server does it by itself. */
+  by?: Id;
+  changes?: UpdateQuery<OrderFields>;
+  /** Why it is refused, for an order in this status. */
+  refusal?: (status: OrderStatus) => string;
+  session?: ClientSession;
 };
 
 // Changes the status only if the order still has one of the allowed statuses at that moment.
-const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, session = null }) => {
+const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, session }: Move) => {
   const order = await Order.findOneAndUpdate(
     { ...filter, status: { $in: allowed } },
     { ...changes, status, $push: { statusHistory: statusEntry(status, by) } },
@@ -271,24 +286,24 @@ const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, s
   );
   if (order) return order;
 
-  const current = await Order.findOne(filter).session(session);
+  const current = await Order.findOne(filter).session(session ?? null);
   if (!current) throw new AppError(404, "Order not found");
   throw new AppError(409, refusal?.(current.status) ?? `An order that is ${current.status} cannot become ${status}`);
 };
 
 // What the cancelled order still needs. "checkAt" makes the server look at the payment, see payment.service.js.
-const closePayment = (order) => {
+const closePayment = (order: OrderDocument | null): UpdateQuery<OrderFields> => {
   if (order?.paymentMethod !== "ONLINE") return { paymentStatus: "CANCELLED" };
   if (order.paymentStatus === "PAID") return { paymentStatus: "REFUND_PENDING", "payment.checkAt": new Date() };
   // The customer may be paying at this moment.
-  const isAtGateway = Boolean(order.payment.gatewayOrderId);
+  const isAtGateway = Boolean(order.payment?.gatewayOrderId);
   return {
     paymentStatus: "CANCELLED",
     "payment.checkAt": isAtGateway ? new Date(Date.now() + PAYMENT_GRACE_MS) : null,
   };
 };
 
-const cancel = ({ changes, ...move }) =>
+const cancel = ({ changes, ...move }: Omit<Move, "status" | "session">) =>
   mongoose.connection.transaction(async (session) => {
     // If the order changes after this, the transaction starts again.
     const before = await Order.findOne(move.filter).session(session);
@@ -298,18 +313,18 @@ const cancel = ({ changes, ...move }) =>
       status: "CANCELLED",
       session,
     });
-    if (before.status === "PENDING") await returnToCart(order.user, order.items, session);
+    if (before?.status === "PENDING") await returnToCart(order.user, order.items, session);
     for (const item of order.items) await returnStock(item, session);
     return order;
   });
 
-const cannotCancel = (status) =>
-  ({
-    CANCELLED: "This order is already cancelled",
-    DELIVERED: "This order has been delivered and can no longer be cancelled",
-  })[status] ?? "This order is already on its way and can no longer be cancelled";
+const cannotCancel = (status: OrderStatus) => {
+  if (status === "CANCELLED") return "This order is already cancelled";
+  if (status === "DELIVERED") return "This order has been delivered and can no longer be cancelled";
+  return "This order is already on its way and can no longer be cancelled";
+};
 
-const cancelOwnOrder = async (userId, orderId, reason) =>
+const cancelOwnOrder = async (userId: Id, orderId: Id, reason?: string) =>
   toPublicOrder(
     await cancel({
       filter: { _id: orderId, user: userId },
@@ -320,7 +335,7 @@ const cancelOwnOrder = async (userId, orderId, reason) =>
     })
   );
 
-const cancelByShop = async (adminId, orderId, reason) => {
+const cancelByShop = async (adminId: Id, orderId: Id, reason: string) => {
   const order = await cancel({
     filter: { _id: orderId },
     allowed: SHOP_CAN_CANCEL,
@@ -331,27 +346,34 @@ const cancelByShop = async (adminId, orderId, reason) => {
 };
 
 // The customer did not pay in time.
-const releaseUnpaidOrder = (orderId) =>
+const releaseUnpaidOrder = (orderId: Id) =>
   cancel({
     filter: { _id: orderId },
     allowed: ["PENDING"],
     changes: { cancellation: { by: "SYSTEM", reason: "The payment was not completed in time" } },
   });
 
-const advanceOrder = async (adminId, orderId, status, changes) => {
-  const allowed = Object.keys(NEXT_STATUS).filter((previous) => NEXT_STATUS[previous] === status);
+const advanceOrder = async (
+  adminId: Id,
+  orderId: Id,
+  status: OrderStatus,
+  changes?: UpdateQuery<OrderFields>
+) => {
+  const allowed = ORDER_STATUSES.filter((previous) => NEXT_STATUS[previous] === status);
   const order = await moveOrder({ filter: { _id: orderId }, allowed, status, by: adminId, changes });
   return toAdminOrder(await populateCustomer(order));
 };
 
-const confirmOrder = (adminId, orderId) => advanceOrder(adminId, orderId, "CONFIRMED");
-const shipOrder = (adminId, orderId, shipment) => advanceOrder(adminId, orderId, "SHIPPED", { shipment });
-const sendOutForDelivery = (adminId, orderId) => advanceOrder(adminId, orderId, "OUT_FOR_DELIVERY");
+const confirmOrder = (adminId: Id, orderId: Id) => advanceOrder(adminId, orderId, "CONFIRMED");
+const shipOrder = (adminId: Id, orderId: Id, shipment: Shipment) =>
+  advanceOrder(adminId, orderId, "SHIPPED", { shipment });
+const sendOutForDelivery = (adminId: Id, orderId: Id) =>
+  advanceOrder(adminId, orderId, "OUT_FOR_DELIVERY");
 // An online order is paid before, and cash is collected at the door. So a delivered order is always paid.
-const deliverOrder = (adminId, orderId) =>
+const deliverOrder = (adminId: Id, orderId: Id) =>
   advanceOrder(adminId, orderId, "DELIVERED", { deliveredAt: new Date(), paymentStatus: "PAID" });
 
-const deleteOrder = (orderId) =>
+const deleteOrder = (orderId: Id) =>
   mongoose.connection.transaction(async (session) => {
     const order = await Order.findOneAndDelete(
       { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED", "payment.checkAt": null },

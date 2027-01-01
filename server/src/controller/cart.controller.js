@@ -4,7 +4,7 @@ import {
   findUserCart,
   removeCartItem,
   updateCartItem,
-} from "../services/cart.service.js";
+} from "../services/cart.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

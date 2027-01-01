@@ -1,4 +1,4 @@
-import { getCategoryTree } from "../services/category.service.js";
+import { getCategoryTree } from "../services/category.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

@@ -1,4 +1,4 @@
-import { createAddress, deleteAddress, listAddresses, updateAddress } from "../services/address.service.js";
+import { createAddress, deleteAddress, listAddresses, updateAddress } from "../services/address.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

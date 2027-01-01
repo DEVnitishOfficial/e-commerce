@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType } from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
@@ -53,5 +53,8 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-const User = mongoose.model("users",userSchema)
-export default User
+type User = InferSchemaType<typeof userSchema>;
+type UserDocument = HydratedDocument<User>;
+
+export type { User, UserDocument };
+export default mongoose.model("users", userSchema);

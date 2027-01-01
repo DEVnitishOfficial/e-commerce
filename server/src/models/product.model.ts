@@ -1,4 +1,9 @@
-import mongoose from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType } from "mongoose";
+
+const sizeSchema = new mongoose.Schema(
+  { name: { type: String, required: true }, quantity: { type: Number, required: true, min: 0 } },
+  { _id: false }
+);
 
 const productSchema = new mongoose.Schema(
   {
@@ -12,7 +17,7 @@ const productSchema = new mongoose.Schema(
     // Whole rupees.
     price: { type: Number, required: true, min: 1 },
     discountedPrice: { type: Number, required: true, min: 1 },
-    sizes: [{ _id: false, name: { type: String, required: true }, quantity: { type: Number, required: true, min: 0 } }],
+    sizes: [sizeSchema],
     category: { type: mongoose.Schema.Types.ObjectId, ref: "categories", required: true },
     // Calculated by the product service so that products can be filtered by them.
     discountPercent: { type: Number, required: true },
@@ -29,4 +34,8 @@ const productSchema = new mongoose.Schema(
 productSchema.index({ category: 1, discountedPrice: 1 });
 productSchema.index({ discountedPrice: 1 });
 
+type Product = InferSchemaType<typeof productSchema>;
+type ProductDocument = HydratedDocument<Product>;
+
+export type { Product, ProductDocument };
 export default mongoose.model("products", productSchema);

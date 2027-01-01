@@ -60,3 +60,47 @@ It also removed wrong dependencies. The validation imported the order model only
 The types also got more exact: a status is one of seven words, not any text. A typing mistake such as `"SHIPED"` is now an error in the editor.
 
 </details>
+
+### Q6. Where do the types of the database data come from?
+
+<details><summary>Answer</summary>
+
+From the Mongoose models. `InferSchemaType` reads the type from the schema, so the fields are written once. A query then knows its result: `Order.findOne()` gives an order **or null**, and TypeScript insists on handling the null. Filters are checked too, so searching for `status: "SHIPED"` is an error.
+
+Two things needed help:
+
+- **Filled-in references.** In the database, `order.user` is an id. After `populate`, it is a customer, or null when the account is gone. We write that type at the `populate` call, next to the list of fields it loads.
+- **Totals from the database** (`aggregate`). Mongoose cannot know what such a query returns, so we name the shape of its rows.
+
+</details>
+
+### Q7. Did TypeScript find real problems in code that already passed 215 tests?
+
+<details><summary>Answer</summary>
+
+No customer-facing bug, but several places that relied on something nobody had written down:
+
+- A refund assumed that the order has a payment id. Now it says so and stops with a clear message.
+- The user could be deleted between two steps of a request. That ended in a crash with "cannot read property of null".
+- The checkout knew that every item can be bought, but the next lines could not see it. A small function, `isBuyable`, now checks this, and TypeScript understands that the product is really there.
+
+Four lists of the API also built their page numbers with the same copied lines. Giving that shape one type led to one shared function.
+
+</details>
+
+### Q8. What is a type guard? Show me one from this project.
+
+<details><summary>Answer</summary>
+
+A function that checks something while the program runs and tells TypeScript what the result means:
+
+```ts
+const isBuyable = (item: PublicItem): item is BuyableItem => item.issue === null;
+
+if (!items.every(isBuyable)) throw new AppError(409, "Some items cannot be bought right now");
+// From here on, TypeScript knows that every item has its product.
+```
+
+An item in the bag can belong to a product that no longer exists. Then it has an issue and no title or price. After the check, the code can use the product without asking again. TypeScript trusts the function, so it must be right. That is why it stands directly below the code that sets `issue`.
+
+</details>

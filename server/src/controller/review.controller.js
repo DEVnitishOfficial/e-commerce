@@ -7,7 +7,7 @@ import {
   saveOwnReview,
   saveRating,
   saveReview,
-} from "../services/review.service.js";
+} from "../services/review.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

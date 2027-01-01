@@ -11,4 +11,7 @@ const paginationSchema = z.object({
   pageSize: z.coerce.number().int().min(1).max(100).default(10),
 });
 
+type PageRequest = z.infer<typeof paginationSchema>;
+
+export type { PageRequest };
 export { name, mobileNo, objectId, sizeName, paginationSchema };

@@ -245,8 +245,8 @@ One pull request per layer, with all server tests passing after each one. Node.j
 | Step | Layer | Status |
 | --- | --- | --- |
 | 20 | Setup, settings, helpers and validation. The types of requests come from the validation rules, so they are never written twice | Done |
-| 21 | Models and services | Next |
-| 22 | Middleware, controllers, routes and scripts. Then the response types are shared with the website, replacing the ones written by hand | |
+| 21 | Models and services. The types of the data come from the database models | Done |
+| 22 | Middleware, controllers, routes and scripts. Then the response types are shared with the website, replacing the ones written by hand | Next |
 
 Checking is strict from the start. The tests stay in JavaScript, because they also send wrong data on purpose.
 

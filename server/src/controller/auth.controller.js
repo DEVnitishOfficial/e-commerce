@@ -1,6 +1,6 @@
 import { generatejwtToken } from "../config/jwtProvider.ts";
-import { createSession, endSession, rotateSession } from "../services/session.service.js";
-import { checkCredentials, createUser, toPublicUser } from "../services/user.service.js";
+import { createSession, endSession, rotateSession } from "../services/session.service.ts";
+import { checkCredentials, createUser, toPublicUser } from "../services/user.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from "../utils/refreshCookie.ts";
 import sendSuccess from "../utils/sendSuccess.ts";

@@ -6,7 +6,7 @@ Try answering aloud before opening each answer. The steps themselves are in [goi
 
 <details><summary>Answer</summary>
 
-It is a header that tells the browser what a page may load and where it may send data. If an attacker gets a script into a page, it cannot load more code or call the attacker's server.
+It is a header that tells the browser what a page may load and where it may send data. If an attacker gets a script into a page, it cannot load more code, and its `fetch` calls to the attacker's server are refused.
 
 Ours allows code from the shop and Razorpay, and requests to our API and Razorpay. Photos may come from any `https` address, because the shop can enter any photo link. No other website can show the shop inside a frame.
 
