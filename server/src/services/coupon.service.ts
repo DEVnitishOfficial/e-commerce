@@ -118,7 +118,7 @@ const findPublicCoupons = () => {
 };
 
 // For everyone, also without a login.
-const listOffers = async () => (await findPublicCoupons()).slice(0, MAX_OFFERS).map(toOffer);
+const listOffers = async () => (await findPublicCoupons().limit(MAX_OFFERS)).map(toOffer);
 
 // Only what this customer can use, the biggest saving first. "missing" is what the bag is short of.
 const listBagOffers = async (userId: Id, total: number) => {
