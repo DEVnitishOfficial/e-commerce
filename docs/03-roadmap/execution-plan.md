@@ -240,13 +240,17 @@ Steps 10 to 19 are in the [frontend plan](../06-frontend/01-frontend-plan.md). T
 
 ## Stage D: TypeScript in the backend
 
-One pull request per layer, with all server tests passing after each one:
+One pull request per layer, with all server tests passing after each one. Node.js runs TypeScript files itself by ignoring the types, so there is no build step, and files in both languages work side by side.
 
-1. Compiler setup, so JavaScript and TypeScript files can run side by side.
-2. Validation schemas. The request types come from them, so they are never written twice.
-3. Models and services.
-4. Controllers, routes and middleware, then turn on strict checking everywhere.
-5. Share the response types with the website, replacing the ones written by hand in step 11 onwards.
+| Step | Layer | Status |
+| --- | --- | --- |
+| 20 | Setup, settings, helpers and validation. The types of requests come from the validation rules, so they are never written twice | Done |
+| 21 | Models and services | Next |
+| 22 | Middleware, controllers, routes and scripts. Then the response types are shared with the website, replacing the ones written by hand | |
+
+Checking is strict from the start. The tests stay in JavaScript, because they also send wrong data on purpose.
+
+Going live comes after the add-ons, as the last step.
 
 ## Stage E: add-ons
 

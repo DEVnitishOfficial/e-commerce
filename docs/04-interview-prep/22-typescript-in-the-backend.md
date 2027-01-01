@@ -1,0 +1,62 @@
+# Interview prep 22: TypeScript in the backend
+
+Try answering aloud before opening each answer.
+
+### Q1. How do you move a working JavaScript server to TypeScript without breaking it?
+
+<details><summary>Answer</summary>
+
+In layers, from the bottom up: first the settings, helpers and validation, which import almost nothing. Then models and services, then controllers and routes. After each layer, all 215 API tests pass and we merge. The tests themselves did not change, except for file names, so they prove that the behaviour is the same.
+
+Files in both languages can import each other, so the shop could go live on any day in between.
+
+**Follow-up: why not all at once?** Nobody can review 3,000 changed lines well, and a mistake would be hard to find.
+
+</details>
+
+### Q2. There is no build step. How does the server run TypeScript?
+
+<details><summary>Answer</summary>
+
+Node.js removes the types when it loads a file ("type stripping") and runs what is left. That works because types have no meaning at runtime.
+
+- Node.js does **not** check the types. `npm run typecheck` does, and GitHub runs it for every pull request.
+- Imports name the real file, with `.ts` at the end.
+- Parts of TypeScript that create code, such as `enum`, are not possible. The option `erasableSyntaxOnly` reports them. We use lists with `as const` instead.
+
+**What do we gain?** Line numbers in errors are the real ones, starting is fast, and the hosting needs no extra step.
+
+</details>
+
+### Q3. Does TypeScript make the validation with Zod unnecessary?
+
+<details><summary>Answer</summary>
+
+No. TypeScript checks our code before it runs, and then the types are gone. A request from the internet can contain anything. Zod checks the real data while the server runs.
+
+They work together: `z.infer` reads the type from the Zod rules. When a rule changes, the type changes with it, and TypeScript shows every place that no longer fits. Writing the types by hand would mean two lists that slowly drift apart.
+
+</details>
+
+### Q4. Where did you still have to tell TypeScript "trust me"?
+
+<details><summary>Answer</summary>
+
+In the places where data comes from outside the program:
+
+- **A login token.** `jwt.verify` cannot know what we put in. It throws if the signature is not ours, so the content is what we signed.
+- **Razorpay's answers.** The caller says what it expects. If a wrong value there could cost money, the code also checks it, for example the amount and the currency.
+
+Each `as` is a promise that nobody checks, so each has a reason next to it. We turned on the strict options from the first day, because adding them later means going through every file again.
+
+</details>
+
+### Q5. Did this change improve the structure, or only add types?
+
+<details><summary>Answer</summary>
+
+It also removed wrong dependencies. The validation imported the order model only to get the list of statuses, and a service only to turn a name into an address. So checking a request loaded half of the database code. The lists and the helper now have their own small files, and all layers use them from there.
+
+The types also got more exact: a status is one of seven words, not any text. A typing mistake such as `"SHIPED"` is now an error in the editor.
+
+</details>

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import env from "./config/env.js";
-import connectDb from "./config/db.js";
+import env from "./config/env.ts";
+import connectDb from "./config/db.ts";
 import app from "./index.js";
 import { checkDuePayments } from "./services/payment.service.js";
 

@@ -22,7 +22,7 @@ export function watchErrors() {
     const report = toReport(error);
     if (!report || seen.has(report.message) || seen.size >= MAX_REPORTS) return;
     seen.add(report.message);
-    fetch(`${API_URL}/api/client-errors`, {
+    fetch(new URL("/api/client-errors", API_URL), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ...report, page: location.pathname.slice(0, 300) }),

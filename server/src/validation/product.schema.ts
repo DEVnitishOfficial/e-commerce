@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { slugify } from "../services/category.service.js";
-import { paginationSchema, sizeName } from "./common.js";
+import slugify from "../utils/slugify.ts";
+import { paginationSchema, sizeName } from "./common.ts";
 
-const text = (min, max) => z.string().trim().min(min).max(max);
+const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const rupees = z.number().int("must be in whole rupees").min(1).max(10_000_000);
 
 // Only https, so a link can never run a script.
@@ -46,7 +46,8 @@ const updateProductSchema = z
   .refine(({ expectedSizes, ...changes }) => Object.keys(changes).length > 0, "Send at least one field to update");
 
 // "?color=" counts as no filter.
-const optional = (schema) => z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
+const optional = <Schema extends z.ZodType>(schema: Schema) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema.optional());
 // "red,blue" becomes ["red", "blue"].
 const list = z
   .string()
@@ -67,7 +68,7 @@ const filters = paginationSchema.extend({
   stock: optional(z.enum(["in_stock", "out_of_stock"])),
   sort: optional(z.enum(["newest", "price_low", "price_high", "discount"])).transform((sort) => sort ?? "newest"),
 });
-const checkPriceRange = (schema) =>
+const checkPriceRange = <Schema extends z.ZodType<{ minPrice?: number; maxPrice?: number }>>(schema: Schema) =>
   schema.refine(({ minPrice, maxPrice }) => minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice, {
     path: ["minPrice"],
     message: "cannot be higher than maxPrice",
@@ -91,3 +92,8 @@ export {
   filterValuesSchema,
   shopProductsSchema,
 };
+
+export type NewProduct = z.infer<typeof createProductSchema>;
+export type ProductChanges = z.infer<typeof updateProductSchema>;
+export type ProductQuery = z.infer<typeof filterValuesSchema>;
+export type ShopProductQuery = z.infer<typeof shopProductsSchema>;

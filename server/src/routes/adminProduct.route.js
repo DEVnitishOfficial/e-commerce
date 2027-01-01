@@ -17,7 +17,7 @@ import {
   createProductsSchema,
   shopProductsSchema,
   updateProductSchema,
-} from "../validation/product.schema.js";
+} from "../validation/product.schema.ts";
 
 const router = Router();
 router.use(authenticate, requireAdmin);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectId, sizeName } from "./common.js";
+import { objectId, sizeName } from "./common.ts";
 
 const quantity = z.number().int("must be a whole number").min(1, "must be at least 1").max(1000);
 
@@ -7,3 +7,5 @@ const addCartItemSchema = z.object({ productId: objectId, size: sizeName, quanti
 const updateCartItemSchema = z.object({ quantity });
 
 export { addCartItemSchema, updateCartItemSchema };
+
+export type NewCartItem = z.infer<typeof addCartItemSchema>;

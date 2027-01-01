@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import Address from "../models/address.model.js";
 import User from "../models/user.model.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 
 const MAX_ADDRESSES = 20;
 

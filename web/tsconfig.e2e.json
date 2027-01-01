@@ -1,0 +1,13 @@
+{
+  // Next.js writes the folder of its page types into this file. The browser tests use another build folder,
+  // and its leftovers must not count as errors in normal work.
+  "extends": "./tsconfig.json",
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    ".next-e2e/types/**/*.ts",
+    ".next-e2e/dev/types/**/*.ts"
+  ]
+}

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectId, paginationSchema } from "./common.js";
+import { objectId, paginationSchema } from "./common.ts";
 
 const rating = z.number().int("must be a whole number").min(1, "must be from 1 to 5").max(5, "must be from 1 to 5");
 const review = z
@@ -20,3 +20,7 @@ const reviewListQuery = paginationSchema.extend({
 const shopReviewsQuery = paginationSchema.extend({ productId: objectId.optional() });
 
 export { shopReviewsQuery, ratingSchema, reviewSchema, ownReviewSchema, productParams, reviewListQuery };
+
+export type OwnReview = z.infer<typeof ownReviewSchema>;
+export type ReviewQuery = z.infer<typeof reviewListQuery>;
+export type ShopReviewQuery = z.infer<typeof shopReviewsQuery>;

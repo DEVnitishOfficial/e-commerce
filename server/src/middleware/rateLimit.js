@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { rateLimit } from "express-rate-limit";
-import env from "../config/env.js";
-import AppError from "../utils/AppError.js";
+import env from "../config/env.ts";
+import AppError from "../utils/AppError.ts";
 
 const createLimiter = (options) =>
   rateLimit({

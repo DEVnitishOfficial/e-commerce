@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible, expectNoSidewaysScroll } from "./helpers.ts";
+import { expectAccessible, expectNoSidewaysScroll, heading } from "./helpers.ts";
 import { API_URL, SITE_URL } from "./settings.ts";
 
 const firstProduct = async () => {
   const { data } = await (await fetch(`${API_URL}/api/products?pageSize=1`)).json();
-  return `/products/${data.content[0]._id}`;
+  const { _id, title } = data.content[0];
+  return { path: `/products/${_id}`, title };
 };
 
 for (const [device, viewport] of Object.entries({
@@ -19,10 +20,19 @@ for (const [device, viewport] of Object.entries({
     });
     await page.setViewportSize(viewport);
 
-    for (const path of ["/", "/products", await firstProduct(), "/cart", "/login", "/signup"]) {
+    const product = await firstProduct();
+    const pages = {
+      "/": "Taana: clothing and accessories",
+      "/products": "All products",
+      [product.path]: product.title,
+      "/cart": "Log in to see your bag",
+      "/login": "Log in",
+      "/signup": "Create an account",
+    };
+    for (const [path, title] of Object.entries(pages)) {
       await test.step(path, async () => {
-        await page.goto(path);
-        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        expect((await page.goto(path))?.status()).toBe(200);
+        await expect(heading(page, title)).toBeVisible();
         await expectAccessible(page);
         await expectNoSidewaysScroll(page);
       });
@@ -35,7 +45,7 @@ test("search engines find the products, and other websites cannot frame the shop
   request,
 }) => {
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toContain(`<loc>${SITE_URL}${await firstProduct()}</loc>`);
+  expect(sitemap).toContain(`<loc>${SITE_URL}${(await firstProduct()).path}</loc>`);
   expect(await (await request.get("/robots.txt")).text()).toContain(`${SITE_URL}/sitemap.xml`);
 
   const headers = (await request.get("/")).headers();
@@ -45,5 +55,5 @@ test("search engines find the products, and other websites cannot frame the shop
 test("an address that does not exist says so", async ({ page }) => {
   const response = await page.goto("/nothing-here");
   expect(response?.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(heading(page, "We could not find that page")).toBeVisible();
 });

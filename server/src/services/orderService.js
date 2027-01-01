@@ -1,12 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
-import { isOnlinePaymentReady } from "../config/razorpay.js";
+import { isOnlinePaymentReady } from "../config/razorpay.ts";
 import ClosedRequest from "../models/closedRequest.model.js";
 import { nextNumber } from "../models/counter.model.js";
-import Order, { ORDER_STATUSES } from "../models/order.model.js";
+import Order from "../models/order.model.js";
+import { ORDER_STATUSES } from "../utils/orderStatus.ts";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.js";
 import { loadCart, priceCart, returnToCart } from "./cart.service.js";
 

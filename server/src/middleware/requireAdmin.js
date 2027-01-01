@@ -1,4 +1,4 @@
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 
 // Use after authenticate. The role comes from the database, not from the token.
 const requireAdmin = (req, res, next) =>

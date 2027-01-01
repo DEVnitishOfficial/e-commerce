@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { objectId } from "./common.js";
+import { objectId } from "./common.ts";
 
 const verifyPaymentSchema = z.object({
   orderId: objectId,
@@ -8,3 +8,5 @@ const verifyPaymentSchema = z.object({
 });
 
 export { verifyPaymentSchema };
+
+export type PaymentProof = z.infer<typeof verifyPaymentSchema>;

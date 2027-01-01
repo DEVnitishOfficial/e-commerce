@@ -2,7 +2,7 @@ import { Router } from "express";
 import { addCartItems, emptyCart, findUserCarts } from "../controller/cart.controller.js";
 import authenticate from "../middleware/authenticate.js";
 import validate from "../middleware/validate.js";
-import { addCartItemSchema } from "../validation/cart.schema.js";
+import { addCartItemSchema } from "../validation/cart.schema.ts";
 
 const router = Router();
 router.use(authenticate);

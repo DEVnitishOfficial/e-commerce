@@ -1,6 +1,6 @@
 # Local setup
 
-Requires Node.js (tested on v26) and Docker Desktop. Run commands from the repo root in PowerShell.
+Requires Node.js 22.18 or newer (tested on v26) and Docker Desktop. Run commands from the repo root in PowerShell.
 
 ## First time
 
@@ -79,6 +79,7 @@ Port 3001 avoids a clash with other projects on 3000. To use another port, chang
 
 ```powershell
 npm --prefix server test
+npm --prefix server run typecheck
 npm --prefix web test
 npm --prefix web run typecheck
 npm --prefix web run lint

@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import Review from "../models/review.model.js";
-import AppError from "../utils/AppError.js";
+import AppError from "../utils/AppError.ts";
 import { averageOf, findProductById } from "./product.service.js";
 
 // Only real buyers may give an opinion. This keeps out most fake reviews.

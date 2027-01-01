@@ -5,7 +5,8 @@ const isHttps = process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://") ?? fals
 const api = new URL(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000").origin;
 
 /**
- * What the browser may load. Even if somebody gets code into a page, it cannot send anything to their server.
+ * What the browser may load. If somebody gets code into a page, this makes it much harder to load more code or
+ * to send data away. It is not a wall: an image address can still carry a little data to any server.
  * "unsafe-inline" is needed because Next.js writes small scripts into pages that are made in advance, and a
  * code for each visit would mean that no page can be made in advance.
  */
@@ -39,6 +40,7 @@ const contentSecurityPolicy = Object.entries({
 const nextConfig: NextConfig = {
   // The browser tests build their own copy, so they never disturb this one.
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  typescript: { tsconfigPath: process.env.NEXT_DIST_DIR ? "tsconfig.e2e.json" : "tsconfig.json" },
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,

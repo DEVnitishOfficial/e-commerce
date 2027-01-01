@@ -1,12 +1,17 @@
 import { z } from "zod";
-import { addressFields } from "../models/address.model.js";
-import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "../models/order.model.js";
-import { objectId, paginationSchema } from "./common.js";
+import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "../utils/orderStatus.ts";
+import { ADDRESS_FIELDS } from "./address.schema.ts";
+import { objectId, paginationSchema } from "./common.ts";
 
 const previewSchema = z.object({ addressId: objectId.optional() });
 
 const seenText = z.string().max(500);
-const seenAddress = z.object(Object.fromEntries(Object.keys(addressFields).map((field) => [field, seenText])));
+const seenAddress = z.object(
+  Object.fromEntries(ADDRESS_FIELDS.map((field) => [field, seenText])) as Record<
+    (typeof ADDRESS_FIELDS)[number],
+    typeof seenText
+  >
+);
 
 const createOrderSchema = z.object({
   addressId: objectId,
@@ -37,7 +42,7 @@ const cancelByShopSchema = z.object({ reason });
 const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const todayInIndia = () => new Date(Date.now() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
-const startOfDayInIndia = (day) => new Date(Date.parse(`${day}T00:00:00Z`) - INDIA_OFFSET_MS);
+const startOfDayInIndia = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) - INDIA_OFFSET_MS);
 const day = z.iso.date("must be a date such as 2027-01-31");
 
 const shipOrderSchema = z.object({
@@ -74,3 +79,8 @@ export {
   shipOrderSchema,
   adminOrderListSchema,
 };
+
+export type NewOrder = z.infer<typeof createOrderSchema>;
+export type OrderHistoryQuery = z.infer<typeof orderHistorySchema>;
+export type Shipment = z.infer<typeof shipOrderSchema>;
+export type ShopOrderQuery = z.infer<typeof adminOrderListSchema>;

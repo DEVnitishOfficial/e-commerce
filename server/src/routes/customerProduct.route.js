@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { findProductByIds, getAllProduct, getFilters } from "../controller/product.controller.js";
 import validate from "../middleware/validate.js";
-import { filterValuesSchema, listProductsSchema, searchProductsSchema } from "../validation/product.schema.js";
+import { filterValuesSchema, listProductsSchema, searchProductsSchema } from "../validation/product.schema.ts";
 
 const router = Router();
 
