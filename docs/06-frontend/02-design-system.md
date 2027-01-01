@@ -53,7 +53,7 @@ Measured contrast. Text needs 4.5 and input borders need 3:
 
 ## Type
 
-One family, Archivo, in two widths. Headings use the wide cut, which gives the shop its voice. Everything else uses the normal cut. The font is served from our own site and includes the ₹ sign.
+One family, Archivo, in two widths. Headings use the wide cut, which gives the shop its voice. Everything else uses the normal cut. The font is served from our own site. The ₹ sign has its own small file, so that it does not bring 85 KB of letters we rarely need.
 
 | Class | Size | Use |
 | --- | --- | --- |

@@ -23,7 +23,7 @@ export function paymentText(order: Paid): string {
   switch (paymentStatus) {
     case "PENDING":
       return isOnline
-        ? `${total} is not paid yet.`
+        ? `We have not received ${total} yet.`
         : `Cash on delivery. Please have ${total} ready for the courier.`;
     case "PAID":
       return isOnline
@@ -41,7 +41,7 @@ export function paymentText(order: Paid): string {
 /** What happens to the money when this order is cancelled now. */
 export function cancelText(order: Paid): string {
   if (order.status === "PENDING") {
-    return "Nothing was paid. The items go back to your bag, so you can still order them.";
+    return "The items go back to your bag, so you can still order them. If you have just paid, you get the money back.";
   }
   return order.paymentStatus === "PAID"
     ? `This cannot be undone. You get ${formatPrice(order.totalDiscountedPrice)} back to the way you paid, usually within 7 working days.`

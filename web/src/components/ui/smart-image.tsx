@@ -12,7 +12,13 @@ const OPTIMISED_IMAGE_HOSTS = ["images.unsplash.com"];
  * A photo that fills its parent. An admin can enter any image address, so other hosts are shown
  * without optimising, and a photo that fails to load is replaced instead of looking broken.
  */
-export function SmartImage({ src, alt, className, ...props }: ImageProps & { src: string }) {
+export function SmartImage({
+  src,
+  alt,
+  className,
+  preload,
+  ...props
+}: ImageProps & { src: string }) {
   const [failedSrc, setFailedSrc] = useState<string>();
 
   if (failedSrc === src) {
@@ -32,6 +38,9 @@ export function SmartImage({ src, alt, className, ...props }: ImageProps & { src
       src={src}
       alt={alt}
       unoptimized={!OPTIMISED_IMAGE_HOSTS.some((host) => src.startsWith(`https://${host}/`))}
+      preload={preload}
+      // The main photo of a page comes before everything else.
+      fetchPriority={preload ? "high" : undefined}
       onError={() => setFailedSrc(src)}
       className={cn("object-cover", className)}
       {...props}

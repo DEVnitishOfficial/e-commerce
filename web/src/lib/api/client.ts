@@ -1,5 +1,8 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
 const TIMEOUT_MS = 10_000;
+// Only our server has this, and it stays undefined in the browser. The API then allows it more requests,
+// because it asks for all visitors.
+const WEBSITE_KEY = process.env.WEBSITE_KEY;
 
 type FieldError = { field: string; message: string };
 type ApiBody<T> =
@@ -53,6 +56,7 @@ export async function api<T>(
       headers: {
         ...(body !== undefined && { "Content-Type": "application/json" }),
         ...(token && { Authorization: `Bearer ${token}` }),
+        ...(WEBSITE_KEY && { "X-Website-Key": WEBSITE_KEY }),
       },
       ...(body !== undefined && { body: JSON.stringify(body) }),
       ...(withCookie && { credentials: "include" }),

@@ -1,6 +1,7 @@
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import type { User } from "@/features/account/user";
+import { reloadBag } from "@/features/bag/use-bag";
 import type { Order } from "@/features/orders/order";
 import { orderKey, reloadOrders } from "@/features/orders/use-order";
 import { ApiError, errorMessage } from "@/lib/api/client";
@@ -24,7 +25,9 @@ async function verify(body: { orderId: string; paymentId: string; signature: str
       });
       if (order.status !== "PENDING") return order;
     } catch (error) {
-      if (error instanceof ApiError && error.status >= 400 && error.status < 500) throw error;
+      // "Too many requests" says nothing about the payment.
+      const isRefused = error instanceof ApiError && error.status >= 400 && error.status < 500;
+      if (isRefused && error.status !== 429) throw error;
     }
     await wait(pause);
   }
@@ -50,16 +53,22 @@ export function usePay() {
   return useCallback(
     async (order: Order, customer: User) => {
       const setProblem = (problem: Problem) => queries.setQueryData(problemKey(order._id), problem);
-      setProblem(noProblem);
+      // Stays until the API has looked. Otherwise a lost connection would ask them to pay again.
+      let { isPaid } = queries.getQueryData<Problem>(problemKey(order._id)) ?? noProblem;
+      setProblem({ text: "", isPaid });
       try {
         const save = (latest: Order) => {
           queries.setQueryData(orderKey(customer._id, latest._id), latest);
           void reloadOrders(queries);
+          // The items of an order that was cancelled elsewhere are back in the bag.
+          reloadBag(queries);
         };
         const { order: latest, checkout } = await sessionApi<{
           order: Order;
           checkout: PaymentRequest | null;
         }>(`/api/payments/${order._id}`, { method: "POST" });
+        isPaid = false;
+        setProblem(noProblem);
         if (!checkout) {
           save(latest);
           return;
@@ -77,7 +86,7 @@ export function usePay() {
         if (proof) save(await verify({ orderId: order._id, ...proof }));
       } catch (error) {
         setProblem(
-          error instanceof Unconfirmed
+          isPaid || error instanceof Unconfirmed
             ? { text: "We could not confirm your payment yet.", isPaid: true }
             : { text: errorMessage(error), isPaid: false },
         );

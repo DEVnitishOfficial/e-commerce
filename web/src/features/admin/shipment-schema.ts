@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "../../lib/zod-setup.ts";
 
 /** Today as "2027-01-31" in India, where the shop is. */
 export const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });

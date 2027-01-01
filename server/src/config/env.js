@@ -17,8 +17,14 @@ const schema = z.object({
     .default("http://localhost:3001")
     .transform((value) => value.split(",").map((url) => url.trim().replace(/\/$/, "")).filter(Boolean))
     .pipe(z.array(z.url()).min(1)),
+  // How many proxies of the hosting company stand in front of this server. Without the right number, all
+  // customers seem to have the same address and share one request limit.
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   RATE_LIMIT_MAX: z.coerce.number().int().positive().default(1000),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
+  // A secret that our own website's server sends. One address asks for all visitors, so it gets a higher limit.
+  WEBSITE_KEY: optionalText.pipe(z.string().min(32, "must be at least 32 characters").optional()),
+  WEBSITE_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20000),
   // Optional: without them the server still runs, but online payment is unavailable.
   RAZORPAY_KEY_ID: optionalText,
   RAZORPAY_SECRET: optionalText,

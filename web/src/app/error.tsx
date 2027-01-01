@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 
 export default function ErrorPage({ error, retry }: { error: unknown; retry: () => void }) {
-  useEffect(() => console.error(error), [error]);
+  // The browser shows it in its console, and lib/browser-errors.ts sends it to us.
+  useEffect(() => reportError(error), [error]);
 
   return (
     <div className="page-gutter section-gap">

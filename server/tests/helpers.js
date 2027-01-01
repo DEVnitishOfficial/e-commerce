@@ -10,6 +10,7 @@ const TEST_ENV = {
   RAZORPAY_KEY_ID: "",
   RAZORPAY_SECRET: "",
   RAZORPAY_WEBHOOK_SECRET: "",
+  WEBSITE_KEY: "",
 };
 
 // Starts the API on a free port with its own database, which stop() deletes.

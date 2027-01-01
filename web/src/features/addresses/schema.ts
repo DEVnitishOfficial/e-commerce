@@ -1,4 +1,5 @@
 import { z } from "zod";
+import "../../lib/zod-setup.ts";
 import { mobileNo, name } from "../account/schemas.ts";
 
 // These rules repeat server/src/validation/address.schema.js.

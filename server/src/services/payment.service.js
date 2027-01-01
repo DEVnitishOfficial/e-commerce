@@ -160,9 +160,13 @@ const checkOrder = async (order) => {
   return Order.updateOne({ _id: order._id, paymentStatus: "CANCELLED" }, { "payment.checkAt": null });
 };
 
+// The indexes on these fields only hold orders that have them. MongoDB uses such an index only when the query
+// says so too, with $type.
+const isText = (value) => ({ $eq: value, $type: "string" });
+
 // Runs every minute. It finishes what no browser finished: unpaid orders, late payments and refunds.
 const checkDuePayments = async () => {
-  const due = await Order.find({ "payment.checkAt": { $lte: new Date() } })
+  const due = await Order.find({ "payment.checkAt": { $lte: new Date(), $type: "date" } })
     .sort({ "payment.checkAt": 1 })
     .limit(CHECKS_PER_ROUND);
   for (const { _id, payment } of due) {
@@ -189,14 +193,14 @@ const handleWebhook = async (body, signature) => {
 
   const refunded = payload?.refund?.entity?.payment_id;
   if (refunded) {
-    const order = await Order.findOne({ "payment.paymentId": refunded, paymentStatus: "REFUND_PENDING" });
+    const order = await Order.findOne({ "payment.paymentId": isText(refunded), paymentStatus: "REFUND_PENDING" });
     if (order) await refund(order);
     return;
   }
   const gatewayOrderId = payload?.payment?.entity?.order_id;
   if (!gatewayOrderId) return;
   const order = await Order.findOne({
-    "payment.gatewayOrderId": gatewayOrderId,
+    "payment.gatewayOrderId": isText(gatewayOrderId),
     status: { $in: ["PENDING", "CANCELLED"] },
     paymentStatus: { $in: ["PENDING", "CANCELLED"] },
   });

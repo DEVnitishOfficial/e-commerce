@@ -23,7 +23,7 @@
   --color-leaf: #1b6843;
   --color-leaf-wash: #e4f3eb;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-rupee), var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
   /* Cloth is cut square, so corners stay nearly sharp. */
   --radius-*: initial;
