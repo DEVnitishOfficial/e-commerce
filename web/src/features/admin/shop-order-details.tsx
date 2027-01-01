@@ -20,6 +20,7 @@ import { routes } from "@/lib/routes";
 import { AdminSkeleton } from "./admin-frame";
 import { UpdateFailed } from "./admin-list";
 import { CancelByShop } from "./cancel-by-shop";
+import { CustomerText } from "./customer-text";
 import { NextStep } from "./next-step";
 import { shopBadge, shopPaymentText } from "./shop-order";
 import { useOrderAction, useShopOrder, type OrderAction } from "./use-shop-orders";
@@ -149,6 +150,14 @@ function Details({ order }: { order: ShopOrder }) {
                 </li>
               ))}
             </ul>
+            {order.status === "DELIVERED" && (
+              <Link
+                href={routes.adminReturns({ search: order.orderNumber })}
+                className="mt-4 inline-flex min-h-11 items-center link-stitch"
+              >
+                Returns of this order
+              </Link>
+            )}
           </Section>
           <Section id="payment" title="Payment" divided className="pb-0">
             <TotalLines totals={order} />
@@ -166,21 +175,7 @@ function Details({ order }: { order: ShopOrder }) {
             <AddressText address={order.shippingAddress} />
           </Section>
           <Section id="customer" title="Customer" divided>
-            {order.customer ? (
-              <div className="wrap-anywhere">
-                <p className="font-semibold">
-                  {order.customer.firstName} {order.customer.lastName}
-                </p>
-                <a href={`mailto:${order.customer.email}`} className="link-stitch">
-                  {order.customer.email}
-                </a>
-                {order.customer.mobileNo && (
-                  <p className="text-ink-soft">Mobile: {order.customer.mobileNo}</p>
-                )}
-              </div>
-            ) : (
-              <p className="text-ink-soft">This account no longer exists.</p>
-            )}
+            <CustomerText customer={order.customer} />
           </Section>
           {order.shipment && (
             <div className="border-t border-line">

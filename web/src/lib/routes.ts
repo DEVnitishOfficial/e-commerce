@@ -62,10 +62,15 @@ export const routes = {
     listPath("/account/orders", { show: show === "all" ? "" : show }, page),
   wishlist: (page = 1) => listPath("/account/wishlist", {}, page),
   order: (id: string) => `/account/orders/${id}`,
+  returnItems: (orderId: string) => `/account/orders/${orderId}/return`,
   /** "show" is one of the groups in features/admin/shop-order.ts. */
   adminOrders: ({ show = "all", search = "", page = 1 } = {}) =>
     listPath("/admin/orders", { show: show === "all" ? "" : show, search }, page),
   adminOrder: (id: string) => `/admin/orders/${id}`,
+  /** "show" is one of the groups in features/admin/shop-return.ts. */
+  adminReturns: ({ show = "all", search = "", page = 1 } = {}) =>
+    listPath("/admin/returns", { show: show === "all" ? "" : show, search }, page),
+  adminReturn: (id: string) => `/admin/returns/${id}`,
   /** "show" is one of the groups in features/admin/shop-product.ts. */
   adminProducts: ({ show = "all", search = "", page = 1 } = {}) =>
     listPath("/admin/products", { show: show === "all" ? "" : show, search }, page),

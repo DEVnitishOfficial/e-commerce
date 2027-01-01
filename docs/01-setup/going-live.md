@@ -70,11 +70,13 @@ Log in again. "Shop admin" is now in your account menu, and you can add products
 
 - [ ] Sign up, order with cash on delivery, and cancel it
 - [ ] Pay a small amount for real, cancel, and see the refund in the Razorpay dashboard
+- [ ] Return one item of an online order, and see that only this part is refunded
 - [ ] Close the payment page right after paying. The order must appear by itself
 - [ ] Deliver one order as admin and write a review as the customer
 - [ ] Open `/sitemap.xml` and `/robots.txt`, and add the sitemap in Google Search Console
 - [ ] Send a product link in WhatsApp and see its photo
 - [ ] Add pages for privacy, terms, refunds and contact. Razorpay asks for them, and we have not written them yet
+- [ ] Check that 7 days for returns with free pickup is what you want to offer. Customers read it on the home page and on every product
 - [ ] Replace the sample photos with your own
 
 ## 7. Afterwards

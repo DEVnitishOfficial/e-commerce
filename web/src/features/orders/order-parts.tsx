@@ -23,8 +23,17 @@ export const Section = ({ id, title, children, divided, className = "" }: Sectio
   </section>
 );
 
-export const Shipment = ({ shipment }: { shipment: NonNullable<Order["shipment"]> }) => (
+type ShipmentProps = { shipment: NonNullable<Order["shipment"]> };
+
+export const Shipment = ({ shipment }: ShipmentProps) => (
   <Section id="courier" title="Courier">
+    <Tracking shipment={shipment} />
+  </Section>
+);
+
+/** Who brings a parcel, and how to follow it. */
+export const Tracking = ({ shipment }: ShipmentProps) => (
+  <div>
     <p className="font-semibold">{shipment.courier}</p>
     <p>
       Tracking number: <span className="wrap-anywhere select-all">{shipment.trackingNumber}</span>
@@ -41,5 +50,5 @@ export const Shipment = ({ shipment }: { shipment: NonNullable<Order["shipment"]
         <span className="sr-only">(opens in a new tab)</span>
       </a>
     )}
-  </Section>
+  </div>
 );

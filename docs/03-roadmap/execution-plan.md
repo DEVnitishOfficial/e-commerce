@@ -264,7 +264,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | 2 | Password reset and email verification | 1 |
 | 3 | Wishlist. **Done in step 23** | |
 | 4 | Coupons and offers. **Done in step 24** | |
-| 5 | Returns, replacements and refunds after delivery | Razorpay refunds |
+| 5 | Returns, replacements and refunds after delivery. **Done in step 25** | |
 | 6 | Product image upload | An image storage provider |
 | 7 | Invoice PDF | |
 | 8 | Admin sales dashboard and low-stock alerts | |
@@ -306,6 +306,41 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - The cart, the preview and the order have a `coupon`. In the cart it can have an `issue`: `UNKNOWN`, `EXPIRED`, `USED_UP`, `NOT_FIRST_ORDER`, `ALREADY_USED` or `MIN_TOTAL`. It saves nothing then, and the cart can still be ordered.
 - A cancelled or unpaid order gives the use back.
 - Not included: coupons for only some products or categories.
+
+### Step 25. Returns, replacements and refunds
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/orders/:id/returns/options` | Customer | How a refund would be paid, and the sizes in stock for a replacement |
+| POST | `/api/orders/:id/returns/preview` | Customer | How much comes back for these pieces |
+| POST | `/api/orders/:id/returns` | Customer | Asks for a `REFUND` or a `REPLACEMENT`. The same `requestKey` never makes a second return |
+| GET | `/api/orders/:id/returns` | Customer | The returns of this order, the newest first |
+| PUT | `/api/returns/:id/cancel` | Customer | Until the day before the pickup |
+| GET | `/api/admin/returns` | Admin | In pages. Filter by `status`, `returnNumber`, `orderNumber`, `orderId` and `email` |
+| GET | `/api/admin/returns/counts` | Admin | How many there are in each status |
+| GET | `/api/admin/returns/:id` | Admin | One return, with the `nextStep` |
+| PUT | `/api/admin/returns/:id/approve` | Admin | Needs `courier` and `pickupOn`. Again to change the day |
+| PUT | `/api/admin/returns/:id/reject` | Admin | Needs a `reason`. Until the items are received |
+| PUT | `/api/admin/returns/:id/receive` | Admin | `restock` says whether the items can be sold again. An online refund then starts by itself |
+| PUT | `/api/admin/returns/:id/refund` | Admin | Only for orders paid in cash: records the `reference` of the transfer |
+| PUT | `/api/admin/returns/:id/ship` | Admin | Sends the replacement, with the same details as an order |
+| PUT | `/api/admin/returns/:id/deliver` | Admin | The customer has the replacement |
+
+| Status | Meaning |
+| --- | --- |
+| `REQUESTED` | The shop has to check it |
+| `APPROVED` | A courier picks the items up |
+| `RECEIVED` | The shop has the items. Next, it sends the money or the replacement |
+| `SHIPPED` | The replacement is on its way |
+| `COMPLETED` | The customer has the money or the replacement |
+| `REJECTED`, `CANCELLED` | Ended by the shop, or by the customer |
+
+- Possible until the end of the seventh day after the delivery, in Indian time. The number of days is `RETURN_DAYS` in `server/src/utils/returnStatus.ts`. When it changes, change the text in `web/src/lib/promises.ts` too.
+- Some pieces of an order can be returned, and the rest later. Each piece only once, unless the customer cancels the return.
+- After a coupon, every piece gives back the same share less. All pieces together give back exactly what was paid.
+- A replacement is the same product, in the same or another size. It is reserved when the customer asks.
+- An online payment goes back through Razorpay. For cash, the shop sends the money to the customer's UPI ID.
+- Not included: photos of the damage (they need an image storage provider), products that can never be returned, and returning a replacement.
 
 ## Agreed choices
 

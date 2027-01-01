@@ -13,6 +13,12 @@ export type PaymentMethod = "COD" | "ONLINE";
 
 export type PaymentStatus = "CANCELLED" | "PAID" | "PENDING" | "REFUNDED" | "REFUND_PENDING";
 
+export type ReturnKind = "REFUND" | "REPLACEMENT";
+
+export type ReturnReason = "CHANGED_MIND" | "DAMAGED" | "NOT_AS_SHOWN" | "WRONG_ITEM" | "WRONG_SIZE";
+
+export type ReturnStatus = "APPROVED" | "CANCELLED" | "COMPLETED" | "RECEIVED" | "REJECTED" | "REQUESTED" | "SHIPPED";
+
 /** A rating is always one of these, because requests are checked for it. */
 export type Stars = 1 | 2 | 3 | 4 | 5;
 
@@ -351,6 +357,8 @@ export type Order = {
     expectedDelivery: string;
   } | null;
   deliveredAt: string | null;
+  /** The last day for a return, such as "2027-01-12". Null until the order is delivered. */
+  returnUntil: string | null;
   cancellation: {
     by: "CUSTOMER" | "SHOP" | "SYSTEM";
     reason?: string | null;
@@ -371,6 +379,10 @@ export type OrderItem = {
   /** For one piece. */
   unitPrice: number;
   unitDiscountedPrice: number;
+  /** How many are part of a return. */
+  inReturn: number;
+  /** How many can be returned now. */
+  returnable: number;
 };
 
 /** What an order keeps of an address. */
@@ -440,6 +452,8 @@ export type ShopOrder = {
     expectedDelivery: string;
   } | null;
   deliveredAt: string | null;
+  /** The last day for a return, such as "2027-01-12". Null until the order is delivered. */
+  returnUntil: string | null;
   cancellation: {
     by: "CUSTOMER" | "SHOP" | "SYSTEM";
     reason?: string | null;
@@ -454,6 +468,154 @@ export type OrderCounts = {
   OUT_FOR_DELIVERY: number;
   PENDING: number;
   PLACED: number;
+  SHIPPED: number;
+};
+
+export type Return = {
+  _id: string;
+  /** Such as "RT-10012". */
+  returnNumber: string;
+  order: string;
+  orderNumber: string;
+  kind: ReturnKind;
+  reason: ReturnReason;
+  note: string | null;
+  items: {
+    /** The id of the item in the order. */
+    item: string;
+    product: string;
+    title: string;
+    imageUrl: string;
+    size: string;
+    quantity: number;
+    /** Null for a refund. */
+    newSize: string | null;
+  }[];
+  status: ReturnStatus;
+  statusHistory: {
+    status: ReturnStatus;
+    at: string;
+  }[];
+  /** Null until the shop has approved it. "on" is a calendar day, such as "2027-01-31". */
+  pickup: {
+    courier: string;
+    on: string;
+  } | null;
+  rejectedBecause: string | null;
+  /** Null for a replacement. */
+  refund: {
+    method: "ONLINE" | "UPI";
+    amount: number;
+    /** Null when the money goes back the way it was paid. */
+    upiId: string | null;
+    /** For finding the money at the bank. */
+    reference: string | null;
+    refundedAt: string | null;
+  } | null;
+  /** The parcel with the replacement. */
+  shipment: {
+    courier: string;
+    trackingNumber: string;
+    trackingUrl?: string | null;
+    /** A calendar day, such as "2027-01-05". */
+    expectedDelivery: string;
+  } | null;
+  canCancel: boolean;
+  createdAt: string;
+};
+
+export type ReturnOptions = {
+  /** UPI: the order was paid in cash, so we need to know where to send the money. */
+  refundMethod: "ONLINE" | "UPI";
+  items: {
+    _id: string;
+    /** What is in stock for a replacement. */
+    sizes: {
+      name: string;
+      quantity: number;
+    }[];
+  }[];
+};
+
+export type ReturnPreview = {
+  refundAmount: number;
+};
+
+/** A return with what only the shop may see. */
+export type ShopReturn = {
+  nextStep: "APPROVE" | "DELIVER" | "RECEIVE" | "REFUND" | "SHIP" | null;
+  canReject: boolean;
+  /** Null until the items are back. */
+  isRestocked: boolean | null;
+  /** Where the courier picks up, and brings a replacement to. */
+  address: AddressDetails | null;
+  deliveredAt: string | null;
+  customer: {
+    _id: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    mobileNo?: string | null;
+  } | null;
+  _id: string;
+  /** Such as "RT-10012". */
+  returnNumber: string;
+  order: string;
+  orderNumber: string;
+  kind: ReturnKind;
+  reason: ReturnReason;
+  note: string | null;
+  items: {
+    /** The id of the item in the order. */
+    item: string;
+    product: string;
+    title: string;
+    imageUrl: string;
+    size: string;
+    quantity: number;
+    /** Null for a refund. */
+    newSize: string | null;
+  }[];
+  status: ReturnStatus;
+  statusHistory: {
+    status: ReturnStatus;
+    at: string;
+  }[];
+  /** Null until the shop has approved it. "on" is a calendar day, such as "2027-01-31". */
+  pickup: {
+    courier: string;
+    on: string;
+  } | null;
+  rejectedBecause: string | null;
+  /** Null for a replacement. */
+  refund: {
+    method: "ONLINE" | "UPI";
+    amount: number;
+    /** Null when the money goes back the way it was paid. */
+    upiId: string | null;
+    /** For finding the money at the bank. */
+    reference: string | null;
+    refundedAt: string | null;
+  } | null;
+  /** The parcel with the replacement. */
+  shipment: {
+    courier: string;
+    trackingNumber: string;
+    trackingUrl?: string | null;
+    /** A calendar day, such as "2027-01-05". */
+    expectedDelivery: string;
+  } | null;
+  canCancel: boolean;
+  createdAt: string;
+};
+
+export type ReturnCounts = {
+  APPROVED: number;
+  CANCELLED: number;
+  COMPLETED: number;
+  RECEIVED: number;
+  REJECTED: number;
+  REQUESTED: number;
   SHIPPED: number;
 };
 

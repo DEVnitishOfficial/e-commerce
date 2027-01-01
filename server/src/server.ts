@@ -5,6 +5,7 @@ import connectDb from "./config/db.ts";
 import app from "./index.ts";
 import errorMessage from "./utils/errorMessage.ts";
 import { checkDuePayments } from "./services/payment.service.ts";
+import { checkDueRefunds } from "./services/refund.service.ts";
 
 const PAYMENT_CHECK_MS = 60 * 1000;
 
@@ -26,6 +27,7 @@ server.on("error", fail);
 // The next round starts only after this one, so rounds never overlap.
 const checkPayments = async () => {
   await checkDuePayments().catch((error) => console.error("The payment check failed:", errorMessage(error)));
+  await checkDueRefunds().catch((error) => console.error("The refund check failed:", errorMessage(error)));
   setTimeout(checkPayments, PAYMENT_CHECK_MS).unref();
 };
 void checkPayments();

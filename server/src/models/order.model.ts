@@ -69,6 +69,8 @@ const orderSchema = new mongoose.Schema(
         imageUrl: text,
         size: text,
         quantity: { type: Number, required: true, min: 1 },
+        // How many of them are part of a return. Only a return that the customer cancels gives them free again.
+        inReturn: { type: Number, default: 0, min: 0 },
         // For one piece.
         unitPrice: amount,
         unitDiscountedPrice: amount,
@@ -112,4 +114,5 @@ type Order = InferSchemaType<typeof orderSchema>;
 type OrderDocument = HydratedDocument<Order>;
 
 export type { Order, OrderDocument };
+export { shipmentSchema };
 export default mongoose.model("orders", orderSchema);

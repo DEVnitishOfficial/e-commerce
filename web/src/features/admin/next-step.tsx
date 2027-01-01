@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState } from "react";
+import { useId, useState, type ComponentProps } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -11,7 +11,7 @@ import { showApiError } from "@/features/account/form-errors";
 import { errorMessage } from "@/lib/api/client";
 import type { ShopOrder } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
-import { shipmentSchema, today } from "./shipment-schema";
+import { shipmentSchema, today, type Shipment } from "./shipment-schema";
 import type { OrderAction } from "./use-shop-orders";
 
 export type StepProps = {
@@ -38,7 +38,12 @@ export function NextStep({ order, run }: StepProps) {
         </SimpleStep>
       );
     case "SHIPPED":
-      return <ShipmentForm run={run} />;
+      return (
+        <ShipmentForm send={(body) => run({ name: "ship", body })}>
+          Pack the items, give the parcel to the courier, and enter the details here. The customer
+          sees them and can follow the parcel.
+        </ShipmentForm>
+      );
     case "OUT_FOR_DELIVERY":
       return (
         <SimpleStep run={run} action="out-for-delivery" label="Mark as out for delivery">
@@ -111,8 +116,25 @@ function DeliveredStep({ order, run }: StepProps) {
 
 const couriers = ["Blue Dart", "Delhivery", "DTDC", "Ekart", "India Post", "XpressBees"];
 
-function ShipmentForm({ run }: Pick<StepProps, "run">) {
+/** Any name can be typed. The usual ones are offered. */
+export function CourierField(props: Omit<ComponentProps<typeof Field>, "label">) {
   const listId = useId();
+  return (
+    <div>
+      <Field label="Courier" required list={listId} autoComplete="off" {...props} />
+      <datalist id={listId}>
+        {couriers.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
+    </div>
+  );
+}
+
+type ShipmentFormProps = { send: (shipment: Shipment) => Promise<unknown>; children: string };
+
+/** The parcel's details, for an order or a replacement. */
+export function ShipmentForm({ send, children }: ShipmentFormProps) {
   const form = useForm({
     resolver: zodResolver(shipmentSchema),
     defaultValues: { courier: "", trackingNumber: "", trackingUrl: "", expectedDelivery: "" },
@@ -121,7 +143,7 @@ function ShipmentForm({ run }: Pick<StepProps, "run">) {
 
   const submit = form.handleSubmit(async (body) => {
     try {
-      await run({ name: "ship", body });
+      await send(body);
     } catch (error) {
       showApiError(form, error);
     }
@@ -129,25 +151,10 @@ function ShipmentForm({ run }: Pick<StepProps, "run">) {
 
   return (
     <form method="post" noValidate onSubmit={submit} className="max-w-2xl space-y-5">
-      <p className="max-w-prose">
-        Pack the items, give the parcel to the courier, and enter the details here. The customer
-        sees them and can follow the parcel.
-      </p>
+      <p className="max-w-prose">{children}</p>
       <FormAlert>{errors.root?.message}</FormAlert>
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field
-          label="Courier"
-          required
-          list={listId}
-          autoComplete="off"
-          error={errors.courier?.message}
-          {...form.register("courier")}
-        />
-        <datalist id={listId}>
-          {couriers.map((name) => (
-            <option key={name} value={name} />
-          ))}
-        </datalist>
+        <CourierField error={errors.courier?.message} {...form.register("courier")} />
         <Field
           label="Tracking number"
           required

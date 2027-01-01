@@ -9,6 +9,7 @@ import User, { type UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
 import { ORDER_STATUSES, type OrderStatus, type PaymentMethod } from "../utils/orderStatus.ts";
 import { skipTo, toPage } from "../utils/page.ts";
+import { isReturnOpen, lastReturnDay } from "../utils/returnStatus.ts";
 import type { Id } from "../utils/types.ts";
 import type { PageRequest } from "../validation/common.ts";
 import type {
@@ -44,7 +45,8 @@ const newOrderNumber = async () => `TA-${10000 + (await nextNumber("orders"))}`;
 /** An order as a document or as plain data. The user can be an id or filled in, so it is left out here. */
 type AnyOrder = Omit<OrderFields, "user"> & { _id: Types.ObjectId };
 
-const toPublicItem = (item: AnyOrder["items"][number]) => ({
+// Orders from before returns existed have no "inReturn" when they are read as plain data.
+const toPublicItem = (item: AnyOrder["items"][number], canReturn: boolean) => ({
   _id: item._id,
   product: item.product,
   title: item.title,
@@ -56,7 +58,21 @@ const toPublicItem = (item: AnyOrder["items"][number]) => ({
   /** For one piece. */
   unitPrice: item.unitPrice,
   unitDiscountedPrice: item.unitDiscountedPrice,
+  /** How many are part of a return. */
+  inReturn: item.inReturn ?? 0,
+  /** How many can be returned now. */
+  returnable: canReturn ? item.quantity - (item.inReturn ?? 0) : 0,
 });
+
+const toShipment = (shipment: NonNullable<OrderFields["shipment"]>) => ({
+  courier: shipment.courier,
+  trackingNumber: shipment.trackingNumber,
+  trackingUrl: shipment.trackingUrl,
+  /** A calendar day, such as "2027-01-05". */
+  expectedDelivery: shipment.expectedDelivery,
+});
+
+const canReturnItems = ({ status, deliveredAt }: AnyOrder) => status === "DELIVERED" && isReturnOpen(deliveredAt);
 
 const toPublicOrder = (order: AnyOrder) => ({
   _id: order._id,
@@ -64,7 +80,7 @@ const toPublicOrder = (order: AnyOrder) => ({
   orderNumber: order.orderNumber,
   status: order.status,
   statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at })),
-  items: order.items.map(toPublicItem),
+  items: order.items.map((item) => toPublicItem(item, canReturnItems(order))),
   shippingAddress: addressDetails(order.shippingAddress),
   totalItems: order.totalItems,
   totalPrice: order.totalPrice,
@@ -88,16 +104,10 @@ const toPublicOrder = (order: AnyOrder) => ({
         refundedAt: order.payment.refundedAt ?? null,
       }
     : null,
-  shipment: order.shipment
-    ? {
-        courier: order.shipment.courier,
-        trackingNumber: order.shipment.trackingNumber,
-        trackingUrl: order.shipment.trackingUrl,
-        /** A calendar day, such as "2027-01-05". */
-        expectedDelivery: order.shipment.expectedDelivery,
-      }
-    : null,
+  shipment: order.shipment ? toShipment(order.shipment) : null,
   deliveredAt: order.deliveredAt ?? null,
+  /** The last day for a return, such as "2027-01-12". Null until the order is delivered. */
+  returnUntil: order.deliveredAt ? lastReturnDay(order.deliveredAt) : null,
   cancellation: order.cancellation
     ? { by: order.cancellation.by, reason: order.cancellation.reason }
     : null,
@@ -111,6 +121,16 @@ type WithCustomer = {
   user: Pick<UserDocument, "_id" | "firstName" | "lastName" | "email" | "mobileNo"> | null;
 };
 
+/** Null when the account no longer exists. */
+const toCustomer = (user: WithCustomer["user"]) =>
+  user && {
+    _id: user._id,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    mobileNo: user.mobileNo,
+  };
+
 // Expects "user" to be populated with CUSTOMER_FIELDS.
 const toAdminOrder = (order: AnyOrder & WithCustomer) => ({
   ...toPublicOrder(order),
@@ -120,13 +140,7 @@ const toAdminOrder = (order: AnyOrder & WithCustomer) => ({
   /** For finding the payment in the Razorpay dashboard. Null when nothing was paid online. */
   gatewayPaymentId: order.payment?.paymentId ?? null,
   /** Null when the account no longer exists. */
-  customer: order.user && {
-    _id: order.user._id,
-    firstName: order.user.firstName,
-    lastName: order.user.lastName,
-    email: order.user.email,
-    mobileNo: order.user.mobileNo,
-  },
+  customer: toCustomer(order.user),
 });
 
 const statusEntry = (status: OrderStatus, by?: Id) => ({ status, at: new Date(), by });
@@ -147,8 +161,10 @@ const previewCheckout = async (userId: Id, { addressId }: PreviewRequest) => {
   };
 };
 
+type Wanted = { product: { _id: Id; title: string }; size: string; quantity: number };
+
 // Checks and reduces the stock in one operation, so two customers cannot both buy the last piece.
-const takeStock = async ({ product, size, quantity }: BuyableItem, session: ClientSession) => {
+const takeStock = async ({ product, size, quantity }: Wanted, session: ClientSession) => {
   const { modifiedCount } = await Product.updateOne(
     { _id: product._id, deletedAt: null, sizes: { $elemMatch: { name: size, quantity: { $gte: quantity } } } },
     { $inc: { "sizes.$.quantity": -quantity, quantity: -quantity } },
@@ -158,7 +174,10 @@ const takeStock = async ({ product, size, quantity }: BuyableItem, session: Clie
 };
 
 // Matches nothing if the admin has removed this size since. Then there is nothing to put back.
-const returnStock = ({ product, size, quantity }: OrderFields["items"][number], session: ClientSession) =>
+const returnStock = (
+  { product, size, quantity }: { product: Id; size: string; quantity: number },
+  session: ClientSession
+) =>
   Product.updateOne(
     { _id: product, "sizes.name": size },
     { $inc: { "sizes.$.quantity": quantity, quantity } },
@@ -430,6 +449,11 @@ const deleteOrder = (orderId: Id) =>
   });
 
 export {
+  CUSTOMER_FIELDS,
+  toCustomer,
+  toShipment,
+  takeStock,
+  returnStock,
   toPublicOrder,
   statusEntry,
   previewCheckout,
@@ -448,3 +472,4 @@ export {
   deliverOrder,
   deleteOrder,
 };
+export type { WithCustomer };

@@ -11,6 +11,7 @@ import { AddressText } from "@/features/addresses/address-text";
 import { ItemLine } from "@/features/bag/item-line";
 import { TotalLines } from "@/features/bag/summary";
 import { PaymentDue } from "@/features/payment/payment-due";
+import { OrderReturns } from "@/features/returns/order-returns";
 import { ApiError } from "@/lib/api/client";
 import type { Order } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
@@ -67,6 +68,7 @@ function Details({ order }: { order: Order }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const isAsking = useRef(false);
   const { label, tone } = statusBadge(order.status);
+  const canReturn = order.items.some(({ returnable }) => returnable > 0);
 
   // The order can move on while the question is open, which takes the question away.
   useEffect(() => {
@@ -90,6 +92,16 @@ function Details({ order }: { order: Order }) {
             {order.status === "PENDING" ? "Started" : "Placed"} on {formatDate(order.createdAt)}
           </p>
         </div>
+        {canReturn && (
+          <div className="sm:text-right">
+            <Button asChild variant="secondary">
+              <Link href={routes.returnItems(order._id)}>Return or replace items</Link>
+            </Button>
+            {order.returnUntil && (
+              <p className="mt-1 type-small text-ink-soft">Until {formatDate(order.returnUntil)}</p>
+            )}
+          </div>
+        )}
         {order.canCancel && (
           <CancelOrder
             order={order}
@@ -109,6 +121,8 @@ function Details({ order }: { order: Order }) {
       >
         {problem}
       </p>
+
+      {order.status === "DELIVERED" && <OrderReturns order={order} />}
 
       <div className="mt-5 grid gap-x-10 border-t border-line md:grid-cols-2">
         <Section id="progress" title="Delivery">

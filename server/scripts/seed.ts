@@ -1,5 +1,5 @@
 // Fills the local database with sample products, one customer and one admin. Safe to run again.
-// With --fresh it first deletes every product, category, order, review, wishlist and coupon, and empties the carts. Accounts are kept.
+// With --fresh it first deletes every product, category, order, return, review, wishlist and coupon, and empties the carts. Accounts are kept.
 import mongoose from "mongoose";
 import { readFile } from "node:fs/promises";
 import env from "../src/config/env.ts";
@@ -8,6 +8,7 @@ import Cart from "../src/models/cart.model.ts";
 import Category from "../src/models/category.model.ts";
 import Coupon from "../src/models/coupon.model.ts";
 import Order from "../src/models/order.model.ts";
+import Return from "../src/models/return.model.ts";
 import Product from "../src/models/product.model.ts";
 import Review from "../src/models/review.model.ts";
 import WishlistItem from "../src/models/wishlist.model.ts";
@@ -51,7 +52,7 @@ try {
   }
 
   if (process.argv.includes("--fresh")) {
-    for (const { collection } of [Review, Order, WishlistItem, Coupon, Product, Category]) {
+    for (const { collection } of [Review, Return, Order, WishlistItem, Coupon, Product, Category]) {
       const { deletedCount } = await collection.deleteMany({});
       console.log(`Deleted ${deletedCount} from ${collection.collectionName}`);
     }

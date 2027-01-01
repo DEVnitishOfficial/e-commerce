@@ -5,6 +5,9 @@ import errorMessage from "../utils/errorMessage.ts";
 const API_URL = "https://api.razorpay.com/v1";
 const TIMEOUT_MS = 8000;
 
+// Razorpay counts in paise.
+const toPaise = (rupees: number) => Math.round(rupees * 100);
+
 const isOnlinePaymentReady = () => Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_SECRET);
 
 // Returns Razorpay's answer. "path" starts with a slash, such as "/orders".
@@ -34,4 +37,4 @@ const callRazorpay = async <Answer>(method: "GET" | "POST", path: string, body?:
   return result;
 };
 
-export { callRazorpay, isOnlinePaymentReady };
+export { callRazorpay, isOnlinePaymentReady, toPaise };
