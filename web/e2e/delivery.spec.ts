@@ -1,6 +1,14 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
-import { expectAccessible, fillSignUp, heading, logIn, newEmail, saveAddress } from "./helpers.ts";
+import {
+  expectAccessible,
+  expectNoSidewaysScroll,
+  fillSignUp,
+  heading,
+  logIn,
+  newEmail,
+  saveAddress,
+} from "./helpers.ts";
 import { ADMIN } from "./settings.ts";
 
 /** Saves the invoice and looks at the file. */
@@ -39,6 +47,8 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
     const admin = await (await browser.newContext()).newPage();
     await admin.goto("/admin");
     await logIn(admin, ADMIN.email, ADMIN.password);
+    await expect(heading(admin, "Dashboard")).toBeVisible();
+    await admin.getByRole("link", { name: /^Orders\s*To confirm/ }).click();
     await admin.getByRole("link", { name: `Order ${order}` }).click();
     await admin.getByRole("button", { name: "Confirm order" }).click();
     // The first press opens the form on this page, the second one sends it.
@@ -67,6 +77,23 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
     const question = admin.getByRole("alertdialog");
     await question.getByRole("button", { name: "Mark as delivered" }).click();
     await expect(admin.getByText("was collected in cash")).toBeVisible();
+
+    await admin.getByRole("link", { name: "Dashboard" }).click();
+    await admin.getByRole("link", { name: "7 days" }).click();
+    await expect(admin).toHaveURL(/days=7$/);
+    const chart = admin.getByRole("group", { name: "Sales chart" });
+    await chart.focus();
+    await expect(admin.getByRole("status").getByText(/₹[\d,]+, \d+ orders?$/)).toBeAttached();
+    await chart.press("Home");
+    await expect(admin.getByRole("status").getByText(/: ₹0, 0 orders$/)).toBeAttached();
+    await admin.getByText("Show the numbers as a table").click();
+    await expect(admin.getByRole("row")).toHaveCount(8);
+    await expect(
+      admin.getByRole("region", { name: "Best sellers" }).getByRole("link", { name: product }),
+    ).toBeVisible();
+    await expectAccessible(admin);
+    await admin.setViewportSize({ width: 320, height: 720 });
+    await expectNoSidewaysScroll(admin);
     await admin.context().close();
   });
 

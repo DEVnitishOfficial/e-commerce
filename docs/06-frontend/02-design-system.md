@@ -108,6 +108,14 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 - **Less motion:** use the `scroll-smooth` class, never `behavior: "smooth"` in code. The class is switched off when the device asks for less motion, and the code version is not.
 - **Keyboard:** everything in the row can be reached.
 
+## Charts
+
+- First ask whether one number is enough. A chart is only for how something changes.
+- One measure in one chart, in `indigo`. Lines behind it are thin and `line`. Numbers and dates wear `ink-soft`, never the colour of the bars.
+- Bars start at 0. Otherwise a small difference looks large.
+- Pointing at a bar or the arrow keys show its numbers, and the same numbers are in a table below. Nothing can be read only by pointing.
+- "More" and "less" are written beside the arrow, not only coloured.
+
 ## Components
 
 | Component | Notes |
@@ -143,6 +151,8 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `AccountMenu` | In the header: "Log in" for visitors, a panel for customers |
 | `AccountFrame` | Every account page: name, links and log out beside the content. Sends visitors to log in |
 | `AdminFrame` | Every admin page. Customers read that it is for staff |
+| `ShopDashboard` | The first admin page. What is waiting is `marigold-wash`, as in the lists; a number of 0 stays white |
+| `SalesChart` | One bar for each day or week, made from the rules for charts |
 | `AdminNav` | The parts of the shop admin, above every admin page |
 | `AdminSearch`, `GroupLinks`, `AdminResults` | Every admin list is made of these: a search, groups with their numbers, and rows with pages. All choices are kept in the address |
 | `ProductFields` | A long form in white blocks. The bar with the save button stays at the bottom of the screen and also shows the problem with the whole form, because the top is out of sight |

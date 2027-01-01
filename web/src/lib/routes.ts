@@ -63,6 +63,8 @@ export const routes = {
   wishlist: (page = 1) => listPath("/account/wishlist", {}, page),
   order: (id: string) => `/account/orders/${id}`,
   returnItems: (orderId: string) => `/account/orders/${orderId}/return`,
+  /** "days" is one of the times in features/admin/dashboard.ts. */
+  adminDashboard: (days = 30) => listPath("/admin", { days: days === 30 ? "" : String(days) }, 1),
   /** "show" is one of the groups in features/admin/shop-order.ts. */
   adminOrders: ({ show = "all", search = "", page = 1 } = {}) =>
     listPath("/admin/orders", { show: show === "all" ? "" : show, search }, page),
