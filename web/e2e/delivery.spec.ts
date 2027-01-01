@@ -1,6 +1,18 @@
-import { expect, test } from "@playwright/test";
-import { fillSignUp, heading, logIn, newEmail, saveAddress } from "./helpers.ts";
+import { readFile } from "node:fs/promises";
+import { expect, test, type Page } from "@playwright/test";
+import { expectAccessible, fillSignUp, heading, logIn, newEmail, saveAddress } from "./helpers.ts";
 import { ADMIN } from "./settings.ts";
+
+/** Saves the invoice and looks at the file. */
+async function expectInvoice(page: Page) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Download invoice" }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^INV-\d{4}-\d{5}\.pdf$/);
+  const file = await readFile(await download.path());
+  expect(file.subarray(0, 5).toString()).toBe("%PDF-");
+}
 
 test("the shop delivers an order and the customer reviews it", async ({ page, browser }) => {
   const product = "Round gold-frame sunglasses";
@@ -30,7 +42,23 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
     await admin.getByRole("link", { name: `Order ${order}` }).click();
     await admin.getByRole("button", { name: "Confirm order" }).click();
     // The first press opens the form on this page, the second one sends it.
-    await admin.getByLabel("Courier", { exact: true }).fill("Delhivery");
+    const courier = admin.getByLabel("Courier", { exact: true });
+    const choices = admin.getByRole("listbox", { name: "Usual couriers" }).getByRole("option");
+    await courier.click();
+    await expect(choices).toHaveCount(6);
+    await expectAccessible(admin);
+    await courier.press("Escape");
+    await expect(choices).toHaveCount(0);
+    await courier.fill("de");
+    await expect(choices).toHaveText(["Delhivery"]);
+    await courier.press("ArrowDown");
+    await courier.press("Enter");
+    await expect(courier).toHaveValue("Delhivery");
+    await courier.click();
+    await choices.filter({ hasText: "Blue Dart" }).click();
+    await expect(courier).toHaveValue("Blue Dart");
+    await expect(choices).toHaveCount(0);
+    await expectInvoice(admin);
     await admin.getByLabel("Tracking number").fill("DL-12345");
     await admin.getByLabel("Expected delivery").fill("2099-01-05");
     await admin.getByRole("button", { name: "Mark as sent" }).click();
@@ -46,6 +74,7 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
     await page.goto("/account/orders");
     await page.getByRole("link", { name: `Order ${order}` }).click();
     await expect(page.getByText("Paid in cash on delivery")).toBeVisible();
+    await expectInvoice(page);
     await page.getByRole("link", { name: /^Rate and review/ }).click();
     await page.getByRole("button", { name: "Write a review" }).click();
     await page.getByRole("radio", { name: /^5 star/ }).click();

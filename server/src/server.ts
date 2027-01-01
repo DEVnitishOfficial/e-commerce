@@ -5,6 +5,7 @@ import connectDb from "./config/db.ts";
 import app from "./index.ts";
 import errorMessage from "./utils/errorMessage.ts";
 import { checkDuePayments } from "./services/payment.service.ts";
+import { issueMissingInvoices } from "./services/invoice.service.ts";
 import { checkDueRefunds } from "./services/refund.service.ts";
 
 const PAYMENT_CHECK_MS = 60 * 1000;
@@ -23,6 +24,8 @@ const server = app.listen(env.PORT, () => {
   console.log(`Server is listening on http://localhost:${(server.address() as AddressInfo).port}`);
 });
 server.on("error", fail);
+
+issueMissingInvoices().catch((error) => console.error("Some invoices are missing:", errorMessage(error)));
 
 // The next round starts only after this one, so rounds never overlap.
 const checkPayments = async () => {

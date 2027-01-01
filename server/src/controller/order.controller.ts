@@ -3,9 +3,12 @@ import {
   cancelOwnOrder,
   createOrder,
   findOrderById,
+  findVisibleOrder,
   previewCheckout,
   userOrderHistory,
 } from "../services/order.service.ts";
+import createInvoicePdf from "../services/invoicePdf.ts";
+import AppError from "../utils/AppError.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import type { ApiRequest, WithId } from "../utils/types.ts";
@@ -24,6 +27,14 @@ const findOrder = asyncHandler(async (req: ApiRequest<WithId>, res) => {
   sendSuccess(res, { message: "Order fetched", data: await findOrderById(currentUser(req), req.params.id) });
 });
 
+const downloadInvoice = asyncHandler(async (req: ApiRequest<WithId>, res) => {
+  const order = await findVisibleOrder(currentUser(req), req.params.id);
+  const { invoice } = order;
+  if (!invoice) throw new AppError(409, "There is an invoice once the shop has confirmed the order");
+  const file = await createInvoicePdf(order, invoice);
+  res.attachment(`${invoice.number}.pdf`).set("Cache-Control", "private, no-store").send(file);
+});
+
 const orderHistory = asyncHandler(async (req: ApiRequest<unknown, unknown, OrderHistoryQuery>, res) => {
   const orders = await userOrderHistory(currentUser(req)._id, req.query);
   sendSuccess(res, { message: "Order history fetched", data: orders });
@@ -34,4 +45,4 @@ const cancelCustomerOrder = asyncHandler(async (req: ApiRequest<WithId, OwnCance
   sendSuccess(res, { message: "Order cancelled", data: order });
 });
 
-export { checkoutPreview, creatingOrder, findOrder, orderHistory, cancelCustomerOrder };
+export { checkoutPreview, creatingOrder, downloadInvoice, findOrder, orderHistory, cancelCustomerOrder };

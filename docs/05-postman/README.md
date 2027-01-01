@@ -1,6 +1,6 @@
 # Postman collection
 
-252 requests that cover all 85 API routes. Each request checks its own result, so a run shows what works and what does not.
+254 requests that cover all 86 API routes. Each request checks its own result, so a run shows what works and what does not.
 
 | File | Purpose |
 | --- | --- |

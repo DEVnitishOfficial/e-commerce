@@ -20,6 +20,12 @@ describe("startup", () => {
     assert.match(stderr, /MONGO_URI/);
   });
 
+  it("needs the shop's address on a live server, for the invoices", () => {
+    const { status, stderr } = run("../src/server.ts", { NODE_ENV: "production", SHOP_ADDRESS: "" });
+    assert.equal(status, 1);
+    assert.match(stderr, /SHOP_ADDRESS: is needed on a live server/);
+  });
+
   it("does not start when a unique index cannot be created", async () => {
     const connection = await mongoose.createConnection(TEST_ENV.MONGO_URI).asPromise();
     try {

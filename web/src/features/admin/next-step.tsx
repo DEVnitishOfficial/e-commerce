@@ -1,12 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useId, useState, type ComponentProps } from "react";
-import { useForm } from "react-hook-form";
+import { useState, type ComponentProps } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
+import { SuggestField } from "@/components/ui/suggest-field";
 import { showApiError } from "@/features/account/form-errors";
 import { errorMessage } from "@/lib/api/client";
 import type { ShopOrder } from "@/lib/api/types";
@@ -34,14 +35,14 @@ export function NextStep({ order, run }: StepProps) {
       return (
         <SimpleStep run={run} action="confirmed" label="Confirm order">
           Check that you have the items and that the address is complete. The customer then sees
-          that you are packing the order.
+          that you are packing the order, and the invoice is made.
         </SimpleStep>
       );
     case "SHIPPED":
       return (
         <ShipmentForm send={(body) => run({ name: "ship", body })}>
-          Pack the items, give the parcel to the courier, and enter the details here. The customer
-          sees them and can follow the parcel.
+          Pack the items with the printed invoice, give the parcel to the courier, and enter the
+          details here. The customer sees them and can follow the parcel.
         </ShipmentForm>
       );
     case "OUT_FOR_DELIVERY":
@@ -117,19 +118,17 @@ function DeliveredStep({ order, run }: StepProps) {
 const couriers = ["Blue Dart", "Delhivery", "DTDC", "Ekart", "India Post", "XpressBees"];
 
 /** Any name can be typed. The usual ones are offered. */
-export function CourierField(props: Omit<ComponentProps<typeof Field>, "label">) {
-  const listId = useId();
-  return (
-    <div>
-      <Field label="Courier" required list={listId} autoComplete="off" {...props} />
-      <datalist id={listId}>
-        {couriers.map((name) => (
-          <option key={name} value={name} />
-        ))}
-      </datalist>
-    </div>
-  );
-}
+export const CourierField = (
+  props: Omit<ComponentProps<typeof SuggestField>, "label" | "suggestions" | "listLabel">,
+) => (
+  <SuggestField
+    label="Courier"
+    required
+    suggestions={couriers}
+    listLabel="Usual couriers"
+    {...props}
+  />
+);
 
 type ShipmentFormProps = { send: (shipment: Shipment) => Promise<unknown>; children: string };
 
@@ -154,7 +153,11 @@ export function ShipmentForm({ send, children }: ShipmentFormProps) {
       <p className="max-w-prose">{children}</p>
       <FormAlert>{errors.root?.message}</FormAlert>
       <div className="grid gap-5 sm:grid-cols-2">
-        <CourierField error={errors.courier?.message} {...form.register("courier")} />
+        <Controller
+          name="courier"
+          control={form.control}
+          render={({ field }) => <CourierField {...field} error={errors.courier?.message} />}
+        />
         <Field
           label="Tracking number"
           required

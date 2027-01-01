@@ -11,6 +11,9 @@ const TEST_ENV = {
   RAZORPAY_SECRET: "",
   RAZORPAY_WEBHOOK_SECRET: "",
   WEBSITE_KEY: "",
+  SHOP_NAME: "Taana",
+  SHOP_ADDRESS: "21 Weavers Lane, Jaipur 302001",
+  SHOP_EMAIL: "",
 };
 
 // Starts the API on a free port with its own database, which stop() deletes.
@@ -42,7 +45,9 @@ const startApi = async (overrides) => {
       body: typeof body === "string" ? body : body && JSON.stringify(body),
       signal: AbortSignal.timeout(5000),
     });
-    return { status: response.status, headers: response.headers, body: await response.json() };
+    const isFile = response.headers.get("content-type") === "application/pdf";
+    const answer = isFile ? Buffer.from(await response.arrayBuffer()) : await response.json();
+    return { status: response.status, headers: response.headers, body: answer };
   };
 
   return { api, stop };

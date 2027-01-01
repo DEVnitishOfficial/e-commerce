@@ -17,6 +17,7 @@ import type { Order } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { CancelOrder } from "./cancel-order";
+import { InvoiceButton } from "./invoice-button";
 import { Section, Shipment } from "./order-parts";
 import { paymentText } from "./payment-text";
 import { cannotCancelText, progressText, statusBadge, timeline } from "./progress";
@@ -172,7 +173,8 @@ function Details({ order }: { order: Order }) {
         </Section>
         <Section id="payment" title="Payment" className="max-md:border-t max-md:border-line">
           <TotalLines totals={order} />
-          <p className="mt-3 text-ink-soft">{paymentText(order)}</p>
+          <p className="mt-3 mb-4 text-ink-soft">{paymentText(order)}</p>
+          <InvoiceButton order={order} />
         </Section>
       </div>
     </>

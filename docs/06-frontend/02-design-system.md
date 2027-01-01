@@ -80,7 +80,7 @@ Use a heading (`h1` to `h3`) only for a real section of the page, one level belo
 
 ## Signature
 
-- **Selvedge:** the finished edge of cloth, with a marigold thread. It marks the top of the page and of the footer, and nowhere else.
+- **Selvedge:** the finished edge of cloth, with a marigold thread. It marks the top of the page, of the footer and of the invoice, and nowhere else.
 - **Stitched underline** (`link-stitch`): for links that stand alone. It becomes solid on hover.
 - **Order timeline** (`stitch-down`): the steps of a delivery are sewn together. The marigold thread ends where the parcel is.
 
@@ -115,6 +115,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `Button` | `primary`, `secondary`, `quiet`, `danger`, and `accent` for indigo backgrounds. `loading` also blocks a second click |
 | `Field` | Label, hint and error are connected for screen readers. Optional fields say so |
 | `SelectField` | A choice from a fixed list, with the same label, hint and error as `Field` |
+| `SuggestField` | A `Field` that offers the usual answers, such as couriers, and still takes any other text. The list is ours, so it looks the same in every browser. Never use the browser's own `datalist` |
 | `TextAreaField` | Longer text, with the same label, hint and error as `Field` |
 | `PasswordField` | A `Field` with Show and Hide |
 | `FormAlert` | A problem with the whole form, above the first field. Problems with one field go beside that field |
@@ -161,6 +162,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `PaymentDue` | The button for an order that is not paid yet. After a payment that we could not confirm it says "Check my payment", so nobody pays twice |
 | `UpdateFailed` | Above something that is still on the screen but may be out of date, with "Try again" |
 | `ItemLine` | An item that cannot be changed any more, at checkout and in an order |
+| `InvoiceButton` | Saves the invoice. Not there until the shop has confirmed the order |
 | `Timeline` | The steps of a delivery or a return, done and still ahead, with times. "Not yet" is read out for steps ahead |
 | `AddressForm`, `AddressText` | Used at checkout and in "My addresses" |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |

@@ -53,6 +53,20 @@ const cancellationSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const invoiceSchema = new mongoose.Schema(
+  {
+    // Such as "INV-2627-00001".
+    number: text,
+    issuedAt: { type: Date, required: true },
+    // As it was on that day.
+    seller: {
+      type: new mongoose.Schema({ name: text, address: String, email: String }, { _id: false }),
+      required: true,
+    },
+  },
+  { _id: false }
+);
+
 // An order is a record of what was agreed. Everything shown on it is copied here,
 // so later changes to a product or an address never change an old order.
 const orderSchema = new mongoose.Schema(
@@ -90,6 +104,8 @@ const orderSchema = new mongoose.Schema(
     payment: paymentSchema,
     status: { type: String, enum: ORDER_STATUSES, required: true },
     statusHistory: [statusEntrySchema],
+    // From the moment the shop confirms the order. It stays when the order is cancelled later.
+    invoice: invoiceSchema,
     shipment: shipmentSchema,
     deliveredAt: Date,
     cancellation: cancellationSchema,
@@ -102,8 +118,8 @@ orderSchema.index(
   { user: 1, requestKey: 1 },
   { unique: true, partialFilterExpression: { requestKey: { $type: "string" } } }
 );
-// One payment can never pay for two orders.
-for (const field of ["payment.gatewayOrderId", "payment.paymentId"]) {
+// One payment can never pay for two orders, and two orders never share an invoice.
+for (const field of ["payment.gatewayOrderId", "payment.paymentId", "invoice.number"]) {
   orderSchema.index({ [field]: 1 }, { unique: true, partialFilterExpression: { [field]: { $type: "string" } } });
 }
 orderSchema.index({ "payment.checkAt": 1 }, { partialFilterExpression: { "payment.checkAt": { $type: "date" } } });

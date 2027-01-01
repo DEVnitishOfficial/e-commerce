@@ -104,7 +104,22 @@ The courier may already have the parcel. If the return were cancelled then, the 
 
 </details>
 
-### Q11. How does the admin know what to do with a return?
+### Q11. The admin only marked the items as received. Who sent the refund?
+
+<details><summary>Answer</summary>
+
+The server, because the order was paid online. Receiving the items is the decision to refund, so nobody has to press a second button or open the Razorpay dashboard.
+
+1. `receiveReturn` in `server/src/services/return.service.ts` sets the status to `RECEIVED` and `refund.checkAt` to now.
+2. Every minute, `server/src/server.ts` calls `checkDueRefunds` in `server/src/services/refund.service.ts`. It finds returns whose `checkAt` has passed.
+3. `sendRefund` in the same file asks Razorpay to send the amount back. Razorpay knows from the payment which card or UPI ID that is.
+4. Razorpay answers `pending` or `processed`. When it is pending, we ask again after five minutes, or earlier when its webhook calls us. When it is processed, the return becomes `COMPLETED` and keeps Razorpay's refund id.
+
+Why not directly in step 1? If Razorpay did not answer then, the admin would see an error although the items are there, and somebody would have to remember the refund. This way the plan is saved first, and the server tries until it has worked.
+
+</details>
+
+### Q12. How does the admin know what to do with a return?
 
 <details><summary>Answer</summary>
 

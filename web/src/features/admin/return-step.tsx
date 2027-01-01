@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field } from "@/components/ui/field";
@@ -75,7 +75,11 @@ function PickupForm({ run, label, children, onSaved }: PickupFormProps) {
       <p className="max-w-prose">{children}</p>
       <FormAlert>{errors.root?.message}</FormAlert>
       <div className="grid gap-5 sm:grid-cols-2">
-        <CourierField error={errors.courier?.message} {...form.register("courier")} />
+        <Controller
+          name="courier"
+          control={form.control}
+          render={({ field }) => <CourierField {...field} error={errors.courier?.message} />}
+        />
         <Field
           label="Day of the pickup"
           type="date"

@@ -349,6 +349,11 @@ export type Order = {
     paidAt: string | null;
     refundedAt: string | null;
   } | null;
+  /** Null until the shop confirms the order. */
+  invoice: {
+    number: string;
+    issuedAt: string;
+  } | null;
   shipment: {
     courier: string;
     trackingNumber: string;
@@ -443,6 +448,11 @@ export type ShopOrder = {
     method: string | null;
     paidAt: string | null;
     refundedAt: string | null;
+  } | null;
+  /** Null until the shop confirms the order. */
+  invoice: {
+    number: string;
+    issuedAt: string;
   } | null;
   shipment: {
     courier: string;

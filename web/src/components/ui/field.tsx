@@ -1,7 +1,7 @@
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
-type FrameProps = {
+export type FrameProps = {
   label: string;
   /** Help shown under the input, before anything goes wrong. */
   hint?: string;
@@ -16,11 +16,11 @@ type FieldProps = Omit<ComponentProps<"input">, "id"> &
     trailing?: ReactNode;
   };
 
-const control =
+export const control =
   "h-12 w-full rounded-sm border border-line-strong bg-white px-3.5 transition-colors hover:border-ink disabled:bg-mist disabled:text-ink-soft aria-invalid:border-2 aria-invalid:border-madder";
 
 /** The label, hint and error around a control, connected for screen readers. */
-function useFrame({ label, hint, error, className, required }: FrameProps) {
+export function useFrame({ label, hint, error, className, required }: FrameProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
