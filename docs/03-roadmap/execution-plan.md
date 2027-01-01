@@ -376,14 +376,14 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | Method | Path | Access | Notes |
 | --- | --- | --- | --- |
 | POST | `/api/cart/preview` | Everyone | Prices a list of products, sizes and quantities like a bag. Nothing is saved |
-| POST | `/api/cart/join` | Customer | Joins such a list with the customer's own bag. Sending it again changes nothing |
+| POST | `/api/cart/join` | Customer | Joins such a list with the customer's own bag. Each item has a key and joins only once |
 
 - The browser keeps only what was chosen: product, size, quantity, and the price that was seen. Every price and all stock come from the API.
 - Adding, changing, removing and undo work the same with and without an account. Other tabs follow.
 - After logging in or signing up, the list joins the customer's own bag. When both have the same product and size, the larger quantity counts.
 - Sold-out items join as well and are marked in the bag. Products that do not exist any more are left out.
 - One bag holds 50 different items and 10 of each. What does not fit any more is left out.
-- When joining fails, the browser keeps the list, and the bag page offers "Try again".
+- When joining fails, the browser keeps the list. The bag page and the checkout offer "Try again" or "Leave them out", and nothing can be ordered before that.
 - The login is needed for the checkout, coupons and the wishlist.
 - Not included: reminders about a forgotten bag (they need an email provider and the visitor's permission).
 

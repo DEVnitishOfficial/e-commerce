@@ -10,6 +10,8 @@ export type VisitorItem = {
   productId: string;
   size: string;
   quantity: number;
+  /** New for each choice. The API joins every choice only once with a customer's bag. */
+  key?: string;
   /** What one cost when it was chosen, so the bag can say when that changed. */
   seenPrice?: number;
 };
@@ -39,9 +41,12 @@ const isWhole = (value: unknown, from: number, to: number) =>
 // Anyone can change what is in the browser's storage. One damaged item must not block the whole bag.
 const isItem = (value: unknown): value is VisitorItem => {
   if (typeof value !== "object" || value === null) return false;
-  const { productId, size, quantity, seenPrice } = value as Record<string, unknown>;
+  const { productId, size, quantity, seenPrice, key } = value as Record<string, unknown>;
   return (
-    /^[0-9a-f]{24}$/.test(String(productId)) &&
+    typeof productId === "string" &&
+    /^[0-9a-f]{24}$/.test(productId) &&
+    typeof key === "string" &&
+    /^[0-9a-f]{32}$/.test(key) &&
     typeof size === "string" &&
     size.trim().length > 0 &&
     size.length <= 20 &&
@@ -88,8 +93,8 @@ export const setInList =
 
 /** What is left after "sent" joined the customer's bag. Something may have been added in the meantime. */
 export const withoutSent = (sent: VisitorItem[]): ListChange => {
-  const gone = new Map(sent.map((item) => [visitorItemId(item), item.quantity]));
-  return (items) => items.filter((item) => gone.get(visitorItemId(item)) !== item.quantity);
+  const gone = new Set(sent.map(({ key }) => key));
+  return (items) => items.filter(({ key }) => !gone.has(key));
 };
 
 /** Why an item cannot be chosen like this. "inBag" is how many were there before adding more. */

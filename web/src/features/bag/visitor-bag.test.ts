@@ -22,6 +22,8 @@ const item = (change: Partial<VisitorItem> = {}): VisitorItem => ({
   ...change,
 });
 
+const stored = (change: Partial<VisitorItem> = {}) => item({ key: "1".repeat(32), ...change });
+
 test("adds to the same size, and keeps other sizes apart", () => {
   const list = [item({ quantity: 2, seenPrice: 500 }), item({ size: "L" })];
   assert.deepEqual(addToList(item())(list), [item({ quantity: 3 }), item({ size: "L" })]);
@@ -36,10 +38,10 @@ test("changes and removes one item", () => {
   assert.deepEqual(setInList("gone", 2)(list), list);
 });
 
-test("after joining, only what was added in the meantime stays", () => {
-  const sent = [item(), item({ productId: SHOES })];
-  const now = [item({ quantity: 2 }), item({ productId: SHOES }), item({ size: "L" })];
-  assert.deepEqual(withoutSent(sent)(now), [item({ quantity: 2 }), item({ size: "L" })]);
+test("after joining, only what was chosen in the meantime stays", () => {
+  const shoes = stored({ productId: SHOES });
+  const now = [stored({ key: "2".repeat(32) }), shoes, stored({ size: "L", key: "3".repeat(32) })];
+  assert.deepEqual(withoutSent([stored(), shoes])(now), [now[0], now[2]]);
 });
 
 test("reads only whole items from storage, and each of them once", () => {
@@ -47,17 +49,20 @@ test("reads only whole items from storage, and each of them once", () => {
   const bad = [
     null,
     "x",
-    { ...item(), productId: "x" },
-    { ...item(), size: " " },
-    { ...item(), size: 7 },
-    { ...item(), quantity: 0 },
-    { ...item(), quantity: 11 },
-    { ...item(), quantity: "2" },
-    { ...item(), seenPrice: -1 },
+    item(),
+    { ...stored(), key: "x" },
+    { ...stored(), productId: "x" },
+    { ...stored(), productId: [SHIRT] },
+    { ...stored(), size: " " },
+    { ...stored(), size: 7 },
+    { ...stored(), quantity: 0 },
+    { ...stored(), quantity: 11 },
+    { ...stored(), quantity: "2" },
+    { ...stored(), seenPrice: -1 },
   ];
-  const text = JSON.stringify([...bad, item(), item({ quantity: 3 })]);
-  assert.deepEqual(parseItems(text), [item({ quantity: 3 })]);
-  const many = Array.from({ length: 60 }, (_, index) => item({ size: `S${index}` }));
+  const text = JSON.stringify([...bad, stored(), stored({ quantity: 3 })]);
+  assert.deepEqual(parseItems(text), [stored({ quantity: 3 })]);
+  const many = Array.from({ length: 60 }, (_, index) => stored({ size: `S${index}` }));
   assert.equal(parseItems(JSON.stringify(many)).length, 50);
 });
 
@@ -96,11 +101,11 @@ test("keeps the list in storage, follows other tabs, and works without storage",
       removeItem: (key: string) => access(() => saved.delete(key)),
     },
   });
-  changeVisitorItems(addToList(item()));
-  assert.deepEqual(parseItems(saved.get("visitor-bag") ?? null), [item()]);
+  changeVisitorItems(() => [stored()]);
+  assert.deepEqual(parseItems(saved.get("visitor-bag") ?? null), [stored()]);
   assert.equal(visitorItems(), visitorItems(), "the same object while nothing changes");
 
-  saved.set("visitor-bag", JSON.stringify([item({ quantity: 5 })]));
+  saved.set("visitor-bag", JSON.stringify([stored({ quantity: 5 })]));
   assert.equal(visitorItems()[0]?.quantity, 5);
   changeVisitorItems(() => []);
   assert.equal(saved.size, 0);

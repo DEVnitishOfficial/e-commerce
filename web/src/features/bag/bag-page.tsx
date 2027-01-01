@@ -11,6 +11,7 @@ import { errorMessage } from "@/lib/api/client";
 import type { Bag, BagItem } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { BagItemRow } from "./bag-item";
+import { FailedJoin } from "./failed-join";
 import { Summary, SummaryBar } from "./summary";
 import { useAddItem, useBag, useChangeItem, useFailedJoin } from "./use-bag";
 
@@ -60,29 +61,11 @@ type Removed = {
   problem?: string;
 };
 
-/** When the items from before the login could not join this bag. They are still in the browser. */
-function FailedJoin() {
-  const { hasFailed, tryAgain } = useFailedJoin();
-  return (
-    <div role="alert">
-      {hasFailed && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 rounded-md bg-marigold-wash py-1.5 pr-2 pl-4">
-          <p className="min-w-60 flex-1 py-2 type-small font-medium">
-            We could not add the items you chose before you logged in. They are safe.
-          </p>
-          <Button variant="quiet" className="px-3 enabled:hover:bg-white/60" onClick={tryAgain}>
-            Try again
-          </Button>
-        </div>
-      )}
-    </div>
-  );
-}
-
 type LoadedBagProps = { bag: Bag; isVisitor: boolean; className: string };
 
 function LoadedBag({ bag, isVisitor, className }: LoadedBagProps) {
   const change = useChangeItem();
+  const { hasFailed: isIncomplete } = useFailedJoin();
   const add = useAddItem();
   const { saved, isKnown, changeQuietly: changeWishlist } = useWishlist();
   const [problems, setProblems] = useState<Record<string, string>>({});
@@ -210,7 +193,18 @@ function LoadedBag({ bag, isVisitor, className }: LoadedBagProps) {
     );
   }
 
-  const checkout = <Checkout canCheckout={bag.canCheckout} isVisitor={isVisitor} />;
+  const checkout = (
+    <Checkout
+      isVisitor={isVisitor}
+      problem={
+        isIncomplete
+          ? "Add the items from before your login, or leave them out first."
+          : bag.canCheckout
+            ? undefined
+            : "Change or remove the marked items first."
+      }
+    />
+  );
   const place = removed && Math.min(removed.index, bag.items.length);
   return (
     <>
@@ -292,10 +286,11 @@ function RemovedRow({ item, wasMoved, problem, loading, onUndo }: RemovedRowProp
   );
 }
 
-type CheckoutProps = { canCheckout: boolean; isVisitor: boolean };
+/** "problem" is what has to be done first. */
+type CheckoutProps = { isVisitor: boolean; problem: string | undefined };
 
-const Checkout = ({ canCheckout, isVisitor }: CheckoutProps) =>
-  canCheckout ? (
+const Checkout = ({ isVisitor, problem }: CheckoutProps) =>
+  problem === undefined ? (
     <Button asChild size="lg" className="w-full">
       <Link href={isVisitor ? routes.login(routes.checkout, "bag") : routes.checkout}>
         Go to checkout
@@ -303,9 +298,7 @@ const Checkout = ({ canCheckout, isVisitor }: CheckoutProps) =>
     </Button>
   ) : (
     <>
-      <p className="mb-3 type-small font-medium text-madder">
-        Change or remove the marked items first.
-      </p>
+      <p className="mb-3 type-small font-medium text-madder">{problem}</p>
       <Button size="lg" className="w-full" disabled>
         Go to checkout
       </Button>

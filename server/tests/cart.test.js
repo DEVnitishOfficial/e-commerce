@@ -167,6 +167,7 @@ describe("the bag of a visitor", () => {
     const customer = await newCustomer();
     return { ...customer, join: (items) => api("POST", "/api/cart/join", { token: customer.token, body: { items } }) };
   };
+  const newKey = () => (++count).toString(16).padStart(32, "0");
   const line = ({ size, quantity, previousPrice }) => [size, quantity, previousPrice];
 
   it("is priced without a login, and nothing is saved", async () => {
@@ -187,12 +188,13 @@ describe("the bag of a visitor", () => {
   });
 
   it("refuses lists that are damaged or too long", async () => {
-    const item = { productId: MISSING_ID, size: "M", quantity: 1 };
+    const item = { productId: MISSING_ID, size: "M", quantity: 1, key: newKey() };
     const customer = await join();
     for (const items of [undefined, "x", [{}], [{ ...item, quantity: 0 }], [{ ...item, productId: { $ne: 1 } }], Array(51).fill(item)]) {
       assert.equal((await preview(items)).status, 400, JSON.stringify(items)?.slice(0, 60));
       assert.equal((await customer.join(items)).status, 400);
     }
+    for (const key of [undefined, "x", 7]) assert.equal((await customer.join([{ ...item, key }])).status, 400);
     assert.equal((await api("POST", "/api/cart/join", { body: { items: [item] } })).status, 401);
   });
 
@@ -206,11 +208,22 @@ describe("the bag of a visitor", () => {
       { productId: product._id, size: "L", quantity: 2 },
       { productId: other._id, size: "M", quantity: 400, seenPrice: 650 },
       { productId: MISSING_ID, size: "M", quantity: 1 },
-    ];
+    ].map((item) => ({ ...item, key: newKey() }));
     const first = (await customer.join(items)).body.data;
     assert.deepEqual(first.items.map(line), [["M", 3, null], ["L", 2, null], ["M", 10, 650]]);
     assert.deepEqual((await customer.join(items)).body.data, first);
     assert.deepEqual(await customer.get(), first);
+  });
+
+  it("does not bring back what was removed after it had joined", async () => {
+    const customer = await join();
+    const item = { productId: (await newProduct())._id, size: "M", quantity: 2, key: newKey() };
+    await customer.join([item]);
+    await customer.clear();
+    const later = { ...item, size: "L", key: newKey() };
+    assert.deepEqual((await customer.join([item, later])).body.data.items.map(line), [["L", 2, null]]);
+    const chosenAgain = await customer.join([{ ...item, key: newKey() }]);
+    assert.deepEqual(chosenAgain.body.data.items.map(line), [["L", 2, null], ["M", 2, null]]);
   });
 
   it("keeps what is sold out, and never more than the bag can hold", async () => {
@@ -218,15 +231,15 @@ describe("the bag of a visitor", () => {
     const product = await newProduct();
     const sizes = Array.from({ length: 50 }, (_, index) => ({ name: `S${index}`, quantity: 1 }));
     const wide = await newProduct({ sizes });
-    const { items } = (await customer.join([{ productId: product._id, size: "XL", quantity: 1 }])).body.data;
+    const { items } = (await customer.join([{ productId: product._id, size: "XL", quantity: 1, key: newKey() }])).body.data;
     assert.equal(items[0].issue, "OUT_OF_STOCK");
-    const full = await customer.join(sizes.map(({ name }) => ({ productId: wide._id, size: name, quantity: 1 })));
+    const full = await customer.join(sizes.map(({ name }) => ({ productId: wide._id, size: name, quantity: 1, key: newKey() })));
     assert.equal(full.body.data.items.length, 50);
   });
 
   it("joins once when two tabs do it at the same time", async () => {
     const customer = await join();
-    const items = [{ productId: (await newProduct())._id, size: "M", quantity: 2 }];
+    const items = [{ productId: (await newProduct())._id, size: "M", quantity: 2, key: newKey() }];
     const answers = await Promise.all([customer.join(items), customer.join(items)]);
     assert.deepEqual(answers.map(({ status }) => status), [200, 200]);
     assert.deepEqual((await customer.get()).items.map(line), [["M", 2, null]]);

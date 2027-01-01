@@ -40,6 +40,8 @@ Three. The larger quantity counts.
 
 Adding them up to 5 looks natural, but it goes wrong when the answer of the API gets lost: the website sends the list again, and there are 8. With the larger number, sending it twice gives the same result as sending it once. This is called idempotent.
 
+One gap is left. The list joins, the answer gets lost, the customer orders everything, and then the list is sent again: the ordered shirts would be back in the bag. So each choice also has a random key. The customer's bag remembers the newest 200 keys that joined, in the same transaction, and ignores them the second time. A new choice gets a new key, so choosing the same shirt again works.
+
 It also fits what people mean. Somebody who finds a product again on another device usually wants the same thing, not more of it.
 
 </details>
@@ -48,7 +50,7 @@ It also fits what people mean. Somebody who finds a product again on another dev
 
 <details><summary>Answer</summary>
 
-Only after the API has answered that it joined. Until then the browser has the only copy. Without a connection, the website tries again, and then the bag page says that the items are safe and offers "Try again".
+Only after the API has answered that it joined. Until then the browser has the only copy. Without a connection, the website tries again, and then the bag page says that the items are safe and offers "Try again" or "Leave them out". The checkout stays closed until one of them is done. Otherwise the customer would order an incomplete bag without noticing.
 
 Only what was sent is deleted. If the customer added something in the meantime, it stays and joins next.
 
@@ -82,7 +84,17 @@ The rows need an id that stays the same. The API makes new ids each time it pric
 
 </details>
 
-### Q9. Two people share a computer. Can one see the bag of the other?
+### Q9. Two tabs add something at the same moment. What can go wrong?
+
+<details><summary>Answer</summary>
+
+Each tab reads the list, asks the API whether the change is fine, and then saves. If the other tab saved in between, a change that was fine for the old list can break a limit in the new one, or the other tab's product disappears.
+
+So after the answer, the tab checks that the list is still the one it asked about. If not, it starts again with the new list. Reading and saving happen without a pause between them.
+
+</details>
+
+### Q10. Two people share a computer. Can one see the bag of the other?
 
 <details><summary>Answer</summary>
 
@@ -92,7 +104,7 @@ A bag that was filled without an account does stay in the browser, and it joins 
 
 </details>
 
-### Q10. Anyone can call the route that prices a list. Can it be misused?
+### Q11. Anyone can call the route that prices a list. Can it be misused?
 
 <details><summary>Answer</summary>
 

@@ -4,7 +4,7 @@ import { getBagOffers, putCoupon, takeOffCoupon } from "../controller/coupon.con
 import authenticate from "../middleware/authenticate.ts";
 import { couponLimiter } from "../middleware/rateLimit.ts";
 import validate from "../middleware/validate.ts";
-import { addCartItemSchema, visitorBagSchema } from "../validation/cart.schema.ts";
+import { addCartItemSchema, joinBagSchema, visitorBagSchema } from "../validation/cart.schema.ts";
 import { applyCouponSchema } from "../validation/coupon.schema.ts";
 
 const router = Router();
@@ -13,7 +13,7 @@ router.post("/preview", validate({ body: visitorBagSchema }, previewVisitorBag))
 router.use(authenticate);
 
 router.get("/", findUserCarts);
-router.post("/join", validate({ body: visitorBagSchema }, joinCart));
+router.post("/join", validate({ body: joinBagSchema }, joinCart));
 router.put("/add", validate({ body: addCartItemSchema }, addCartItems));
 router.delete("/", emptyCart);
 router.get("/offers", getBagOffers);

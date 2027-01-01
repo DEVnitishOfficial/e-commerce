@@ -11,6 +11,7 @@ import { useUser, userKey } from "@/features/account/user";
 import { api, ApiError } from "@/lib/api/client";
 import { currentLogin, mayBeSignedIn, sessionApi } from "@/lib/api/session";
 import type { Bag, User } from "@/lib/api/types";
+import { randomKey } from "@/lib/random-key";
 import { applyChanges, type BagChange } from "./bag";
 import {
   addToList,
@@ -121,28 +122,35 @@ const saveAnswer = (queries: QueryClient, bag: Bag, { forLogin }: Queued<object>
 };
 
 /** Keeps a change only when the API says that the changed item can be bought like this. */
-async function changeVisitorBag(change: ListChange, id: string, inBag?: number): Promise<Bag> {
-  const wanted = change(visitorItems());
+async function changeVisitorBag(change: ListChange, id: string, isAdding = false): Promise<Bag> {
+  const before = visitorItems();
+  const wanted = change(before);
   const tooLong = problemWithLength(wanted);
   if (tooLong) throw new ApiError(409, tooLong);
   const bag = await priceVisitorBag(wanted);
+  // Another tab changed the list while we asked. The limits and the prices must fit the new one.
+  if (visitorItems() !== before) return changeVisitorBag(change, id, isAdding);
+
   const changed = bag.items.find(({ _id }) => _id === id);
-  const problem = changed && problemWith(changed, inBag);
+  const inBag = before.find((item) => visitorItemId(item) === id)?.quantity;
+  const problem = changed && problemWith(changed, isAdding ? inBag : undefined);
   if (problem) throw new ApiError(409, problem);
-  const seenPrice =
-    changed?.product.title === undefined ? undefined : changed.product.discountedPrice;
-  // Made again on the list of this moment, because another tab may have changed it while we asked.
-  changeVisitorItems((items) =>
-    change(items).map((item) => (visitorItemId(item) === id ? { ...item, seenPrice } : item)),
+  const isKnown = changed?.product.title !== undefined;
+  const seenPrice = isKnown ? changed.product.discountedPrice : undefined;
+  changeVisitorItems(() =>
+    wanted.map((item) =>
+      visitorItemId(item) === id ? { ...item, seenPrice, key: randomKey() } : item,
+    ),
   );
   return bag;
 }
 
-const addAsVisitor = ({ productId, size, quantity = 1 }: NewItem) => {
-  const id = visitorItemId({ productId, size });
-  const inBag = visitorItems().find((item) => visitorItemId(item) === id)?.quantity;
-  return changeVisitorBag(addToList({ productId, size, quantity }), id, inBag);
-};
+const addAsVisitor = ({ productId, size, quantity = 1 }: NewItem) =>
+  changeVisitorBag(
+    addToList({ productId, size, quantity }),
+    visitorItemId({ productId, size }),
+    true,
+  );
 
 export function useAddItem() {
   const queries = useQueryClient();
@@ -239,9 +247,10 @@ export function useJoinAfterLogin() {
   );
 }
 
-/** For the page that says so when joining did not work. */
+/** When joining did not work, the customer decides: once more, or without those items. */
 export function useFailedJoin() {
   const { hasFailed } = useJoinState();
   const tryAgain = useJoin();
-  return { hasFailed, tryAgain };
+  const leaveOut = () => changeVisitorItems(() => []);
+  return { hasFailed, tryAgain, leaveOut };
 }

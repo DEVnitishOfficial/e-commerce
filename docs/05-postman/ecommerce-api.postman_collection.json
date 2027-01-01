@@ -3674,7 +3674,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 1 }\n  ]\n}",
+                  "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 1, \"key\": \"{{bagKey}}\" }\n  ]\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -3749,7 +3749,10 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                   "const { data: result } = pm.response.json();",
-                  "pm.test(\"Priced like any other bag\", () => { pm.expect(result.totalPrice).to.eql(2000); pm.expect(result.totalDiscountedPrice).to.eql(1200); pm.expect(result.canCheckout).to.eql(true); });"
+                  "pm.test(\"Priced like any other bag\", () => { pm.expect(result.totalPrice).to.eql(2000); pm.expect(result.totalDiscountedPrice).to.eql(1200); pm.expect(result.canCheckout).to.eql(true); });",
+                  "// The browser gives each choice its own key. The next two requests send the same one.",
+                  "const digit = () => Math.floor(Math.random() * 16).toString(16);",
+                  "pm.collectionVariables.set(\"bagKey\", Array.from({ length: 32 }, digit).join(\"\"));"
                 ]
               }
             }
@@ -3815,7 +3818,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 5 }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 5, \"key\": \"{{bagKey}}\" }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3866,7 +3869,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 5 }\n  ]\n}",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 5, \"key\": \"{{bagKey}}\" }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

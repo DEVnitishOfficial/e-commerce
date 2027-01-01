@@ -87,9 +87,18 @@ test("a visitor's bag stays, and joins their own bag after logging in", async ({
     await expect(page.getByText("They are safe")).toBeVisible({ timeout: 15_000 });
     await expect(quantityOf(page, SUNGLASSES)).toHaveValue("1");
     await expect(quantityOf(page, JEANS)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Go to checkout" })).toBeDisabled();
     await expectAccessible(page);
+    // The checkout says it too. Otherwise the order would be incomplete.
+    await page.goto("/checkout");
+    await expect(page.getByText("They are safe").filter({ visible: true })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByRole("button", { name: "Place order" })).toHaveCount(0);
     await page.unroute("**/api/cart/join");
     await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByLabel("PIN code").filter({ visible: true })).toBeVisible();
+    await page.goto("/cart");
   });
 
   await test.step("both bags are one now, with nothing twice", async () => {

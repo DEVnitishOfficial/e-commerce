@@ -11,7 +11,7 @@ import {
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import type { ApiRequest, WithId } from "../utils/types.ts";
-import type { CartItemChange, NewCartItem, VisitorBag } from "../validation/cart.schema.ts";
+import type { CartItemChange, JoinBag, NewCartItem, VisitorBag } from "../validation/cart.schema.ts";
 
 // Every change returns the whole updated cart, so the website does not have to ask for it again.
 const findUserCarts = asyncHandler(async (req, res) => {
@@ -22,7 +22,7 @@ const previewVisitorBag = asyncHandler(async (req: ApiRequest<unknown, VisitorBa
   sendSuccess(res, { message: "Bag priced", data: await priceVisitorBag(req.body) });
 });
 
-const joinCart = asyncHandler(async (req: ApiRequest<unknown, VisitorBag>, res) => {
+const joinCart = asyncHandler(async (req: ApiRequest<unknown, JoinBag>, res) => {
   sendSuccess(res, { message: "Bags joined", data: await joinVisitorBag(currentUser(req)._id, req.body) });
 });
 
