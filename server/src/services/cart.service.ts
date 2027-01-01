@@ -5,6 +5,7 @@ import Product, { type Product as ProductFields } from "../models/product.model.
 import AppError from "../utils/AppError.ts";
 import type { DbSession, Id } from "../utils/types.ts";
 import type { CartItemChange, NewCartItem } from "../validation/cart.schema.ts";
+import { checkCoupon, listBagOffers, priceCoupon } from "./coupon.service.ts";
 
 const MAX_QUANTITY = 10;
 const MAX_ITEMS = 50;
@@ -84,13 +85,18 @@ const priceCart = async (cart: CartDocument, session: DbSession = null) => {
 
   const buyable = items.filter(isBuyable);
   const totalPrice = sum(buyable, "price");
-  const totalDiscountedPrice = sum(buyable, "discountedPrice");
+  const salePrice = sum(buyable, "discountedPrice");
+  const coupon = cart.couponCode ? await priceCoupon(cart.user, cart.couponCode, salePrice, session) : null;
   return {
     items,
     totalItems: sum(buyable, "quantity"),
     totalPrice,
-    totalDiscountedPrice,
-    discount: totalPrice - totalDiscountedPrice,
+    /** What the customer pays, after all discounts. */
+    totalDiscountedPrice: salePrice - (coupon?.discount ?? 0),
+    /** From reduced products only. The coupon comes on top. */
+    discount: totalPrice - salePrice,
+    /** The coupon in the bag. It can stop working, for example when the bag gets smaller. */
+    coupon,
     canCheckout: items.length > 0 && buyable.length === items.length,
   };
 };
@@ -152,10 +158,28 @@ const removeCartItem = (userId: Id, itemId: Id) =>
     findItem(cart, itemId).deleteOne();
   });
 
+// The price of the bag before its coupon.
+const salePriceOf = async (cart: CartDocument, session: DbSession = null) => {
+  const { totalPrice, discount } = await priceCart(cart, session);
+  return totalPrice - discount;
+};
+
+const applyCoupon = (userId: Id, code: string) =>
+  changeCart(userId, async (cart, session) => {
+    if (!cart.items.length) throw new AppError(409, "Put something in your bag first");
+    await checkCoupon(userId, code, await salePriceOf(cart, session), session);
+    cart.set({ couponCode: code });
+  });
+
+const removeCoupon = (userId: Id) => changeCart(userId, (cart) => cart.set({ couponCode: null }));
+
+const findBagOffers = async (userId: Id) => listBagOffers(userId, await salePriceOf(await loadCart(userId)));
+
 // Puts back what was ordered but never paid. What the customer has put in the bag since then stays as it is.
-const returnToCart = async (userId: Id, items: Order["items"], session: DbSession) => {
-  const cart = await Cart.findOne({ user: userId }).session(session);
+const returnToCart = async ({ user, items, coupon }: Pick<Order, "user" | "items" | "coupon">, session: DbSession) => {
+  const cart = await Cart.findOne({ user }).session(session);
   if (!cart) return;
+  if (coupon && !cart.couponCode) cart.set({ couponCode: coupon.code });
   for (const { product, size, quantity, unitDiscountedPrice: seenPrice } of items) {
     const isThere = cart.items.some((item) => item.product.equals(product) && item.size === size);
     if (!isThere && cart.items.length < MAX_ITEMS) cart.items.push({ product, size, quantity, seenPrice });
@@ -163,11 +187,13 @@ const returnToCart = async (userId: Id, items: Order["items"], session: DbSessio
   await cart.save({ session });
 };
 
-const clearCart = (userId: Id) => changeCart(userId, (cart) => cart.set({ items: [] }));
+const emptyCart = { items: [], couponCode: null };
+const clearCart = (userId: Id) => changeCart(userId, (cart) => cart.set(emptyCart));
 
 export type { BagIssue, BuyableItem };
 export {
   isBuyable,
+  emptyCart,
   createCart,
   loadCart,
   priceCart,
@@ -177,4 +203,7 @@ export {
   updateCartItem,
   removeCartItem,
   clearCart,
+  applyCoupon,
+  removeCoupon,
+  findBagOffers,
 };

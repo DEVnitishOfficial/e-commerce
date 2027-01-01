@@ -326,6 +326,37 @@ describe("orders that are not paid", () => {
   });
 });
 
+describe("online orders with a coupon", () => {
+  const withCoupon = async () => {
+    const customer = await newCustomer();
+    const product = await newProduct();
+    const code = `PAY${++count}XX`;
+    await mongoose.model("coupons").create({ code, kind: "AMOUNT", value: 100, minTotal: 500, startsOn: "2026-01-01" });
+    await customer.call("PUT", "/api/cart/add", { productId: product._id, size: "M", quantity: 1 });
+    await customer.call("PUT", "/api/cart/coupon", { code });
+    const body = { addressId: customer.addressId, paymentMethod: "ONLINE", expectedTotal: 500 };
+    const { status, body: answer } = await customer.call("POST", "/api/orders", body);
+    assert.equal(status, 201, JSON.stringify(answer));
+    const uses = async () => (await mongoose.model("coupons").findOne({ code })).usedCount;
+    return { ...customer, code, uses, order: answer.data };
+  };
+
+  it("asks Razorpay for the price after the coupon", async () => {
+    const { call, order } = await withCoupon();
+    const { checkout } = (await call("POST", `/api/payments/${order._id}`)).body.data;
+    assert.equal(gateway.orders.get(checkout.gatewayOrderId).amount, 50000);
+  });
+
+  it("gives the coupon and the items back when the order is not paid", async () => {
+    const { call, order, code, uses } = await withCoupon();
+    assert.equal(await uses(), 1);
+    await call("PUT", `/api/orders/${order._id}/cancel`, {});
+    assert.equal(await uses(), 0);
+    const bag = (await call("GET", "/api/cart")).body.data;
+    assert.deepEqual([bag.coupon.code, bag.coupon.discount, bag.totalDiscountedPrice], [code, 100, 500]);
+  });
+});
+
 describe("refunds", () => {
   const paidOrder = async () => {
     const buyer = await started();

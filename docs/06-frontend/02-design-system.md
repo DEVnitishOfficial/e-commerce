@@ -150,6 +150,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
 | `MoveToBag` | On the wishlist. Asks for the size in a small panel when there are several |
 | `BagItemRow` | One item: photo, notices, quantity, remove, move to the wishlist. The quantity is a normal select, because one choice is one request and phones show their own list |
+| `CouponCode`, `OfferText` | A code looks like a ticket: `marigold-wash` with a stitched edge. Beside it, what it gives and when. The text is made from the coupon's rules, so it is never wrong |
+| `CouponBox` | Above the totals, in the bag and at checkout. A button that names the best saving, or the coupon in use: green when it saves, marigold with the reason when it does not. The offers open like `BagPanel` |
+| `ProductOffers`, `HomeOffers` | At most three offers. Without any, the section is not there |
 | `Summary`, `SummaryBar` | The totals with the main action. On phones, the bar keeps the total and the button in reach |
 | `PaymentMethods` | The ways to pay, as a radio group. Each choice is a whole row that can be pressed |
 | `PaymentDue` | The button for an order that is not paid yet. After a payment that we could not confirm it says "Check my payment", so nobody pays twice |

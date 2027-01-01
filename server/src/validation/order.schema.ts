@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { startOfDayInIndia, todayInIndia } from "../utils/day.ts";
 import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "../utils/orderStatus.ts";
 import { ADDRESS_FIELDS } from "./address.schema.ts";
 import { objectId, paginationSchema } from "./common.ts";
@@ -38,11 +39,7 @@ const reason = z.string().trim().min(3, "must be at least 3 characters").max(300
 const cancelOwnOrderSchema = z.object({ reason: reason.optional() });
 const cancelByShopSchema = z.object({ reason });
 
-// The shop works in Indian time, so a day starts at midnight there and not in UTC.
-const INDIA_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
-const todayInIndia = () => new Date(Date.now() + INDIA_OFFSET_MS).toISOString().slice(0, 10);
-const startOfDayInIndia = (day: string) => new Date(Date.parse(`${day}T00:00:00Z`) - INDIA_OFFSET_MS);
 const day = z.iso.date("must be a date such as 2027-01-31");
 
 const shipOrderSchema = z.object({

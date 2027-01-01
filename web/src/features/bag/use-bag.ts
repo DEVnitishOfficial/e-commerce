@@ -47,7 +47,7 @@ export function useBag() {
 const currentKey = (queries: QueryClient) => bagKey(queries.getQueryData<User>(userKey)?._id);
 
 // Every answer is the whole bag. A bag that was asked for earlier must not replace it.
-const saveBag = (queries: QueryClient, bag: Bag) => {
+export const saveBag = (queries: QueryClient, bag: Bag) => {
   const queryKey = currentKey(queries);
   void queries.cancelQueries({ queryKey });
   queries.setQueryData(queryKey, bag);

@@ -3,6 +3,7 @@ import type { Request, RequestHandler } from "express";
 import { rateLimit, type Options } from "express-rate-limit";
 import env from "../config/env.ts";
 import AppError from "../utils/AppError.ts";
+import { currentUser } from "./authenticate.ts";
 
 const createLimiter = (options: Partial<Options>) =>
   rateLimit({
@@ -25,7 +26,14 @@ const apiLimiter: RequestHandler = (req, res, next) => (isWebsite(req) ? website
 // Counts only failed attempts, so normal logins never use up the limit.
 const authLimiter = createLimiter({ limit: env.AUTH_RATE_LIMIT_MAX, skipSuccessfulRequests: true });
 
+// Nobody may find secret codes by trying. Counted for each customer, and only when a code was refused.
+const couponLimiter = createLimiter({
+  limit: 30,
+  skipSuccessfulRequests: true,
+  keyGenerator: (req) => String(currentUser(req)._id),
+});
+
 // A broken page in one browser must not fill the log.
 const reportLimiter = createLimiter({ limit: 30 });
 
-export { apiLimiter, authLimiter, reportLimiter };
+export { apiLimiter, authLimiter, couponLimiter, reportLimiter };

@@ -13,6 +13,8 @@ const cartSchema = new mongoose.Schema(
         seenPrice: { type: Number },
       },
     ],
+    // Only the code. What it saves is calculated each time, like every other price.
+    couponCode: { type: String, default: null },
   },
   { timestamps: true }
 );

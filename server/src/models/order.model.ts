@@ -34,6 +34,9 @@ const paymentSchema = new mongoose.Schema(
   { _id: false }
 );
 
+// The code and what it saved, as agreed when ordering.
+const usedCouponSchema = new mongoose.Schema({ code: text, discount: amount }, { _id: false });
+
 const shipmentSchema = new mongoose.Schema(
   {
     courier: text,
@@ -75,9 +78,11 @@ const orderSchema = new mongoose.Schema(
     requestKey: String,
     shippingAddress: { type: new mongoose.Schema(addressFields, { _id: false }), required: true },
     totalItems: amount,
+    // totalPrice - discount - coupon.discount = totalDiscountedPrice, which is what the customer pays.
     totalPrice: amount,
     totalDiscountedPrice: amount,
     discount: amount,
+    coupon: usedCouponSchema,
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "PENDING" },
     payment: paymentSchema,

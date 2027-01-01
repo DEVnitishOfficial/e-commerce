@@ -13,6 +13,7 @@ import { useRequireLogin } from "@/features/account/use-require-login";
 import { useAddresses } from "@/features/addresses/use-addresses";
 import { ItemLine } from "@/features/bag/item-line";
 import { Summary, SummaryBar } from "@/features/bag/summary";
+import { CouponBox } from "@/features/coupons/coupon-box";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import type { Address, CheckoutPreview, PaymentMethod, User } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
@@ -238,7 +239,9 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
               </ul>
             </section>
           </div>
-          <Summary totals={preview}>{action}</Summary>
+          <Summary totals={preview} coupon={<CouponBox bag={preview} disabled={Boolean(sent)} />}>
+            {action}
+          </Summary>
         </div>
       </div>
       <SummaryBar total={preview.totalDiscountedPrice}>{action}</SummaryBar>

@@ -5,6 +5,13 @@ import type { createAddress } from "./services/address.service.ts";
 import type { BagIssue, findUserCart } from "./services/cart.service.ts";
 import type { getCategoryTree } from "./services/category.service.ts";
 import type {
+  CouponIssue,
+  CouponState,
+  getCoupon,
+  listBagOffers,
+  listOffers,
+} from "./services/coupon.service.ts";
+import type {
   countOrders,
   findOrderForShop,
   previewCheckout,
@@ -26,7 +33,7 @@ import type { toPage } from "./utils/page.ts";
 
 type Answer<Work extends (...args: never[]) => unknown> = Awaited<ReturnType<Work>>;
 
-export type { BagIssue, OrderStatus, PaymentMethod, PaymentStatus, Stars };
+export type { BagIssue, CouponIssue, CouponState, OrderStatus, PaymentMethod, PaymentStatus, Stars };
 
 /** One page of a list. Every list of the API has this shape. */
 export type Page<Item> = ReturnType<typeof toPage<Item>>;
@@ -48,6 +55,13 @@ export type ProductCounts = Answer<typeof countShopProducts>;
 
 export type Bag = Answer<typeof findUserCart>;
 export type BagItem = Bag["items"][number];
+
+/** What customers may know about a coupon. */
+export type Offer = Answer<typeof listOffers>[number];
+/** An offer with what it does for the bag of this customer. */
+export type BagOffer = Answer<typeof listBagOffers>[number];
+/** A coupon with what only the shop may see. */
+export type ShopCoupon = Answer<typeof getCoupon>;
 
 export type WishlistItem = Answer<typeof listWishlist>["content"][number];
 export type CheckoutPreview = Answer<typeof previewCheckout>;

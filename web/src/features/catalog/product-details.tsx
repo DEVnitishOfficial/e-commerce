@@ -5,6 +5,8 @@ import { HashTarget } from "@/components/ui/hash-target";
 import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getOffers } from "@/features/coupons/api";
+import { ProductOffers } from "@/features/coupons/offers";
 import { getReviews } from "@/features/reviews/api";
 import { Reviews, ReviewsSkeleton } from "@/features/reviews/reviews";
 import type { Product } from "@/lib/api/types";
@@ -21,7 +23,12 @@ import { productData } from "./structured-data";
 const layout = "panel grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10";
 
 export async function ProductDetails({ id }: { id: string }) {
-  const [product, categories] = await Promise.all([getProduct(id), getCategories()]);
+  const [product, categories, offers] = await Promise.all([
+    getProduct(id),
+    getCategories(),
+    // An extra. The product can be bought without it.
+    getOffers().catch(() => []),
+  ]);
   if (!product) notFound();
 
   const trail = findTrail(categories, product.category.path);
@@ -71,6 +78,7 @@ export async function ProductDetails({ id }: { id: string }) {
               />
             </div>
             <PurchaseControls />
+            <ProductOffers offers={offers} />
             <ul className="grid gap-4 border-y border-line py-5 sm:grid-cols-2">
               {promises.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex gap-3">

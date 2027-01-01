@@ -73,6 +73,9 @@ export const routes = {
   adminNewProduct: "/admin/products/new",
   adminCustomers: ({ search = "", page = 1 } = {}) =>
     listPath("/admin/customers", { search }, page),
+  adminCoupons: (page = 1) => listPath("/admin/coupons", {}, page),
+  adminCoupon: (id: string) => `/admin/coupons/${id}`,
+  adminNewCoupon: "/admin/coupons/new",
   /** "product" shows only the reviews of that product. */
   adminReviews: ({ product = "", page = 1 } = {}) => listPath("/admin/reviews", { product }, page),
 } as const;
