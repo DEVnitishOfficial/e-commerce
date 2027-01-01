@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import env from "./config/env.ts";
 import connectDb from "./config/db.ts";
 import app from "./index.js";
-import { checkDuePayments } from "./services/payment.service.js";
+import { checkDuePayments } from "./services/payment.service.ts";
 
 const PAYMENT_CHECK_MS = 60 * 1000;
 

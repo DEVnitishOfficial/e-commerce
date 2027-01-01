@@ -65,7 +65,7 @@ const Product = () => mongoose.model("products");
 beforeAll(async () => {
   useGateway();
   ({ api, stop } = await startApi(KEYS));
-  ({ checkDuePayments } = await import("../src/services/payment.service.js"));
+  ({ checkDuePayments } = await import("../src/services/payment.service.ts"));
 });
 beforeEach(() => Object.assign(gateway, { isDown: false, before: undefined, refundStatus: "processed", calls: [] }));
 afterAll(async () => {

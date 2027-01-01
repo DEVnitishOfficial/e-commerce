@@ -6,7 +6,7 @@ const Counter = mongoose.model("counters", counterSchema);
 
 // Counts up in one operation, so two requests never get the same number. It does not join a transaction:
 // every order would then wait for the one before it. An order that fails leaves a gap, which harms nobody.
-const nextNumber = async (name) => {
+const nextNumber = async (name: string) => {
   const { value } = await Counter.findOneAndUpdate(
     { _id: name },
     { $inc: { value: 1 } },

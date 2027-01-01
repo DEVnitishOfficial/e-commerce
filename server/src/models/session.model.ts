@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType } from "mongoose";
 
 // One document per logged-in device. Only hashes are stored, so a leaked database gives no usable tokens.
 const sessionSchema = new mongoose.Schema(
@@ -13,4 +13,8 @@ const sessionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+type Session = InferSchemaType<typeof sessionSchema>;
+type SessionDocument = HydratedDocument<Session>;
+
+export type { Session, SessionDocument };
 export default mongoose.model("sessions", sessionSchema);

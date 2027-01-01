@@ -1,6 +1,6 @@
 # Local setup
 
-Requires Node.js 22.18 or newer (tested on v26) and Docker Desktop. Run commands from the repo root in PowerShell.
+Requires Node.js 22.18, or 23.6 or newer (tested on v26) and Docker Desktop. Run commands from the repo root in PowerShell.
 
 ## First time
 

@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType } from "mongoose";
 
 const categorySchema = new mongoose.Schema(
   {
@@ -11,4 +11,8 @@ const categorySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+type Category = InferSchemaType<typeof categorySchema>;
+type CategoryDocument = HydratedDocument<Category>;
+
+export type { Category, CategoryDocument };
 export default mongoose.model("categories", categorySchema);

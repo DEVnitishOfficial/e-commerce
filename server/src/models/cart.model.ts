@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType } from "mongoose";
 
 // Customers always pay the product's current price, so the cart is never out of date.
 const cartSchema = new mongoose.Schema(
@@ -17,4 +17,8 @@ const cartSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+type Cart = InferSchemaType<typeof cartSchema>;
+type CartDocument = HydratedDocument<Cart>;
+
+export type { Cart, CartDocument };
 export default mongoose.model("cart", cartSchema);

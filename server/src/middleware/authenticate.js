@@ -1,5 +1,5 @@
 import { verifyToken } from "../config/jwtProvider.ts";
-import User from "../models/user.model.js";
+import User from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 

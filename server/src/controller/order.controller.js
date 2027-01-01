@@ -4,7 +4,7 @@ import {
   findOrderById,
   previewCheckout,
   userOrderHistory,
-} from "../services/orderService.js";
+} from "../services/order.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 

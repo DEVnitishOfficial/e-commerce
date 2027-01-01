@@ -1,9 +1,20 @@
-import mongoose from "mongoose";
+import mongoose, { type HydratedDocument, type InferSchemaType } from "mongoose";
 import { ORDER_STATUSES, PAYMENT_METHODS, PAYMENT_STATUSES } from "../utils/orderStatus.ts";
-import { addressFields } from "./address.model.js";
+import { addressFields } from "./address.model.ts";
 
-const text = { type: String, required: true };
-const amount = { type: Number, required: true, min: 0 };
+const text = { type: String, required: true } as const;
+const amount = { type: Number, required: true, min: 0 } as const;
+
+// "by" is the user who made the change, and is missing when nobody did. It is kept for the shop and not shown to
+// customers.
+const statusEntrySchema = new mongoose.Schema(
+  {
+    status: { type: String, enum: ORDER_STATUSES },
+    at: Date,
+    by: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
+  },
+  { _id: false }
+);
 
 // An order is a record of what was agreed. Everything shown on it is copied here,
 // so later changes to a product or an address never change an old order.
@@ -50,15 +61,7 @@ const orderSchema = new mongoose.Schema(
       refundedAt: Date,
     },
     status: { type: String, enum: ORDER_STATUSES, required: true },
-    // "by" is the user who made the change, and is missing when nobody did. It is kept for the shop and not shown to customers.
-    statusHistory: [
-      {
-        _id: false,
-        status: { type: String, enum: ORDER_STATUSES },
-        at: Date,
-        by: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
-      },
-    ],
+    statusHistory: [statusEntrySchema],
     shipment: {
       courier: String,
       trackingNumber: String,
@@ -85,4 +88,8 @@ orderSchema.index({ "payment.checkAt": 1 }, { partialFilterExpression: { "paymen
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 
+type Order = InferSchemaType<typeof orderSchema>;
+type OrderDocument = HydratedDocument<Order>;
+
+export type { Order, OrderDocument };
 export default mongoose.model("orders", orderSchema);

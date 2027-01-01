@@ -1,9 +1,12 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import env from "../config/env.ts";
 import { callRazorpay } from "../config/razorpay.ts";
-import Order from "../models/order.model.js";
+import Order, { type OrderDocument } from "../models/order.model.ts";
 import AppError from "../utils/AppError.ts";
-import { releaseUnpaidOrder, statusEntry, toPublicOrder } from "./orderService.js";
+import errorMessage from "../utils/errorMessage.ts";
+import type { Id } from "../utils/types.ts";
+import type { PaymentProof } from "../validation/payment.schema.ts";
+import { releaseUnpaidOrder, statusEntry, toPublicOrder } from "./order.service.ts";
 
 // How a payment works:
 // 1. An online order starts as PENDING. Its stock is reserved for a few minutes.
@@ -19,17 +22,42 @@ const HOLD_MINUTES = 60;
 const NEXT_CHECK_MS = 5 * 60 * 1000;
 const CHECKS_PER_ROUND = 50;
 
-// Razorpay counts in paise.
-const toPaise = (rupees) => Math.round(rupees * 100);
+// The parts of Razorpay's answers that we read.
+type GatewayPayment = {
+  id: string;
+  order_id: string;
+  amount: number;
+  currency: string;
+  status: "created" | "authorized" | "captured" | "refunded" | "failed";
+  method: string;
+  amount_refunded: number;
+};
+type GatewayRefund = { status: "pending" | "processed" | "failed" };
+type List<Item> = { items: Item[] };
+type WebhookEvent = {
+  payload?: {
+    payment?: { entity?: { order_id?: string } };
+    refund?: { entity?: { payment_id?: string } };
+  };
+};
 
-const isSignedBy = (secret, text, signature) => {
+// Razorpay counts in paise.
+const toPaise = (rupees: number) => Math.round(rupees * 100);
+
+const isSignedBy = (secret: string, text: string | Buffer, signature: string) => {
   const expected = createHmac("sha256", secret).update(text).digest();
   const given = Buffer.from(signature, "hex");
   return given.length === expected.length && timingSafeEqual(given, expected);
 };
 
+const reload = async (orderId: Id) => {
+  const order = await Order.findById(orderId);
+  if (!order) throw new AppError(404, "Order not found");
+  return order;
+};
+
 // Saves that the order is paid. When the order was cancelled in the meantime, the money has to go back.
-const recordPayment = async ({ _id }, { id, method }) => {
+const recordPayment = async ({ _id }: OrderDocument, { id, method }: GatewayPayment) => {
   const payment = { "payment.paymentId": id, "payment.method": method, "payment.paidAt": new Date() };
   const placed = await Order.findOneAndUpdate(
     { _id, status: "PENDING" },
@@ -50,24 +78,26 @@ const recordPayment = async ({ _id }, { id, method }) => {
     { returnDocument: "after" }
   );
   // Neither: another request has already saved this payment.
-  return tooLate ?? Order.findById(_id);
+  return tooLate ?? reload(_id);
 };
 
-const capture = async ({ id, amount, currency }) => {
+const capture = async ({ id, amount, currency }: GatewayPayment) => {
   try {
-    return await callRazorpay("POST", `/payments/${id}/capture`, { amount, currency });
+    return await callRazorpay<GatewayPayment>("POST", `/payments/${id}/capture`, { amount, currency });
   } catch (error) {
     // Another request may have captured it a moment ago, or the answer was lost.
-    const payment = await callRazorpay("GET", `/payments/${id}`);
+    const payment = await callRazorpay<GatewayPayment>("GET", `/payments/${id}`);
     if (payment.status !== "captured") throw error;
     return payment;
   }
 };
 
 // Asks Razorpay what was paid for this order, and saves it. Safe to run any number of times.
-const settle = async (order) => {
-  const { gatewayOrderId } = order.payment;
-  const { items } = await callRazorpay("GET", `/orders/${gatewayOrderId}/payments`);
+const settle = async (order: OrderDocument) => {
+  const gatewayOrderId = order.payment?.gatewayOrderId;
+  // The customer never opened the payment window.
+  if (!gatewayOrderId) return order;
+  const { items } = await callRazorpay<List<GatewayPayment>>("GET", `/orders/${gatewayOrderId}/payments`);
   const amount = toPaise(order.totalDiscountedPrice);
   const payments = items.filter(
     (payment) => payment.order_id === gatewayOrderId && payment.amount === amount && payment.currency === CURRENCY
@@ -81,15 +111,15 @@ const settle = async (order) => {
   return paid ? recordPayment(order, paid) : order;
 };
 
-const findOwnOnlineOrder = async (userId, orderId) => {
+const findOwnOnlineOrder = async (userId: Id, orderId: Id) => {
   const order = await Order.findOne({ _id: orderId, user: userId });
   if (!order) throw new AppError(404, "Order not found");
   if (order.paymentMethod !== "ONLINE") throw new AppError(409, "This order is paid in cash on delivery");
   return order;
 };
 
-const createGatewayOrder = async (order) => {
-  const { id } = await callRazorpay("POST", "/orders", {
+const createGatewayOrder = async (order: OrderDocument) => {
+  const { id } = await callRazorpay<{ id: string }>("POST", "/orders", {
     amount: toPaise(order.totalDiscountedPrice),
     currency: CURRENCY,
     // Razorpay refuses a receipt it has seen before, and an earlier try may have reached it.
@@ -98,26 +128,28 @@ const createGatewayOrder = async (order) => {
   });
   // Two tabs can ask at once. Both must get the same one, or the customer could pay twice.
   await Order.updateOne({ _id: order._id, "payment.gatewayOrderId": null }, { "payment.gatewayOrderId": id });
-  return Order.findById(order._id);
+  return reload(order._id);
 };
 
+const timeLeftMs = ({ payment }: OrderDocument) => (payment?.expiresAt?.getTime() ?? 0) - Date.now();
+
 // Gives the website what it needs to open Razorpay's window. "checkout" is null when there is nothing to pay.
-const startPayment = async (userId, orderId) => {
+const startPayment = async (userId: Id, orderId: Id) => {
   let order = await findOwnOnlineOrder(userId, orderId);
   // The customer may have paid without us knowing, for example when their connection broke.
-  if (order.status === "PENDING" && order.payment.gatewayOrderId) order = await settle(order);
-  if (order.status === "PENDING" && order.payment.expiresAt > new Date() && !order.payment.gatewayOrderId) {
+  if (order.status === "PENDING") order = await settle(order);
+  if (order.status === "PENDING" && timeLeftMs(order) > 0 && !order.payment?.gatewayOrderId) {
     order = await createGatewayOrder(order);
   }
 
-  const secondsLeft = Math.floor((order.payment.expiresAt - Date.now()) / 1000);
+  const secondsLeft = Math.floor(timeLeftMs(order) / 1000);
   if (order.status !== "PENDING") return { order: toPublicOrder(order), checkout: null };
   if (secondsLeft <= 0) throw new AppError(409, "The time to pay for this order is over. Please order again");
   return {
     order: toPublicOrder(order),
     checkout: {
       keyId: env.RAZORPAY_KEY_ID,
-      gatewayOrderId: order.payment.gatewayOrderId,
+      gatewayOrderId: order.payment?.gatewayOrderId,
       amount: toPaise(order.totalDiscountedPrice),
       currency: CURRENCY,
       secondsLeft,
@@ -127,9 +159,9 @@ const startPayment = async (userId, orderId) => {
 
 // The signature proves that Razorpay confirmed this payment for this order. The id of Razorpay's order comes
 // from our database, so a payment for a cheaper order cannot be used here.
-const verifyPayment = async (userId, { orderId, paymentId, signature }) => {
+const verifyPayment = async (userId: Id, { orderId, paymentId, signature }: PaymentProof) => {
   const order = await findOwnOnlineOrder(userId, orderId);
-  const { gatewayOrderId } = order.payment;
+  const gatewayOrderId = order.payment?.gatewayOrderId;
   if (!gatewayOrderId || !isSignedBy(env.RAZORPAY_SECRET ?? "", `${gatewayOrderId}|${paymentId}`, signature)) {
     throw new AppError(400, "This payment does not belong to this order");
   }
@@ -137,13 +169,16 @@ const verifyPayment = async (userId, { orderId, paymentId, signature }) => {
 };
 
 // Sends back everything that was paid. Razorpay never refunds more than the payment, so trying again is safe.
-const refund = async (order) => {
-  const { paymentId } = order.payment;
-  const payment = await callRazorpay("GET", `/payments/${paymentId}`);
+const refund = async (order: OrderDocument) => {
+  const paymentId = order.payment?.paymentId;
+  if (!paymentId) throw new Error("There is no payment to refund");
+  const payment = await callRazorpay<GatewayPayment>("GET", `/payments/${paymentId}`);
   const amount = payment.amount - payment.amount_refunded;
   const refunds = amount
-    ? [await callRazorpay("POST", `/payments/${paymentId}/refund`, { amount, speed: "normal" })]
-    : (await callRazorpay("GET", `/payments/${paymentId}/refunds`)).items.filter(({ status }) => status !== "failed");
+    ? [await callRazorpay<GatewayRefund>("POST", `/payments/${paymentId}/refund`, { amount, speed: "normal" })]
+    : (await callRazorpay<List<GatewayRefund>>("GET", `/payments/${paymentId}/refunds`)).items.filter(
+        ({ status }) => status !== "failed"
+      );
   if (!refunds.length || refunds.some(({ status }) => status !== "processed")) return;
   await Order.updateOne(
     { _id: order._id, paymentStatus: "REFUND_PENDING" },
@@ -151,10 +186,10 @@ const refund = async (order) => {
   );
 };
 
-const checkOrder = async (order) => {
+const checkOrder = async (order: OrderDocument) => {
   if (order.paymentStatus === "REFUND_PENDING") return refund(order);
 
-  const { status } = order.payment.gatewayOrderId ? await settle(order) : order;
+  const { status } = await settle(order);
   if (status === "PENDING") return releaseUnpaidOrder(order._id);
   // A last look at a cancelled order, in case it was paid at the same moment. Nothing was found.
   return Order.updateOne({ _id: order._id, paymentStatus: "CANCELLED" }, { "payment.checkAt": null });
@@ -162,7 +197,7 @@ const checkOrder = async (order) => {
 
 // The indexes on these fields only hold orders that have them. MongoDB uses such an index only when the query
 // says so too, with $type.
-const isText = (value) => ({ $eq: value, $type: "string" });
+const isText = (value: string) => ({ $eq: value, $type: "string" as const });
 
 // Runs every minute. It finishes what no browser finished: unpaid orders, late payments and refunds.
 const checkDuePayments = async () => {
@@ -172,24 +207,24 @@ const checkDuePayments = async () => {
   for (const { _id, payment } of due) {
     // Only one server gets each order, and one that fails comes back later.
     const order = await Order.findOneAndUpdate(
-      { _id, "payment.checkAt": payment.checkAt },
+      { _id, "payment.checkAt": payment?.checkAt },
       { "payment.checkAt": new Date(Date.now() + NEXT_CHECK_MS) },
       { returnDocument: "after" }
     );
     if (!order) continue;
     await checkOrder(order).catch((error) =>
-      console.error(`The payment of ${order.orderNumber} could not be checked:`, error.message)
+      console.error(`The payment of ${order.orderNumber} could not be checked:`, errorMessage(error))
     );
   }
 };
 
 // "body" is exactly what was sent, because the signature belongs to those bytes.
-const handleWebhook = async (body, signature) => {
+const handleWebhook = async (body: unknown, signature: string) => {
   if (!env.RAZORPAY_WEBHOOK_SECRET) throw new AppError(503, "The payment webhook is not set up");
   if (!Buffer.isBuffer(body) || !isSignedBy(env.RAZORPAY_WEBHOOK_SECRET, body, signature)) {
     throw new AppError(400, "The signature is not valid");
   }
-  const { payload } = JSON.parse(body);
+  const { payload }: WebhookEvent = JSON.parse(body.toString());
 
   const refunded = payload?.refund?.entity?.payment_id;
   if (refunded) {
