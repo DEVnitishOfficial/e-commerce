@@ -10,6 +10,7 @@ import { Message } from "@/components/ui/message";
 import { AddressText } from "@/features/addresses/address-text";
 import { ItemLine } from "@/features/bag/item-line";
 import { TotalLines } from "@/features/bag/summary";
+import { InvoiceButton } from "@/features/orders/invoice-button";
 import { Section, Shipment } from "@/features/orders/order-parts";
 import { timeline } from "@/features/orders/progress";
 import { Timeline } from "@/features/orders/timeline";
@@ -123,7 +124,10 @@ function Details({ order }: { order: ShopOrder }) {
               {formatDateTime(order.createdAt)}
             </p>
           </div>
-          {order.canCancel && <CancelByShop order={order} run={run} />}
+          <div className="flex flex-wrap gap-3">
+            <InvoiceButton order={order} />
+            {order.canCancel && <CancelByShop order={order} run={run} />}
+          </div>
         </div>
         <div className="mt-5">
           <FormAlert>{problem}</FormAlert>

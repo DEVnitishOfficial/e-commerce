@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   cancelCustomerOrder,
   creatingOrder,
+  downloadInvoice,
   findOrder,
   orderHistory,
 } from "../controller/order.controller.ts";
@@ -17,6 +18,7 @@ router.use(authenticate);
 router.post("/", validate({ body: createOrderSchema }, creatingOrder));
 router.get("/user", validate({ query: orderHistorySchema }, orderHistory));
 router.get("/:id", findOrder);
+router.get("/:id/invoice", downloadInvoice);
 router.put("/:id/cancel", validate({ body: cancelOwnOrderSchema }, cancelCustomerOrder));
 router.get("/:id/returns", getOwnReturns);
 router.post("/:id/returns", validate({ body: createReturnSchema }, addReturn));

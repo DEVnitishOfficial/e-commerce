@@ -37,6 +37,7 @@ Deploy the `server/` folder. Install with `npm ci --omit=dev`, start with `npm s
 | `WEBSITE_KEY` | Another random secret. The website gets the same one |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_SECRET` | Live keys, once Razorpay has approved your business |
 | `RAZORPAY_WEBHOOK_SECRET` | See the webhook part of [local setup](local-setup.md) |
+| `SHOP_NAME`, `SHOP_ADDRESS`, `SHOP_EMAIL` | Printed on every invoice. The API does not start without the address |
 
 `PORT` usually comes from the hosting company.
 
@@ -77,6 +78,8 @@ Log in again. "Shop admin" is now in your account menu, and you can add products
 - [ ] Send a product link in WhatsApp and see its photo
 - [ ] Add pages for privacy, terms, refunds and contact. Razorpay asks for them, and we have not written them yet
 - [ ] Check that 7 days for returns with free pickup is what you want to offer. Customers read it on the home page and on every product
+- [ ] Ask an accountant whether you need GST. Our invoice shows no GST number, no product codes (HSN) and no tax amounts, so it is not a GST tax invoice yet
+- [ ] Download an invoice and check the name and address of the shop
 - [ ] Replace the sample photos with your own
 
 ## 7. Afterwards

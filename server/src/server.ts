@@ -5,9 +5,11 @@ import connectDb from "./config/db.ts";
 import app from "./index.ts";
 import errorMessage from "./utils/errorMessage.ts";
 import { checkDuePayments } from "./services/payment.service.ts";
+import { issueMissingInvoices } from "./services/invoice.service.ts";
 import { checkDueRefunds } from "./services/refund.service.ts";
 
 const PAYMENT_CHECK_MS = 60 * 1000;
+const INVOICE_RETRY_MS = 60 * 1000;
 
 const fail = (error: unknown) => {
   console.error("Could not start the server:", errorMessage(error));
@@ -23,6 +25,14 @@ const server = app.listen(env.PORT, () => {
   console.log(`Server is listening on http://localhost:${(server.address() as AddressInfo).port}`);
 });
 server.on("error", fail);
+
+// Once is enough, because every newly confirmed order gets its own. After a problem it is tried again.
+const addMissingInvoices = () =>
+  issueMissingInvoices().catch((error) => {
+    console.error("Some invoices are missing:", errorMessage(error));
+    setTimeout(addMissingInvoices, INVOICE_RETRY_MS).unref();
+  });
+void addMissingInvoices();
 
 // The next round starts only after this one, so rounds never overlap.
 const checkPayments = async () => {

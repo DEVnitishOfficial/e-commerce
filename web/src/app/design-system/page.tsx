@@ -10,7 +10,7 @@ import { Rating } from "@/components/ui/rating";
 import { ProductCard, ProductCardSkeleton } from "@/features/catalog/product-card";
 import type { Product } from "@/lib/api/types";
 import { site } from "@/lib/site";
-import { SizePickerExample } from "./examples";
+import { CourierExample, SizePickerExample } from "./examples";
 
 export const metadata: Metadata = { title: "Design system", robots: { index: false } };
 
@@ -103,7 +103,7 @@ export default function DesignSystemPage() {
       <Part title="The selvedge">
         <p className="mb-5 max-w-prose">
           The finished edge of woven cloth, with one coloured thread running through it. It marks
-          the top of the page and of the footer, and nowhere else.
+          the top of the page, of the footer and of the invoice, and nowhere else.
         </p>
         <div className="selvedge" />
       </Part>
@@ -142,6 +142,7 @@ export default function DesignSystemPage() {
             error="Enter a full email address, such as asha@example.com"
           />
           <Field label="Country" name="country" required disabled defaultValue="India" />
+          <CourierExample />
         </div>
         <h3 className="mt-9 mb-3 type-h3">Size</h3>
         <SizePickerExample />

@@ -35,6 +35,8 @@ export type RequestOptions = {
   token?: string;
   /** Sends and accepts the login cookie. Only the login routes need it. */
   withCookie?: boolean;
+  /** The answer is a file, such as a PDF, and is given back as a Blob. */
+  asFile?: boolean;
 };
 
 export type ApiOptions = Omit<RequestOptions, "token">;
@@ -42,13 +44,15 @@ export type ApiOptions = Omit<RequestOptions, "token">;
 /** Calls the API and returns the "data" part of its answer. */
 export async function api<T>(
   path: string,
-  { method = "GET", query = {}, body, token, withCookie }: RequestOptions = {},
+  { method = "GET", query = {}, body, token, withCookie, asFile }: RequestOptions = {},
 ): Promise<T> {
   const url = new URL(path, API_URL);
   for (const [key, value] of Object.entries(query)) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
 
+  const unreachable = () =>
+    new ApiError(0, "We could not reach the shop. Check your connection and try again.");
   let response: Response;
   try {
     response = await fetch(url, {
@@ -63,7 +67,11 @@ export async function api<T>(
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
-    throw new ApiError(0, "We could not reach the shop. Check your connection and try again.");
+    throw unreachable();
+  }
+  // A refusal is always JSON. The connection can also break while the file arrives.
+  if (asFile && response.ok) {
+    return (await response.blob().catch(() => Promise.reject(unreachable()))) as T;
   }
 
   const result = (await response.json().catch(() => null)) as ApiBody<T> | null;

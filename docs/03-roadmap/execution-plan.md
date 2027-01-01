@@ -266,7 +266,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | 4 | Coupons and offers. **Done in step 24** | |
 | 5 | Returns, replacements and refunds after delivery. **Done in step 25** | |
 | 6 | Product image upload | An image storage provider |
-| 7 | Invoice PDF | |
+| 7 | Invoice PDF. **Done in step 26** | |
 | 8 | Admin sales dashboard and low-stock alerts | |
 | 9 | Google login | A Google developer account |
 | 10 | Courier integration with live tracking | A courier account |
@@ -342,6 +342,20 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - An online payment goes back through Razorpay. For cash, the shop sends the money to the customer's UPI ID.
 - Not included: photos of the damage (they need an image storage provider), products that can never be returned, and returning a replacement.
 
+### Step 26. Invoice PDF
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/orders/:id/invoice` | Owner or admin | The PDF. 409 until the shop has confirmed the order |
+
+- The invoice is made when the shop confirms the order, so it can be printed and put into the parcel. The order then has an `invoice` with its `number` and `issuedAt`.
+- Numbers look like `INV-2627-00001`: the financial year from April to March, and a count without gaps.
+- The name and address of the shop come from `SHOP_NAME`, `SHOP_ADDRESS` and `SHOP_EMAIL`, and are copied into each invoice.
+- When an order is cancelled later, its invoice stays and says that it is no longer valid. Such an order cannot be deleted.
+- Orders that were confirmed before this step get their invoice when the API starts, with the date of that day.
+- Not included: GST (the shop's number, HSN codes, and the tax of each product) and credit notes for returns. Both need an accountant's answer first.
+- Names and addresses can be in English, other languages with Latin letters, and Hindi. Other scripts, such as Tamil, would show as boxes.
+
 ## Agreed choices
 
 | Topic | Choice | Why |
@@ -352,4 +366,5 @@ The basic flow works end to end, so these come now, one pull request each. The o
 
 ## Needed from the owner
 
+- Before going live: the shop's address for the invoices, and whether it needs GST.
 - Before going live: Razorpay **live** keys, and the webhook with its secret.

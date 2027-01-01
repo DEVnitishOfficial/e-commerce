@@ -39,7 +39,8 @@
       "script": {
         "type": "text/javascript",
         "exec": [
-          "pm.test(\"Response has the standard format\", () => {",
+          "const isFile = pm.response.headers.get(\"Content-Type\") === \"application/pdf\";",
+          "if (!isFile) pm.test(\"Response has the standard format\", () => {",
           "  const body = pm.response.json();",
           "  pm.expect(body.success).to.eql(pm.response.code < 400);",
           "  pm.expect(body.message).to.be.a(\"string\");",
@@ -5025,6 +5026,47 @@
           "response": []
         },
         {
+          "name": "There is no invoice before the shop confirms",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Refused with 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/invoice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "invoice"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Admin confirms the order",
           "event": [
             {
@@ -5034,7 +5076,8 @@
                 "exec": [
                   "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
                   "const { data: result } = pm.response.json();",
-                  "pm.test(\"Status is CONFIRMED\", () => { pm.expect(result.status).to.eql(\"CONFIRMED\"); });"
+                  "pm.test(\"Status is CONFIRMED\", () => { pm.expect(result.status).to.eql(\"CONFIRMED\"); });",
+                  "pm.test(\"It has an invoice number\", () => { pm.expect(result.invoice.number).to.match(/^INV-/); });"
                 ]
               }
             }
@@ -5063,6 +5106,51 @@
                 "orders",
                 "{{orderId}}",
                 "confirmed"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Download the invoice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"It is a PDF with the invoice number as its name\", () => {",
+                  "  pm.expect(pm.response.headers.get(\"Content-Type\")).to.eql(\"application/pdf\");",
+                  "  pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.match(/INV-\\d{4}-\\d{5}\\.pdf/);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/orders/{{orderId}}/invoice",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "orders",
+                "{{orderId}}",
+                "invoice"
               ]
             }
           },
@@ -5745,14 +5833,14 @@
               "response": []
             },
             {
-              "name": "Admin deletes the cancelled order",
+              "name": "An order with an invoice cannot be deleted",
               "event": [
                 {
                   "listen": "test",
                   "script": {
                     "type": "text/javascript",
                     "exec": [
-                      "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));"
+                      "pm.test(\"Refused with 409\", () => pm.response.to.have.status(409));"
                     ]
                   }
                 }

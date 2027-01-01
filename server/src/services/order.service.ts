@@ -22,6 +22,7 @@ import type {
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.ts";
 import { emptyCart, isBuyable, loadCart, priceCart, returnToCart, type BuyableItem } from "./cart.service.ts";
 import { returnCoupon, takeCoupon } from "./coupon.service.ts";
+import { newInvoice } from "./invoice.service.ts";
 
 const MINUTE_MS = 60 * 1000;
 const PAY_WITHIN_MS = 15 * MINUTE_MS;
@@ -104,6 +105,8 @@ const toPublicOrder = (order: AnyOrder) => ({
         refundedAt: order.payment.refundedAt ?? null,
       }
     : null,
+  /** Null until the shop confirms the order. */
+  invoice: order.invoice ? { number: order.invoice.number, issuedAt: order.invoice.issuedAt } : null,
   shipment: order.shipment ? toShipment(order.shipment) : null,
   deliveredAt: order.deliveredAt ?? null,
   /** The last day for a return, such as "2027-01-12". Null until the order is delivered. */
@@ -270,10 +273,15 @@ const createOrder = (userId: Id, purchase: NewOrder) =>
 const populateCustomer = (order: OrderDocument) => order.populate<WithCustomer>("user", CUSTOMER_FIELDS);
 
 // The owner is part of the query. Another customer's order is reported as missing.
-const findOrderById = async (user: UserDocument, orderId: Id) => {
+const findVisibleOrder = async (user: UserDocument, orderId: Id) => {
   const isAdmin = user.role === "ADMIN";
   const order = await Order.findOne({ _id: orderId, ...(!isAdmin && { user: user._id }) });
   if (!order) throw new AppError(404, "Order not found");
+  return order;
+};
+
+const findOrderById = async (user: UserDocument, orderId: Id) => {
+  const order = await findVisibleOrder(user, orderId);
   // Admins also shop. Their own order follows the rules for customers.
   return order.user.equals(user._id) ? toPublicOrder(order) : toAdminOrder(await populateCustomer(order));
 };
@@ -422,7 +430,21 @@ const advanceOrder = async (
   return toAdminOrder(await populateCustomer(order));
 };
 
-const confirmOrder = (adminId: Id, orderId: Id) => advanceOrder(adminId, orderId, "CONFIRMED");
+// The invoice is made now, because the shop puts it into the parcel.
+const confirmOrder = async (adminId: Id, orderId: Id) => {
+  const order = await mongoose.connection.transaction(async (session) => {
+    const confirmed = await moveOrder({
+      filter: { _id: orderId },
+      allowed: ["PLACED"],
+      status: "CONFIRMED",
+      by: adminId,
+      session,
+    });
+    confirmed.set("invoice", await newInvoice(session));
+    return confirmed.save({ session });
+  });
+  return toAdminOrder(await populateCustomer(order));
+};
 const shipOrder = (adminId: Id, orderId: Id, shipment: Shipment) =>
   advanceOrder(adminId, orderId, "SHIPPED", { shipment });
 const sendOutForDelivery = (adminId: Id, orderId: Id) =>
@@ -434,7 +456,8 @@ const deliverOrder = (adminId: Id, orderId: Id) =>
 const deleteOrder = (orderId: Id) =>
   mongoose.connection.transaction(async (session) => {
     const order = await Order.findOneAndDelete(
-      { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED", "payment.checkAt": null },
+      // An invoice has to be kept, also when the order was cancelled after it.
+      { _id: orderId, status: "CANCELLED", paymentStatus: "CANCELLED", "payment.checkAt": null, invoice: null },
       { session }
     );
     if (order) {
@@ -443,7 +466,7 @@ const deleteOrder = (orderId: Id) =>
       return;
     }
     if (await Order.exists({ _id: orderId }).session(session)) {
-      throw new AppError(409, "Only cancelled orders that were never paid can be deleted, once their payment is checked");
+      throw new AppError(409, "Only cancelled orders without an invoice that were never paid can be deleted, once their payment is checked");
     }
     throw new AppError(404, "Order not found");
   });
@@ -459,6 +482,7 @@ export {
   previewCheckout,
   createOrder,
   findOrderById,
+  findVisibleOrder,
   userOrderHistory,
   getAllOrders,
   findOrderForShop,

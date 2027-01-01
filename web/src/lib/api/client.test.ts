@@ -37,6 +37,14 @@ test("an answer that is not JSON becomes an ApiError", async () => {
   await assert.rejects(api("/"), { name: "ApiError", status: 502 });
 });
 
+test("gives back a file, but still reads a refusal", async () => {
+  answer(200, "%PDF");
+  assert.equal(await (await api<Blob>("/file", { asFile: true })).text(), "%PDF");
+  mock.restoreAll();
+  answer(404, '{"success":false,"message":"Order not found"}');
+  await assert.rejects(api("/file", { asFile: true }), { status: 404, message: "Order not found" });
+});
+
 test("an unreachable API has status 0", async () => {
   mock.method(globalThis, "fetch", async () => {
     throw new TypeError("fetch failed");
