@@ -1,7 +1,7 @@
 import type { Types } from "mongoose";
 import Order from "../models/order.model.ts";
 import Return from "../models/return.model.ts";
-import { addDays, startOfDayInIndia, todayInIndia } from "../utils/day.ts";
+import { addDays, dayInIndia, startOfDayInIndia } from "../utils/day.ts";
 import type { OrderStatus } from "../utils/orderStatus.ts";
 import { findLowProducts } from "./product.service.ts";
 
@@ -66,9 +66,9 @@ const sumUp = (days: { sales: number; orders: number }[], refunded: number) => (
 
 /** What was sold in the last days, in Indian time. Today counts as one of them. */
 const getDashboard = async (days: (typeof SALES_DAYS)[number]) => {
-  const today = todayInIndia();
-  const firstDay = addDays(today, 1 - days);
-  const span = { from: startOfDayInIndia(firstDay), to: new Date() };
+  const now = new Date();
+  const firstDay = addDays(dayInIndia(now), 1 - days);
+  const span = { from: startOfDayInIndia(firstDay), to: now };
   // It also ends at this time of the day. Comparing with whole days would make every morning look bad.
   const before = {
     from: new Date(span.from.getTime() - days * DAY_MS),

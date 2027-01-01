@@ -43,7 +43,12 @@ export function SalesChart({ bars }: { bars: Bar[] }) {
         onKeyDown={onKeyDown}
         onFocus={() => setActive((current) => current ?? last)}
         onBlur={() => setActive(undefined)}
-        onPointerLeave={() => setActive(undefined)}
+        onPointerLeave={({ pointerType, currentTarget }) => {
+          // A finger also "leaves" when it is lifted. The number must stay then, and for the keyboard.
+          if (pointerType === "mouse" && currentTarget !== document.activeElement) {
+            setActive(undefined);
+          }
+        }}
         className="flex gap-2 pt-14"
       >
         <div aria-hidden className="relative h-56 w-12 shrink-0">

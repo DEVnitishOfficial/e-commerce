@@ -44,7 +44,7 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
   });
 
   await test.step("the admin confirms, sends and delivers", async () => {
-    const admin = await (await browser.newContext()).newPage();
+    const admin = await (await browser.newContext({ hasTouch: true })).newPage();
     await admin.goto("/admin");
     await logIn(admin, ADMIN.email, ADMIN.password);
     await expect(heading(admin, "Dashboard")).toBeVisible();
@@ -85,6 +85,9 @@ test("the shop delivers an order and the customer reviews it", async ({ page, br
     await chart.focus();
     await expect(admin.getByRole("status").getByText(/₹[\d,]+, \d+ orders?$/)).toBeAttached();
     await chart.press("Home");
+    await expect(admin.getByRole("status").getByText(/: ₹0, 0 orders$/)).toBeAttached();
+    await chart.blur();
+    await chart.locator("li").nth(2).tap();
     await expect(admin.getByRole("status").getByText(/: ₹0, 0 orders$/)).toBeAttached();
     await admin.getByText("Show the numbers as a table").click();
     await expect(admin.getByRole("row")).toHaveCount(8);
