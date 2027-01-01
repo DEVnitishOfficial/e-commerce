@@ -143,15 +143,16 @@ const pickItems = (order: OrderDocument, lines: Lines) => {
 // What was paid for each piece of each item. A coupon made all of them cheaper by the same share. The amounts are
 // whole rupees that always add up to what was paid, and they depend on nothing but the order.
 const paidForPieces = (order: OrderDocument) => {
-  const paid = order.totalDiscountedPrice;
-  const full = paid + (order.coupon?.discount ?? 0);
+  const coupon = order.coupon?.discount ?? 0;
+  const full = order.totalDiscountedPrice + coupon;
   let price = 0;
   let given = 0;
   return new Map(
     order.items.map((item) => {
       const pieces = Array.from({ length: item.quantity }, () => {
         price += item.unitDiscountedPrice;
-        const upToHere = Math.floor((price * paid) / full);
+        // Only the coupon is divided, so without one every piece gives back exactly its price.
+        const upToHere = price - Math.ceil((price * coupon) / full);
         const piece = upToHere - given;
         given = upToHere;
         return piece;

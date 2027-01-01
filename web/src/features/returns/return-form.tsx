@@ -35,7 +35,8 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
   const needsUpi = options.refundMethod === "UPI";
   const queries = useQueryClient();
   const add = useAddReturn(order._id);
-  const [requestKey] = useState(newRequestKey);
+  // What was sent last. Trying the same again keeps its key, so it can never make a second return.
+  const [sent, setSent] = useState({ text: "", requestKey: "" });
   const inStock = new Map(options.items.map(({ _id, sizes }) => [_id, sizes]));
   const sizesFor = (id: string, quantity: number) =>
     (inStock.get(id) ?? []).filter((size) => size.quantity >= quantity);
@@ -86,13 +87,17 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
   };
 
   const submit = form.handleSubmit(async (body) => {
+    const text = JSON.stringify(body);
+    const requestKey = text === sent.text ? sent.requestKey : newRequestKey();
+    setSent({ text, requestKey });
     try {
       await add.mutateAsync({ ...body, requestKey });
       onDone();
     } catch (error) {
       showApiError(form, error);
-      // The stock or the order has changed, so show what is possible now.
-      if (error instanceof ApiError && error.status === 409) void reloadOrders(queries);
+      // The order has changed, or the return was made and only the answer was lost. The form starts again then,
+      // with the items that are left.
+      if (!(error instanceof ApiError && error.status === 400)) void reloadOrders(queries);
     }
   });
 

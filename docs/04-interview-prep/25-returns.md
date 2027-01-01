@@ -22,7 +22,7 @@ Each item in the order has a number, `inReturn`. A new return checks that enough
 
 If two requests arrive together, both want to change the same order. MongoDB lets one through and makes the other start again. It then sees that the pieces are taken and gets a 409. A test sends two at once and expects exactly one return.
 
-The same request sent twice, for example after a lost connection, is different: it carries the same `requestKey`, so it gets the first return back.
+The same request sent twice, for example after a lost connection, is different: it carries the same `requestKey`, so it gets the first return back. When the customer changes something in the form, the key changes too. Otherwise the server would answer with the old return, and the change would be lost without a word.
 
 </details>
 

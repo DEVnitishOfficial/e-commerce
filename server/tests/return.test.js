@@ -161,14 +161,22 @@ describe("a refund for a cash order", () => {
   });
 
   it("gives back the same in whatever groups the pieces come", async () => {
-    const buyer = await delivered([[await newProduct(101), 5]], "MINUS100");
-    assert.equal(buyer.order.totalDiscountedPrice, 405);
+    const terms = {
+      kind: "AMOUNT", value: 1, maxDiscount: null, minTotal: 200, startsOn: "2026-01-01", endsOn: null, maxUses: null,
+      maxUsesPerCustomer: null, isFirstOrderOnly: false, isPublic: false, isActive: true,
+    };
+    await admin.call("POST", "/api/admin/coupons", { code: "MINUS1", ...terms });
+    const buyer = await delivered([[await newProduct(100), 9], [await newProduct(2), 2]], "MINUS1");
+    const paid = buyer.order.totalDiscountedPrice;
+    assert.equal(paid, 903);
     const made = [];
-    for (let i = 0; i < 5; i++) made.push(await buyer.request([1]));
-    for (const { _id } of made.slice(0, 4)) assert.equal((await buyer.cancel(_id)).status, 200);
-    const all = [made[4], await buyer.request([2]), await buyer.request([1]), await buyer.request([1])];
-    assert.deepEqual(all.map(({ refund }) => refund.amount), [81, 162, 81, 81]);
-    assert.equal((await buyer.ask([1])).status, 409);
+    for (const pieces of [...Array(9).fill([1, 0]), [0, 1], [0, 1]]) made.push(await buyer.request(pieces));
+    assert.equal(made.reduce((sum, { refund }) => sum + refund.amount, 0), paid);
+    for (const { _id } of made.slice(0, 10)) assert.equal((await buyer.cancel(_id)).status, 200);
+
+    const [last] = made.slice(-1);
+    const nine = await buyer.request([9, 0]);
+    assert.deepEqual([nine.refund.amount, last.refund.amount, await buyer.preview([0, 1])], [899, 2, 2]);
   });
 });
 
