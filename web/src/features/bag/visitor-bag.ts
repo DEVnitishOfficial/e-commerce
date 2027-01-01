@@ -51,7 +51,8 @@ const isItem = (value: unknown): value is VisitorItem => {
     size.trim().length > 0 &&
     size.length <= 20 &&
     isWhole(quantity, 1, MAX_QUANTITY) &&
-    (seenPrice === undefined || (Number.isFinite(seenPrice) && Number(seenPrice) >= 0))
+    (seenPrice === undefined ||
+      (typeof seenPrice === "number" && seenPrice >= 0 && seenPrice <= 1e9))
   );
 };
 

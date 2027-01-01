@@ -59,6 +59,7 @@ test("reads only whole items from storage, and each of them once", () => {
     { ...stored(), quantity: 11 },
     { ...stored(), quantity: "2" },
     { ...stored(), seenPrice: -1 },
+    { ...stored(), seenPrice: 1e9 + 1 },
   ];
   const text = JSON.stringify([...bad, stored(), stored({ quantity: 3 })]);
   assert.deepEqual(parseItems(text), [stored({ quantity: 3 })]);
