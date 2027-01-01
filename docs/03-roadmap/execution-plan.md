@@ -256,13 +256,13 @@ Going live comes after the add-ons, as the last step.
 
 ## Stage E: add-ons
 
-These start only after the basic flow works end to end. The order is a suggestion and can change.
+The basic flow works end to end, so these come now, one pull request each. The order is a suggestion and can change.
 
 | # | Add-on | Depends on |
 | --- | --- | --- |
 | 1 | Email service: order confirmation and delivery updates | An email provider |
 | 2 | Password reset and email verification | 1 |
-| 3 | Wishlist | |
+| 3 | Wishlist. **Done in step 23** | |
 | 4 | Coupons and offers | |
 | 5 | Returns, replacements and refunds after delivery | Razorpay refunds |
 | 6 | Product image upload | An image storage provider |
@@ -273,6 +273,19 @@ These start only after the basic flow works end to end. The order is a suggestio
 | 11 | SMS or WhatsApp updates | A messaging provider |
 | 12 | Recently viewed and recommended products | |
 | 13 | A bag for visitors without an account, joined with their own bag after login | |
+
+### Step 23. Wishlist
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/wishlist` | Customer | Saved products in pages, the last one first. `previousPrice` is set when it is cheaper now than when it was saved. `isOnSale` is false when the shop took it out of sale |
+| GET | `/api/wishlist/ids` | Customer | Only the ids, to fill the hearts on every page |
+| PUT | `/api/wishlist/:productId` | Customer | Saves it, and gives back all ids. Doing it twice changes nothing. At most 200 products |
+| DELETE | `/api/wishlist/:productId` | Customer | Removes it, and gives back all ids |
+
+- The heart is on every product card and on the product page. A visitor logs in first, comes back to the same page, and the product is saved.
+- "Move to bag" asks for the size when there are several. "Move to wishlist" is in the bag, with "Undo".
+- A product that is sold out or no longer sold stays on the list and says so.
 
 ## Agreed choices
 

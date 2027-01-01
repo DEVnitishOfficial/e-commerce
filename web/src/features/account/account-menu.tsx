@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { headerAction } from "@/components/layout/header";
 import type { User } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
+import { accountPages } from "./pages";
 import { useLogout } from "./use-logout";
 import { useUser } from "./user";
 
@@ -41,13 +42,6 @@ function CurrentAccount() {
   return <HeaderLink href={routes.login(onLoginPage ? undefined : here)} label="Log in" />;
 }
 
-const links = [
-  { label: "My profile", href: routes.account },
-  { label: "My orders", href: routes.orders() },
-  { label: "My addresses", href: routes.addresses },
-  { label: "Password", href: routes.password },
-];
-const adminLink = { label: "Shop admin", href: routes.adminOrders() };
 const item =
   "flex min-h-11 w-full cursor-pointer items-center rounded-sm px-3 text-left hover:bg-mist";
 
@@ -77,7 +71,7 @@ function CustomerMenu({ user }: { user: User }) {
             <p className="truncate type-small text-ink-soft">{user.email}</p>
           </div>
           <ul className="border-b border-line py-1">
-            {[...links, ...(user.role === "ADMIN" ? [adminLink] : [])].map(({ label, href }) => (
+            {accountPages(user).map(({ label, href }) => (
               <li key={href}>
                 <Popover.Close asChild>
                   <Link href={href} className={item}>

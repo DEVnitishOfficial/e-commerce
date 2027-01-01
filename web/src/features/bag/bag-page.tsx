@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useWishlist } from "@/features/wishlist/wishlist-provider";
 import { errorMessage } from "@/lib/api/client";
 import type { Bag, BagItem } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
@@ -70,6 +71,8 @@ type Removed = {
   index: number;
   /** Tells whether the removal worked, once that is known. */
   done: Promise<boolean>;
+  /** Where it went instead. "isNew" is false when it was on the wishlist before. */
+  moved?: { isNew: boolean };
   undoing?: boolean;
   problem?: string;
 };
@@ -77,9 +80,12 @@ type Removed = {
 function FilledBag({ bag, className }: { bag: Bag; className: string }) {
   const change = useChangeItem();
   const add = useAddItem();
+  const { saved, isKnown, changeQuietly: changeWishlist } = useWishlist();
   const [problems, setProblems] = useState<Record<string, string>>({});
   /** The last removed item, so it can be put back. */
   const [removed, setRemoved] = useState<Removed>();
+  /** Items on their way to the wishlist. */
+  const [moving, setMoving] = useState<string[]>([]);
   const lastChange = useRef(new Map<string, object>());
 
   // Next.js keeps this page in memory after leaving it. Old messages must not stay in it.
@@ -113,14 +119,31 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
     }
   };
 
-  const removeItem = async (item: BagItem, index: number) => {
+  const removeItem = async (item: BagItem, index: number, moved?: Removed["moved"]) => {
     const done = changeItem(item, 0);
-    setRemoved({ item, index, done });
+    setRemoved({ item, index, done, moved });
     // The item is back in the list, so there is nothing to undo.
     if (!(await done)) updateRemoved(item._id, undefined);
   };
 
-  const undo = async ({ item, done }: Removed) => {
+  const moveItem = async (item: BagItem, index: number) => {
+    const productId = item.product._id;
+    // When we do not know, undo leaves it on the wishlist. Nothing that was saved before may get lost.
+    const isNew = isKnown && !saved.has(productId);
+    showProblem(item._id, "");
+    setMoving((all) => [...all, item._id]);
+    try {
+      await changeWishlist({ productId, isSaved: true });
+    } catch (error) {
+      showProblem(item._id, errorMessage(error));
+      return;
+    } finally {
+      setMoving((all) => all.filter((id) => id !== item._id));
+    }
+    await removeItem(item, index, { isNew });
+  };
+
+  const undo = async ({ item, done, moved }: Removed) => {
     updateRemoved(item._id, { undoing: true, problem: undefined });
     // Adding it while it is still in the bag would double it.
     if (!(await done)) return;
@@ -128,6 +151,10 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
     try {
       await add({ productId: product._id, size, quantity });
       updateRemoved(item._id, undefined);
+      // It is back in the bag. If this fails, it is simply in both.
+      if (moved?.isNew) {
+        await changeWishlist({ productId: product._id, isSaved: false }).catch(() => null);
+      }
     } catch (error) {
       updateRemoved(item._id, { undoing: false, problem: errorMessage(error) });
     }
@@ -138,6 +165,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
       <RemovedRow
         key={removed.item._id}
         item={removed.item}
+        wasMoved={removed.moved !== undefined}
         problem={removed.problem}
         loading={removed.undoing ?? false}
         onUndo={() => void undo(removed)}
@@ -185,8 +213,10 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
                     <BagItemRow
                       item={item}
                       problem={problems[item._id]}
+                      isMoving={moving.includes(item._id)}
                       onChange={(quantity) => void changeItem(item, quantity)}
                       onRemove={() => void removeItem(item, index)}
+                      onMove={() => void moveItem(item, index)}
                     />
                   </li>
                 </Fragment>
@@ -204,12 +234,13 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
 
 type RemovedRowProps = {
   item: BagItem;
+  wasMoved: boolean;
   problem: string | undefined;
   loading: boolean;
   onUndo: () => void;
 };
 
-function RemovedRow({ item, problem, loading, onUndo }: RemovedRowProps) {
+function RemovedRow({ item, wasMoved, problem, loading, onUndo }: RemovedRowProps) {
   const text = useRef<HTMLParagraphElement>(null);
   // The button that was pressed is gone. Continue from here, for keyboards and screen readers.
   useEffect(() => text.current?.focus({ preventScroll: true }), []);
@@ -219,7 +250,8 @@ function RemovedRow({ item, problem, loading, onUndo }: RemovedRowProps) {
     <div className="flex flex-wrap items-center justify-between gap-x-4">
       <div className="min-w-0 flex-1">
         <p ref={text} tabIndex={-1} className="type-small wrap-anywhere outline-none">
-          <span className="font-semibold">{item.product.title ?? "The product"}</span> was removed
+          <span className="font-semibold">{item.product.title ?? "The product"}</span>{" "}
+          {wasMoved ? "is on your wishlist now" : "was removed"}
         </p>
         <p role="alert" className="type-small font-medium text-madder">
           {problem}

@@ -6,6 +6,7 @@ import { Header } from "@/components/layout/header";
 import { AccountMenu } from "@/features/account/account-menu";
 import { BagLink } from "@/features/bag/bag-link";
 import { BagPanel } from "@/features/bag/bag-panel";
+import { WishlistProvider } from "@/features/wishlist/wishlist-provider";
 import { site } from "@/lib/site";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -55,11 +56,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <Providers>
           <BagPanel>
-            <Header account={<AccountMenu />} bag={<BagLink />} />
-            <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
-              {children}
-            </main>
-            <Footer />
+            <WishlistProvider>
+              <Header account={<AccountMenu />} bag={<BagLink />} />
+              <main id="main" tabIndex={-1} className="flex flex-1 flex-col outline-none">
+                {children}
+              </main>
+              <Footer />
+            </WishlistProvider>
           </BagPanel>
         </Providers>
       </body>

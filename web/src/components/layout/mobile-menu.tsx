@@ -95,8 +95,11 @@ export function MobileMenu() {
             <Link href={routes.account} onClick={close} className={`${row} border-b border-line`}>
               My account
             </Link>
-            <Link href={routes.orders()} onClick={close} className={row}>
+            <Link href={routes.orders()} onClick={close} className={`${row} border-b border-line`}>
               My orders
+            </Link>
+            <Link href={routes.wishlist()} onClick={close} className={row}>
+              My wishlist
             </Link>
           </nav>
         </Dialog.Content>

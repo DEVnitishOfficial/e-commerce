@@ -14,9 +14,10 @@ import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import { useUser } from "@/features/account/user";
 import { useAddToBag } from "@/features/bag/bag-panel";
-import { takeWaiting } from "@/features/bag/waiting-item";
+import { HeartButtonLarge } from "@/features/wishlist/heart-button";
 import type { Product } from "@/lib/api/types";
 import { LOW_STOCK, sizeLabel } from "@/lib/stock";
+import { waitingForBag } from "@/lib/waiting";
 import { SizePicker } from "./size-picker";
 
 type Purchase = {
@@ -72,7 +73,7 @@ export function PurchaseProvider({ product, children }: { product: Product; chil
   // A visitor pressed the button, logged in and came back. Finish what they started.
   useEffect(() => {
     if (!isCustomer) return;
-    const waiting = takeWaiting(product._id);
+    const waiting = waitingForBag.take(product._id);
     if (!waiting) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSize(waiting);
@@ -138,7 +139,10 @@ export function PurchaseControls() {
         </p>
       </div>
       <div className="max-lg:hidden">
-        <AddButton className="w-full max-w-sm" />
+        <div className="flex max-w-sm gap-3">
+          <AddButton className="flex-1" />
+          <HeartButtonLarge productId={product._id} title={product.title} />
+        </div>
         <Problem className="mt-2 type-small font-medium text-madder" />
       </div>
     </div>
@@ -151,13 +155,14 @@ export function PurchaseBar() {
   return (
     <div className="sticky bottom-0 z-20 border-t border-line bg-white px-3 py-2.5 shadow-float lg:hidden">
       <Problem className="pb-2 text-center type-small font-medium text-madder empty:hidden" />
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         <Price
           price={product.price}
           discountedPrice={product.discountedPrice}
           className="min-w-0 flex-1 flex-col"
         />
-        <AddButton className="flex-1" />
+        <HeartButtonLarge productId={product._id} title={product.title} />
+        <AddButton className="flex-1 px-4" />
       </div>
     </div>
   );

@@ -4,6 +4,7 @@ import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
+import { HeartButton } from "@/features/wishlist/heart-button";
 import type { Product } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { LOW_STOCK } from "@/lib/stock";
@@ -55,6 +56,7 @@ export function ProductCard({ product, preload, heading: Heading = "h3" }: Produ
         className="mt-1"
       />
       <p className="mt-0.5 type-caption text-ink-soft">Free delivery</p>
+      <HeartButton productId={product._id} title={product.title} />
     </article>
   );
 }
