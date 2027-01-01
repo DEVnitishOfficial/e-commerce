@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { FormAlert } from "@/components/ui/form-alert";
 import { useUser } from "@/features/account/user";
 import { reloadBag } from "@/features/bag/use-bag";
-import type { Order } from "@/features/orders/order";
+import type { Order } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { loadPaymentWindow } from "./payment-window";
 import { usePay, usePaymentProblem } from "./use-pay";

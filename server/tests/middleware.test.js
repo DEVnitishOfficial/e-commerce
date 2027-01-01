@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { z } from "zod";
-import { errorHandler } from "../src/middleware/errorHandler.js";
-import validate from "../src/middleware/validate.js";
+import { errorHandler } from "../src/middleware/errorHandler.ts";
+import validate from "../src/middleware/validate.ts";
 
 describe("validate", () => {
-  const middleware = validate({
-    params: z.object({ id: z.string() }),
-    body: z.object({ quantity: z.number().int().positive() }),
-  });
+  const schemas = { params: z.object({ id: z.string() }), body: z.object({ quantity: z.number().int().positive() }) };
+  const middleware = validate(schemas, (req, res, next) => next());
   const run = (req) => {
     let error;
     middleware(req, {}, (value) => (error = value));

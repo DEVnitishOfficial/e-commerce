@@ -10,11 +10,11 @@ import { Pagination } from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ItemPhoto } from "@/features/bag/item-photo";
 import { itemCount } from "@/features/bag/summary";
+import type { Order } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { wholeNumber } from "@/lib/whole-number";
-import type { Order } from "./order";
 import { isOrderGroup, orderGroups, progressText, statusBadge, type OrderGroup } from "./progress";
 import { useOrders } from "./use-order";
 

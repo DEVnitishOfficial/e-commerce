@@ -4,7 +4,7 @@ import type { Order } from "../models/order.model.ts";
 import Product, { type Product as ProductFields } from "../models/product.model.ts";
 import AppError from "../utils/AppError.ts";
 import type { DbSession, Id } from "../utils/types.ts";
-import type { NewCartItem } from "../validation/cart.schema.ts";
+import type { CartItemChange, NewCartItem } from "../validation/cart.schema.ts";
 
 const MAX_QUANTITY = 10;
 const MAX_ITEMS = 50;
@@ -23,7 +23,9 @@ const stockOf = (product: ProductFields | null | undefined, sizeName: string) =>
   return product.sizes.find(({ name }) => name === sizeName)?.quantity ?? null;
 };
 
-const findIssue = (stock: number | null, quantity: number) => {
+type BagIssue = "UNAVAILABLE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK";
+
+const findIssue = (stock: number | null, quantity: number): BagIssue | null => {
   if (stock === null) return "UNAVAILABLE";
   if (stock === 0) return "OUT_OF_STOCK";
   return stock < quantity ? "NOT_ENOUGH_STOCK" : null;
@@ -38,6 +40,7 @@ const toPublicItem = (
   const stock = stockOf(product, size);
   return {
     _id,
+    /** Only the id is left when the product was deleted completely. */
     product: product
       ? {
           _id: product._id,
@@ -53,9 +56,10 @@ const toPublicItem = (
     size,
     quantity,
     maxQuantity: Math.min(stock ?? 0, MAX_QUANTITY),
+    /** For the whole quantity. */
     price: (product?.price ?? 0) * quantity,
     discountedPrice: (product?.discountedPrice ?? 0) * quantity,
-    // Set only when the price of one is different now.
+    /** The old price of one, when it changed since the customer last changed this item. */
     previousPrice: product && seenPrice !== product.discountedPrice ? (seenPrice ?? null) : null,
     issue: findIssue(stock, quantity),
   };
@@ -136,7 +140,7 @@ const addCartItem = (userId: Id, { productId, size, quantity }: NewCartItem) =>
     else cart.items.push({ product: productId, size, quantity, seenPrice });
   });
 
-const updateCartItem = (userId: Id, itemId: Id, { quantity }: Pick<NewCartItem, "quantity">) =>
+const updateCartItem = (userId: Id, itemId: Id, { quantity }: CartItemChange) =>
   changeCart(userId, async (cart, session) => {
     const item = findItem(cart, itemId);
     const { discountedPrice: seenPrice } = await checkQuantity(item.product, item.size, quantity, session);
@@ -161,7 +165,7 @@ const returnToCart = async (userId: Id, items: Order["items"], session: DbSessio
 
 const clearCart = (userId: Id) => changeCart(userId, (cart) => cart.set({ items: [] }));
 
-export type { BuyableItem };
+export type { BagIssue, BuyableItem };
 export {
   isBuyable,
   createCart,

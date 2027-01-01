@@ -8,21 +8,15 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { ItemPhoto } from "@/features/bag/item-photo";
 import { refreshProduct } from "@/features/reviews/actions";
-import type { Review } from "@/features/reviews/review";
 import { StarRow } from "@/features/reviews/star-row";
 import { ApiError } from "@/lib/api/client";
 import { sessionApi } from "@/lib/api/session";
+import type { ShopReview } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { wholeNumber } from "@/lib/whole-number";
 import { AdminResults } from "./admin-list";
 import { useShopList } from "./use-shop-list";
-
-type ShopReview = Review & {
-  /** Null when the account no longer exists. */
-  customer: { _id: string; firstName: string; lastName: string; email: string } | null;
-  product: { _id: string; title: string; imageUrl: string } | null;
-};
 
 const shopReviews = "shop-reviews";
 

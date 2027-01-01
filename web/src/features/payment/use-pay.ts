@@ -1,12 +1,11 @@
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import type { User } from "@/features/account/user";
 import { reloadBag } from "@/features/bag/use-bag";
-import type { Order } from "@/features/orders/order";
 import { orderKey, reloadOrders } from "@/features/orders/use-order";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { currentLogin, sessionApi } from "@/lib/api/session";
-import { openPaymentWindow, type PaymentRequest } from "./payment-window";
+import type { Order, PaymentRequest, User } from "@/lib/api/types";
+import { openPaymentWindow } from "./payment-window";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 

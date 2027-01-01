@@ -1,5 +1,5 @@
+import type { Product } from "@/lib/api/types";
 import { ProductCard, ProductCardSkeleton } from "./product-card";
-import type { Product } from "./types";
 
 const grid = "grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:gap-x-4 lg:gap-y-8 xl:grid-cols-4";
 

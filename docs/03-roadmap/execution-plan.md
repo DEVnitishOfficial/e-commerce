@@ -8,7 +8,7 @@ Goal: complete every API from login to delivery, test them section by section, t
 | A | Complete the APIs (steps 1 to 9) | Done |
 | B | Test every section in Postman | Collection ready |
 | C | Build the new frontend in Next.js and TypeScript | Steps 10 to 18 done. See the [frontend plan](../06-frontend/01-frontend-plan.md) |
-| D | Move the backend to TypeScript | After A to C work end to end |
+| D | Move the backend to TypeScript | Steps 20 to 22 done |
 | E | Add-ons, one at a time | After D |
 
 ## How each step works
@@ -246,7 +246,9 @@ One pull request per layer, with all server tests passing after each one. Node.j
 | --- | --- | --- |
 | 20 | Setup, settings, helpers and validation. The types of requests come from the validation rules, so they are never written twice | Done |
 | 21 | Models and services. The types of the data come from the database models | Done |
-| 22 | Middleware, controllers, routes and scripts. Then the response types are shared with the website, replacing the ones written by hand | Next |
+| 22 | Middleware, controllers, routes and scripts. Then the response types are shared with the website, replacing the ones written by hand | Done |
+
+The website's types are in `web/src/lib/api/types.ts`. A script writes that file from the API's code. After a change to what the API answers, run `npm --prefix server run api-types`. The type check fails when this was forgotten.
 
 Checking is strict from the start. The tests stay in JavaScript, because they also send wrong data on purpose.
 

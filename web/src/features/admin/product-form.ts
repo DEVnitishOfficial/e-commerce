@@ -1,7 +1,6 @@
 import { z } from "zod";
+import type { ProductSize, ShopProduct } from "@/lib/api/types";
 import "../../lib/zod-setup.ts";
-import type { ProductSize } from "../catalog/types.ts";
-import type { ShopProduct } from "./shop-product.ts";
 
 /** What the form's inputs hold. Numbers are texts until they are checked. */
 export type ProductForm = {

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tansta
 import { useUser } from "@/features/account/user";
 import { reloadBag } from "@/features/bag/use-bag";
 import { sessionApi } from "@/lib/api/session";
-import type { Order } from "./order";
+import type { Order, Page } from "@/lib/api/types";
 import { orderGroups, type OrderGroup } from "./progress";
 
 export const orderKey = (userId: string | undefined, id: string) => ["orders", userId, id];
@@ -21,13 +21,6 @@ export function useOrder(id: string) {
   });
 }
 
-type OrderPage = {
-  content: Order[];
-  currentPage: number;
-  totalPages: number;
-  totalItems: number;
-};
-
 /** The customer's orders, newest first. */
 export function useOrders(group: OrderGroup, page: number) {
   const userId = useUser().data?._id;
@@ -35,7 +28,7 @@ export function useOrders(group: OrderGroup, page: number) {
   return useQuery({
     queryKey: ["orders", userId, "list", group, page],
     queryFn: async () => ({
-      ...(await sessionApi<OrderPage>("/api/orders/user", {
+      ...(await sessionApi<Page<Order>>("/api/orders/user", {
         query: { status: status || undefined, pageNumber: page, pageSize: 10 },
       })),
       group,

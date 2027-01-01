@@ -4,9 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { startSession } from "@/lib/api/session";
-import { useUser, userKey, type User } from "./user";
-
-export type NewSession = { jwt: string; user: User };
+import type { NewSession } from "@/lib/api/types";
+import { useUser, userKey } from "./user";
 
 /** Remembers a new login. Everything on the page that shows the customer follows by itself. */
 export function useStartSession() {

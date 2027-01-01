@@ -1,5 +1,5 @@
+import type { Order, OrderStatus } from "@/lib/api/types";
 import { formatDate, formatTime } from "../../lib/format.ts";
-import type { Order, OrderStatus } from "./order.ts";
 
 type Tone = "info" | "warning" | "success" | "danger";
 

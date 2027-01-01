@@ -6,11 +6,11 @@ import { createContext, use, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { User } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 import { useLogout } from "./use-logout";
 import { useRequireLogin } from "./use-require-login";
-import type { User } from "./user";
 
 const UserContext = createContext<User | null>(null);
 

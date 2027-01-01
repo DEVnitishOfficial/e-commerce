@@ -104,3 +104,53 @@ if (!items.every(isBuyable)) throw new AppError(409, "Some items cannot be bough
 An item in the bag can belong to a product that no longer exists. Then it has an issue and no title or price. After the check, the code can use the product without asking again. TypeScript trusts the function, so it must be right. That is why it stands directly below the code that sets `issue`.
 
 </details>
+
+### Q9. How does a controller know the type of `req.body`?
+
+<details><summary>Answer</summary>
+
+Express cannot know it, so by default the body is `any`, and every mistake passes. In this project it starts as `unknown`, which allows nothing until it was checked. The check and the controller are then joined in the route:
+
+```ts
+router.post("/", validate({ body: createAddressSchema }, addAddress));
+```
+
+`validate` takes the controller as its second argument, so TypeScript compares the two. If the schema checks less than the controller uses, the route is an error.
+
+**Why not two separate arguments, as most Express code has it?** We had that first. But Express then looks for one type that suits both, and takes the more exact one. So it accepted a schema that checked only the quantity, in front of a controller that also uses the product.
+
+**What is still not caught?** A route without any check at all, and a wrong name in the address, such as `/:itemId` for a controller that reads `id`. The API tests cover those.
+
+</details>
+
+### Q10. How do you make sure that nobody forgets the login check on a route?
+
+<details><summary>Answer</summary>
+
+`authenticate` stores the customer in `req.user`, and its type says that it can be missing. Controllers do not read it directly. They call `currentUser(req)`, which answers "Please log in" when nobody is there.
+
+So a route that forgot `authenticate` refuses everyone. The mistake shows at the first try, and never gives data to a stranger. Writing `req.user!` would silence TypeScript and crash instead.
+
+</details>
+
+### Q11. How do the website and the API share their types?
+
+<details><summary>Answer</summary>
+
+A script reads the types of the API's answers with the TypeScript compiler, and writes them into one plain file for the website. Nobody writes them by hand:
+
+1. `toPublicOrder` makes the answer, so its return type **is** the type of the answer.
+2. `server/src/apiTypes.ts` gives these types names, such as `Order`.
+3. `npm run api-types` writes them out as they arrive after JSON: a date or an id becomes text.
+
+`npm run typecheck` also fails when the file is out of date, so GitHub stops a pull request that forgot it. If someone renames a field in the API, the website no longer compiles, and every place to change is listed.
+
+**Why not import the server's files in the website?** Their types need Mongoose. The website would have to install the whole server to be built.
+
+**Why not write the types once by hand, for both?** That works, but then the database, the code and the list can say different things.
+
+**What does the script refuse?** `any`, and whole database documents. The first hides mistakes. The second could send a private field, such as a password hash, to the browser.
+
+**Does this replace checking the answer while the website runs?** No. It says what our own API sends at the same version. We accept that, because both are in one repository and are published together.
+
+</details>

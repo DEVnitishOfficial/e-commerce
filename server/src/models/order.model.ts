@@ -9,10 +9,44 @@ const amount = { type: Number, required: true, min: 0 } as const;
 // customers.
 const statusEntrySchema = new mongoose.Schema(
   {
-    status: { type: String, enum: ORDER_STATUSES },
-    at: Date,
+    status: { type: String, enum: ORDER_STATUSES, required: true },
+    at: { type: Date, required: true },
     by: { type: mongoose.Schema.Types.ObjectId, ref: "users" },
   },
+  { _id: false }
+);
+
+// Only for online payment.
+const paymentSchema = new mongoose.Schema(
+  {
+    // The customer has to pay before this, and the stock is reserved until then.
+    expiresAt: { type: Date, required: true },
+    // When the server looks at this payment again. Null when there is nothing left to do.
+    checkAt: Date,
+    // Razorpay's ids of its own order and of the payment.
+    gatewayOrderId: String,
+    paymentId: String,
+    // Such as "upi" or "card".
+    method: String,
+    paidAt: Date,
+    refundedAt: Date,
+  },
+  { _id: false }
+);
+
+const shipmentSchema = new mongoose.Schema(
+  {
+    courier: text,
+    trackingNumber: text,
+    trackingUrl: String,
+    // A calendar day such as "2027-01-05", so it is the same day in every time zone.
+    expectedDelivery: text,
+  },
+  { _id: false }
+);
+
+const cancellationSchema = new mongoose.Schema(
+  { by: { type: String, enum: ["CUSTOMER", "SHOP", "SYSTEM"], required: true }, reason: String },
   { _id: false }
 );
 
@@ -46,31 +80,12 @@ const orderSchema = new mongoose.Schema(
     discount: amount,
     paymentMethod: { type: String, enum: PAYMENT_METHODS, required: true },
     paymentStatus: { type: String, enum: PAYMENT_STATUSES, default: "PENDING" },
-    // Only for online payment.
-    payment: {
-      // The customer has to pay before this, and the stock is reserved until then.
-      expiresAt: Date,
-      // When the server looks at this payment again. Null when there is nothing left to do.
-      checkAt: Date,
-      // Razorpay's ids of its own order and of the payment.
-      gatewayOrderId: String,
-      paymentId: String,
-      // Such as "upi" or "card".
-      method: String,
-      paidAt: Date,
-      refundedAt: Date,
-    },
+    payment: paymentSchema,
     status: { type: String, enum: ORDER_STATUSES, required: true },
     statusHistory: [statusEntrySchema],
-    shipment: {
-      courier: String,
-      trackingNumber: String,
-      trackingUrl: String,
-      // A calendar day such as "2027-01-05", so it is the same day in every time zone.
-      expectedDelivery: String,
-    },
+    shipment: shipmentSchema,
     deliveredAt: Date,
-    cancellation: { by: { type: String, enum: ["CUSTOMER", "SHOP", "SYSTEM"] }, reason: String },
+    cancellation: cancellationSchema,
   },
   { timestamps: true }
 );

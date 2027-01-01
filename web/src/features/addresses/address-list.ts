@@ -1,4 +1,4 @@
-import type { Address } from "./address";
+import type { Address } from "@/lib/api/types";
 
 /** The list after saving an address, in the API's order: the default first, then the newest. */
 export function withSaved(list: Address[], saved: Address): Address[] {

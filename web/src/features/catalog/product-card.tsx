@@ -4,8 +4,8 @@ import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SmartImage } from "@/components/ui/smart-image";
+import type { Product } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
-import type { Product } from "./types";
 import { LOW_STOCK } from "@/lib/stock";
 
 function CardBadge({ product }: { product: Product }) {

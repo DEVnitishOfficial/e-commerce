@@ -1,4 +1,5 @@
 import jwt from "jsonwebtoken";
+import type { Id } from "../utils/types.ts";
 import env from "./env.ts";
 
 type AccessToken = { userId: string; iat: number; exp: number };
@@ -6,8 +7,8 @@ type AccessToken = { userId: string; iat: number; exp: number };
 const ALGORITHM = "HS256";
 
 // Short-lived, because an access token cannot be cancelled. The refresh token gets a new one.
-const generatejwtToken = (userId: string) =>
-  jwt.sign({ userId }, env.JWT_SECRET, { algorithm: ALGORITHM, expiresIn: "15m" });
+const generatejwtToken = (userId: Id) =>
+  jwt.sign({ userId: String(userId) }, env.JWT_SECRET, { algorithm: ALGORITHM, expiresIn: "15m" });
 
 // Throws when the token is not ours or is too old. So whatever it returns has the content we signed above.
 const verifyToken = (token: string) =>

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Product } from "@/lib/api/types";
 import { productData } from "./structured-data.ts";
-import type { Product } from "./types.ts";
 
 const product: Product = {
   _id: "1",

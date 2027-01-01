@@ -1,7 +1,7 @@
+import type { Category } from "@/lib/api/types";
 import { formatPrice } from "../../lib/format.ts";
 import { sortOrders, type ProductQuery } from "../../lib/routes.ts";
 import { wholeNumber } from "../../lib/whole-number.ts";
-import type { Category } from "./types.ts";
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

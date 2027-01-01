@@ -11,7 +11,13 @@ import { ORDER_STATUSES, type OrderStatus, type PaymentMethod } from "../utils/o
 import { skipTo, toPage } from "../utils/page.ts";
 import type { Id } from "../utils/types.ts";
 import type { PageRequest } from "../validation/common.ts";
-import type { NewOrder, OrderHistoryQuery, Shipment, ShopOrderQuery } from "../validation/order.schema.ts";
+import type {
+  NewOrder,
+  OrderHistoryQuery,
+  PreviewRequest,
+  Shipment,
+  ShopOrderQuery,
+} from "../validation/order.schema.ts";
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.ts";
 import { isBuyable, loadCart, priceCart, returnToCart, type BuyableItem } from "./cart.service.ts";
 
@@ -37,38 +43,57 @@ const newOrderNumber = async () => `TA-${10000 + (await nextNumber("orders"))}`;
 /** An order as a document or as plain data. The user can be an id or filled in, so it is left out here. */
 type AnyOrder = Omit<OrderFields, "user"> & { _id: Types.ObjectId };
 
+const toPublicItem = (item: AnyOrder["items"][number]) => ({
+  _id: item._id,
+  product: item.product,
+  title: item.title,
+  brand: item.brand,
+  color: item.color,
+  imageUrl: item.imageUrl,
+  size: item.size,
+  quantity: item.quantity,
+  /** For one piece. */
+  unitPrice: item.unitPrice,
+  unitDiscountedPrice: item.unitDiscountedPrice,
+});
+
 const toPublicOrder = (order: AnyOrder) => ({
   _id: order._id,
+  /** Such as "TA-10245". */
   orderNumber: order.orderNumber,
   status: order.status,
   statusHistory: order.statusHistory.map(({ status, at }) => ({ status, at })),
-  items: order.items,
-  shippingAddress: order.shippingAddress,
+  items: order.items.map(toPublicItem),
+  shippingAddress: addressDetails(order.shippingAddress),
   totalItems: order.totalItems,
   totalPrice: order.totalPrice,
   totalDiscountedPrice: order.totalDiscountedPrice,
   discount: order.discount,
   paymentMethod: order.paymentMethod,
+  /** CANCELLED: nothing was paid, and nothing has to be. */
   paymentStatus: order.paymentStatus,
-  payment:
-    order.paymentMethod === "ONLINE"
-      ? {
-          payBy: order.payment?.expiresAt,
-          method: order.payment?.method ?? null,
-          paidAt: order.payment?.paidAt ?? null,
-          refundedAt: order.payment?.refundedAt ?? null,
-        }
-      : null,
-  shipment: order.shipment?.courier
+  /** Null for cash on delivery. */
+  payment: order.payment
+    ? {
+        /** The order ends by itself when it is not paid before this. */
+        payBy: order.payment.expiresAt,
+        /** Such as "upi" or "card". */
+        method: order.payment.method ?? null,
+        paidAt: order.payment.paidAt ?? null,
+        refundedAt: order.payment.refundedAt ?? null,
+      }
+    : null,
+  shipment: order.shipment
     ? {
         courier: order.shipment.courier,
         trackingNumber: order.shipment.trackingNumber,
         trackingUrl: order.shipment.trackingUrl,
+        /** A calendar day, such as "2027-01-05". */
         expectedDelivery: order.shipment.expectedDelivery,
       }
     : null,
   deliveredAt: order.deliveredAt ?? null,
-  cancellation: order.cancellation?.by
+  cancellation: order.cancellation
     ? { by: order.cancellation.by, reason: order.cancellation.reason }
     : null,
   canCancel: CUSTOMER_CAN_CANCEL.includes(order.status),
@@ -85,9 +110,11 @@ type WithCustomer = {
 const toAdminOrder = (order: AnyOrder & WithCustomer) => ({
   ...toPublicOrder(order),
   canCancel: SHOP_CAN_CANCEL.includes(order.status),
+  /** The only status it can get next. Null when it is finished. */
   nextStatus: NEXT_STATUS[order.status] ?? null,
-  // For finding the payment in the Razorpay dashboard.
+  /** For finding the payment in the Razorpay dashboard. Null when nothing was paid online. */
   gatewayPaymentId: order.payment?.paymentId ?? null,
+  /** Null when the account no longer exists. */
   customer: order.user && {
     _id: order.user._id,
     firstName: order.user.firstName,
@@ -102,7 +129,7 @@ const statusEntry = (status: OrderStatus, by?: Id) => ({ status, at: new Date(),
 const paymentMethods = (): PaymentMethod[] => (isOnlinePaymentReady() ? ["ONLINE", "COD"] : ["COD"]);
 
 // What the customer sees before ordering. Saves nothing.
-const previewCheckout = async (userId: Id, { addressId }: { addressId?: string }) => {
+const previewCheckout = async (userId: Id, { addressId }: PreviewRequest) => {
   const [cart, address] = await Promise.all([
     loadCart(userId).then((loaded) => priceCart(loaded)),
     addressId ? findOwnAddress(userId, addressId) : findDefaultAddress(userId),
@@ -291,7 +318,7 @@ const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, s
   throw new AppError(409, refusal?.(current.status) ?? `An order that is ${current.status} cannot become ${status}`);
 };
 
-// What the cancelled order still needs. "checkAt" makes the server look at the payment, see payment.service.js.
+// What the cancelled order still needs. "checkAt" makes the server look at the payment, see payment.service.ts.
 const closePayment = (order: OrderDocument | null): UpdateQuery<OrderFields> => {
   if (order?.paymentMethod !== "ONLINE") return { paymentStatus: "CANCELLED" };
   if (order.paymentStatus === "PAID") return { paymentStatus: "REFUND_PENDING", "payment.checkAt": new Date() };

@@ -1,6 +1,6 @@
-export const starChoices = [5, 4, 3, 2, 1] as const;
-export type Stars = (typeof starChoices)[number];
+import type { Page, Review, Stars } from "@/lib/api/types";
 
+export const starChoices = [5, 4, 3, 2, 1] as const satisfies Stars[];
 export const starWords: Record<Stars, string> = {
   1: "Poor",
   2: "Fair",
@@ -9,39 +9,10 @@ export const starWords: Record<Stars, string> = {
   5: "Excellent",
 };
 
-export type Review = {
-  _id: string;
-  /** Shortened, such as "Asha R." */
-  name: string;
-  rating: Stars | null;
-  review: string;
-  reviewedAt: string;
-};
-
-export type ReviewPage = {
-  content: Review[];
-  currentPage: number;
-  totalPages: number;
-  totalItems: number;
-};
-
-export type RatingSummary = {
-  averageRating: number;
-  ratingCount: number;
-  breakdown: Record<Stars, number>;
-};
-
-export type OwnReview = {
-  /** True once the product has been delivered to this customer. */
-  canReview: boolean;
-  rating: Stars | null;
-  review: string | null;
-};
-
 export const REVIEWS_PER_PAGE = 5;
 
 /** The pages in one list. A new review moves the others down, so one can arrive twice. */
-export const joinPages = (pages: ReviewPage[]): Review[] => [
+export const joinPages = (pages: Page<Review>[]): Review[] => [
   ...new Map(
     pages.flatMap(({ content }) => content).map((review) => [review._id, review]),
   ).values(),

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Order } from "./order.ts";
+import type { Order } from "@/lib/api/types";
 import { cancelText, paymentText } from "./payment-text.ts";
 
 type Input = Parameters<typeof paymentText>[0];

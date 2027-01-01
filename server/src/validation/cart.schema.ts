@@ -9,3 +9,4 @@ const updateCartItemSchema = z.object({ quantity });
 export { addCartItemSchema, updateCartItemSchema };
 
 export type NewCartItem = z.infer<typeof addCartItemSchema>;
+export type CartItemChange = z.infer<typeof updateCartItemSchema>;

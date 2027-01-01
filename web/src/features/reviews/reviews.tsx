@@ -4,22 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { Page, RatingSummary, Review, Stars } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
 import { OwnReview } from "./own-review";
-import {
-  countText,
-  joinPages,
-  starChoices,
-  type RatingSummary,
-  type Review,
-  type ReviewPage,
-  type Stars,
-} from "./review";
+import { countText, joinPages, starChoices } from "./review";
 import { StarRow } from "./star-row";
 import { useReviews } from "./use-reviews";
 
-type ReviewsProps = { productId: string; summary: RatingSummary; firstPage: ReviewPage };
+type ReviewsProps = { productId: string; summary: RatingSummary; firstPage: Page<Review> };
 
 /** The average, how many gave each number of stars, and what customers wrote. */
 export function Reviews({ productId, summary, firstPage }: ReviewsProps) {
@@ -122,7 +115,7 @@ type ReviewListProps = {
   productId: string;
   stars: Stars | undefined;
   onShowAll: () => void;
-  firstPage: ReviewPage;
+  firstPage: Page<Review>;
 };
 
 function ReviewList({ productId, stars, onShowAll, firstPage }: ReviewListProps) {

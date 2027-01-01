@@ -1,5 +1,5 @@
 import { BadgeIndianRupee, CreditCard, type LucideIcon } from "lucide-react";
-import type { PaymentMethod } from "@/features/orders/order";
+import type { PaymentMethod } from "@/lib/api/types";
 
 const texts: Record<PaymentMethod, { icon: LucideIcon; title: string; text: string }> = {
   ONLINE: {

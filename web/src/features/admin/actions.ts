@@ -1,8 +1,8 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import type { User } from "@/features/account/user";
 import { api } from "@/lib/api/client";
+import type { User } from "@/lib/api/types";
 import { catalogTag, productTag } from "@/lib/product-tag";
 
 /**

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import type { Bag } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
-import type { Bag } from "./bag";
 
 type Totals = Pick<Bag, "totalItems" | "totalPrice" | "totalDiscountedPrice" | "discount">;
 

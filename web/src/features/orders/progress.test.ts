@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { Order, OrderStatus } from "./order.ts";
+import type { Order, OrderStatus } from "@/lib/api/types";
 import { cannotCancelText, isOrderGroup, orderGroups, progressText, timeline } from "./progress.ts";
 
 const order = (...statuses: OrderStatus[]) => ({

@@ -1,4 +1,4 @@
-import type { Order, OrderStatus } from "@/features/orders/order";
+import type { Order, OrderStatus } from "@/lib/api/types";
 import { formatPrice, formatTime } from "../../lib/format.ts";
 
 type PlacedText = {

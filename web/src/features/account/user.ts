@@ -2,16 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import { ApiError } from "@/lib/api/client";
 import { mayBeSignedIn, sessionApi } from "@/lib/api/session";
-
-export type User = {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  mobileNo?: string;
-  role: "USER" | "ADMIN";
-  createdAt: string;
-};
+import type { User } from "@/lib/api/types";
 
 export const userKey = ["user"];
 

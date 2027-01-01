@@ -80,6 +80,9 @@ export {
   adminOrderListSchema,
 };
 
+export type PreviewRequest = z.infer<typeof previewSchema>;
+export type OwnCancellation = z.infer<typeof cancelOwnOrderSchema>;
+export type ShopCancellation = z.infer<typeof cancelByShopSchema>;
 export type NewOrder = z.infer<typeof createOrderSchema>;
 export type OrderHistoryQuery = z.infer<typeof orderHistorySchema>;
 export type Shipment = z.infer<typeof shipOrderSchema>;

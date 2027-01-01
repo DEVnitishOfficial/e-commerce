@@ -8,7 +8,7 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
-    // Files that are still JavaScript can be imported. They are not checked yet.
+    // Only the tests are JavaScript, because they also send wrong data on purpose. They are not checked.
     "allowJs": true,
     "strict": true,
     "noUncheckedIndexedAccess": true,

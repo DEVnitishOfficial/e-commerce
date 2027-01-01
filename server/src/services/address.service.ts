@@ -27,8 +27,11 @@ const toPublicAddress = (address: AddressDocument, defaultId: Id | null | undefi
 const getDefaultId = async (userId: Id, session: DbSession) =>
   (await User.findById(userId).select("defaultAddress").session(session))?.defaultAddress;
 
-const setDefault = (userId: Id, addressId: Id | null, session: ClientSession) =>
-  User.updateOne({ _id: userId }, { defaultAddress: addressId }, { session });
+// An account that was deleted in the meantime stops the transaction, so no address stays behind without an owner.
+const setDefault = async (userId: Id, addressId: Id | null, session: ClientSession) => {
+  const { matchedCount } = await User.updateOne({ _id: userId }, { defaultAddress: addressId }, { session });
+  if (!matchedCount) throw new AppError(401, "Your session is invalid or has expired");
+};
 
 // Another customer's address is reported as missing, so its existence is not revealed.
 const findOwnAddress = async (userId: Id, addressId: Id, session: DbSession = null) => {

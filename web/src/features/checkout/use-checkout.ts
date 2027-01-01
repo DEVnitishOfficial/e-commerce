@@ -1,14 +1,10 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useUser } from "@/features/account/user";
-import type { AddressDetails } from "@/features/addresses/address";
-import type { Bag } from "@/features/bag/bag";
 import { bagScope, reloadBag } from "@/features/bag/use-bag";
-import type { Order, PaymentMethod } from "@/features/orders/order";
 import { orderKey, reloadOrders } from "@/features/orders/use-order";
 import { currentLogin, sessionApi } from "@/lib/api/session";
-
-export type CheckoutPreview = Bag & { paymentMethods: PaymentMethod[] };
+import type { AddressDetails, CheckoutPreview, Order, PaymentMethod } from "@/lib/api/types";
 
 /** What will be ordered, with the price from the API. Every visit to the page asks again. */
 export function useCheckoutPreview(visit: number) {

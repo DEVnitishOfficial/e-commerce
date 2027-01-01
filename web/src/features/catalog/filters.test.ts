@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Category } from "@/lib/api/types";
 import { routes, type ProductQuery } from "../../lib/routes.ts";
 import {
   activeFilters,
@@ -10,7 +11,6 @@ import {
   parseFilters,
   toggle,
 } from "./filters.ts";
-import type { Category } from "./types.ts";
 
 const set = (filters: ProductQuery) =>
   Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined));

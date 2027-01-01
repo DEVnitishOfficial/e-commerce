@@ -142,14 +142,20 @@ const startPayment = async (userId: Id, orderId: Id) => {
     order = await createGatewayOrder(order);
   }
 
+  const { RAZORPAY_KEY_ID: keyId } = env;
+  const gatewayOrderId = order.payment?.gatewayOrderId;
   const secondsLeft = Math.floor(timeLeftMs(order) / 1000);
   if (order.status !== "PENDING") return { order: toPublicOrder(order), checkout: null };
-  if (secondsLeft <= 0) throw new AppError(409, "The time to pay for this order is over. Please order again");
+  if (!gatewayOrderId || secondsLeft <= 0) {
+    throw new AppError(409, "The time to pay for this order is over. Please order again");
+  }
+  if (!keyId) throw new AppError(503, "Online payment is not available");
   return {
     order: toPublicOrder(order),
     checkout: {
-      keyId: env.RAZORPAY_KEY_ID,
-      gatewayOrderId: order.payment?.gatewayOrderId,
+      keyId,
+      gatewayOrderId,
+      /** In paise, which is what Razorpay counts in. */
       amount: toPaise(order.totalDiscountedPrice),
       currency: CURRENCY,
       secondsLeft,

@@ -9,24 +9,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PaymentMethods } from "@/features/payment/payment-method";
 import { loadPaymentWindow } from "@/features/payment/payment-window";
 import { usePay } from "@/features/payment/use-pay";
-import type { PaymentMethod } from "@/features/orders/order";
 import { useRequireLogin } from "@/features/account/use-require-login";
-import type { User } from "@/features/account/user";
-import type { Address } from "@/features/addresses/address";
 import { useAddresses } from "@/features/addresses/use-addresses";
 import { ItemLine } from "@/features/bag/item-line";
 import { Summary, SummaryBar } from "@/features/bag/summary";
 import { ApiError, errorMessage } from "@/lib/api/client";
+import type { Address, CheckoutPreview, PaymentMethod, User } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { AddressSection } from "./address-section";
-import {
-  newRequestKey,
-  useCheckoutPreview,
-  usePlaceOrder,
-  type CheckoutPreview,
-  type Purchase,
-} from "./use-checkout";
+import { newRequestKey, useCheckoutPreview, usePlaceOrder, type Purchase } from "./use-checkout";
 
 const page = "page-gutter flex-1 py-3 lg:py-4";
 const frame = "grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4";

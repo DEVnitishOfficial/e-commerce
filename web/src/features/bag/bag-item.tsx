@@ -5,11 +5,11 @@ import { useId } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
+import type { BagItem } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { LOW_STOCK, sizeText } from "@/lib/stock";
-import type { BagItem } from "./bag";
 import { ItemPhoto } from "./item-photo";
 
 type BagItemRowProps = {

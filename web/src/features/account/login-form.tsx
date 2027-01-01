@@ -10,10 +10,11 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { PasswordField } from "@/components/ui/password-field";
 import { ApiError } from "@/lib/api/client";
 import { cookieApi } from "@/lib/api/session";
+import type { NewSession } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { showApiError } from "./form-errors";
 import { loginSchema } from "./schemas";
-import { useLeaveWhenSignedIn, useStartSession, type NewSession } from "./use-start-session";
+import { useLeaveWhenSignedIn, useStartSession } from "./use-start-session";
 
 /** "note" tells the customer why they have to log in. */
 export function LoginForm({ next, note }: { next: string; note?: string }) {

@@ -1,5 +1,5 @@
+import type { Order } from "@/lib/api/types";
 import { formatDate, formatPrice } from "../../lib/format.ts";
-import type { Order } from "./order.ts";
 
 type Paid = Pick<
   Order,

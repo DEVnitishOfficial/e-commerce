@@ -1,11 +1,11 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
+import type { Category, FilterValues } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 import { useFilters, ListLink } from "./filter-state";
 import { changeFilters } from "./filters";
-import type { Category, FilterValues } from "./types";
 
 type CategoryLinksProps = {
   categories: Category[];

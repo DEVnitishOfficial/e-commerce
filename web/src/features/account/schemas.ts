@@ -1,7 +1,7 @@
 import { z } from "zod";
 import "../../lib/zod-setup.ts";
 
-// The API has the final word. These rules repeat server/src/validation/user.schema.js, so that a mistake
+// The API has the final word. These rules repeat server/src/validation/user.schema.ts, so that a mistake
 // shows next to the input before anything is sent.
 
 export const name = (label: string) =>

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Field, SelectField } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { showApiError } from "@/features/account/form-errors";
-import type { User } from "@/features/account/user";
-import { states, type Address } from "./address";
+import type { Address, User } from "@/lib/api/types";
+import { states } from "./address";
 import { addressSchema } from "./schema";
 import { useAddresses, useSaveAddress } from "./use-addresses";
 

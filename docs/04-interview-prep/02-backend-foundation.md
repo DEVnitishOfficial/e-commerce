@@ -28,7 +28,7 @@ I wrapped every controller in a small `asyncHandler`. It awaits the controller a
 
 It separates expected errors from bugs. Expected errors, such as "Order not found" or invalid data, get a 4xx status and a clear message. Anything else is logged on the server, and the client only sees "Something went wrong", because raw errors can reveal internal details.
 
-**In the code:** `src/middleware/errorHandler.js`
+**In the code:** `src/middleware/errorHandler.ts`
 
 </details>
 
