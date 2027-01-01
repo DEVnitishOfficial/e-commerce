@@ -263,7 +263,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | 1 | Email service: order confirmation and delivery updates | An email provider |
 | 2 | Password reset and email verification | 1 |
 | 3 | Wishlist. **Done in step 23** | |
-| 4 | Coupons and offers | |
+| 4 | Coupons and offers. **Done in step 24** | |
 | 5 | Returns, replacements and refunds after delivery | Razorpay refunds |
 | 6 | Product image upload | An image storage provider |
 | 7 | Invoice PDF | |
@@ -286,6 +286,26 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - The heart is on every product card and on the product page. A visitor logs in first, comes back to the same page, and the product is saved.
 - "Move to bag" asks for the size when there are several. "Move to wishlist" is in the bag, with "Undo".
 - A product that is sold out or no longer sold stays on the list and says so.
+
+### Step 24. Coupons and offers
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/coupons` | Public | The offers that everyone may see and that can be used today |
+| GET | `/api/cart/offers` | Customer | What this customer can use, the biggest saving first. `missing` says how many rupees the bag is short of |
+| PUT | `/api/cart/coupon` | Customer | Puts a `code` in the bag. After 30 refused codes, wait up to 15 minutes |
+| DELETE | `/api/cart/coupon` | Customer | Takes it out |
+| GET | `/api/admin/coupons` | Admin | All coupons in pages, the newest first |
+| GET | `/api/admin/coupons/:id` | Admin | One coupon |
+| POST | `/api/admin/coupons` | Admin | Adds one. The code can never be changed |
+| PUT | `/api/admin/coupons/:id` | Admin | Changes everything else. `isActive: false` pauses it. Needs the `revision` that was read, and answers 409 when someone else has changed it since |
+| DELETE | `/api/admin/coupons/:id` | Admin | Only while no order has used it |
+
+- A coupon is a percentage, with a highest discount if wanted, or a fixed amount. It can need a smallest order, a first order, and days. It can be limited in total and for each customer.
+- One coupon for each order. It comes on top of product discounts, and `totalDiscountedPrice` is still what the customer pays.
+- The cart, the preview and the order have a `coupon`. In the cart it can have an `issue`: `UNKNOWN`, `EXPIRED`, `USED_UP`, `NOT_FIRST_ORDER`, `ALREADY_USED` or `MIN_TOTAL`. It saves nothing then, and the cart can still be ordered.
+- A cancelled or unpaid order gives the use back.
+- Not included: coupons for only some products or categories.
 
 ## Agreed choices
 

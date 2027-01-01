@@ -23,6 +23,8 @@ import adminReviewRouter from "./routes/adminReview.route.ts";
 import checkHealth from "./controller/health.controller.ts";
 import clientErrorRouter from "./routes/clientError.route.ts";
 import { receiveWebhook } from "./controller/payment.controller.ts";
+import adminCouponRouter from "./routes/adminCoupon.route.ts";
+import couponRouter from "./routes/coupon.route.ts";
 import wishlistRouter from "./routes/wishlist.route.ts";
 import paymentRouter from "./routes/payment.routes.ts";
 
@@ -49,12 +51,14 @@ app.use("/api/admin/products", adminProductRouter);
 app.use("/api/cart", cartRouter);
 app.use("/api/cart_items", cartItemRouter);
 app.use("/api/wishlist", wishlistRouter);
+app.use("/api/coupons", couponRouter);
 app.use("/api/checkout", checkoutRouter);
 app.use("/api/orders", orderRouter);
 app.use("/api/reviews", reviewRouter);
 app.use("/api/ratings", ratingRouter);
 app.use("/api/admin/orders", adminOrderRoutes);
 app.use("/api/admin/reviews", adminReviewRouter);
+app.use("/api/admin/coupons", adminCouponRouter);
 app.use("/api/payments", paymentRouter);
 app.use("/api/client-errors", clientErrorRouter);
 

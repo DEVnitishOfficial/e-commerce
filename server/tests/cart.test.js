@@ -38,7 +38,7 @@ describe("cart", () => {
   it("starts empty and cannot be checked out", async () => {
     const cart = await (await newCustomer()).get();
     assert.deepEqual(cart, {
-      items: [], totalItems: 0, totalPrice: 0, totalDiscountedPrice: 0, discount: 0, canCheckout: false,
+      items: [], totalItems: 0, totalPrice: 0, totalDiscountedPrice: 0, discount: 0, coupon: null, canCheckout: false,
     });
   });
 

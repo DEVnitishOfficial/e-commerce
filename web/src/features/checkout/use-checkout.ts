@@ -1,7 +1,7 @@
-import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useUser } from "@/features/account/user";
-import { bagScope, reloadBag } from "@/features/bag/use-bag";
+import { bagScope, reloadBag, useIsBagBusy } from "@/features/bag/use-bag";
 import { orderKey, reloadOrders } from "@/features/orders/use-order";
 import { currentLogin, sessionApi } from "@/lib/api/session";
 import type { AddressDetails, CheckoutPreview, Order, PaymentMethod } from "@/lib/api/types";
@@ -10,8 +10,7 @@ import type { AddressDetails, CheckoutPreview, Order, PaymentMethod } from "@/li
 export function useCheckoutPreview(visit: number) {
   const userId = useUser().data?._id;
   // Changes to the bag that are still being saved must be in the price.
-  const isBusy =
-    useIsMutating({ predicate: ({ options }) => options.scope?.id === bagScope.id }) > 0;
+  const isBusy = useIsBagBusy();
   return useQuery({
     queryKey: ["checkout", userId, visit],
     queryFn: () =>

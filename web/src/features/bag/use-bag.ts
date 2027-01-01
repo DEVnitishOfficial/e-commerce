@@ -1,4 +1,5 @@
 import {
+  useIsMutating,
   useMutation,
   useMutationState,
   useQuery,
@@ -16,6 +17,10 @@ const bagKey = (userId?: string) => ["bag", userId];
 const changeKey = ["change-bag"];
 // Changes are sent one after another, in the order they were made.
 export const bagScope = { id: "bag" };
+
+/** True while anything about the bag is being saved, or waits for it. */
+export const useIsBagBusy = () =>
+  useIsMutating({ predicate: ({ options }) => options.scope?.id === bagScope.id }) > 0;
 
 /** The bag, including changes that are still being saved. */
 export function useBag() {
@@ -47,7 +52,7 @@ export function useBag() {
 const currentKey = (queries: QueryClient) => bagKey(queries.getQueryData<User>(userKey)?._id);
 
 // Every answer is the whole bag. A bag that was asked for earlier must not replace it.
-const saveBag = (queries: QueryClient, bag: Bag) => {
+export const saveBag = (queries: QueryClient, bag: Bag) => {
   const queryKey = currentKey(queries);
   void queries.cancelQueries({ queryKey });
   queries.setQueryData(queryKey, bag);

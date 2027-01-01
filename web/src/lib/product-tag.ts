@@ -6,3 +6,6 @@ export const productTag = (id: string) => `product-${id.toLowerCase()}`;
 
 /** Every list, filter and menu, which can all change when the shop changes one product. */
 export const catalogTag = "catalog";
+
+/** The coupons that everyone may see. */
+export const offersTag = "offers";

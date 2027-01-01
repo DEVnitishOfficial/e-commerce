@@ -19,7 +19,8 @@ import type {
   ShopOrderQuery,
 } from "../validation/order.schema.ts";
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.ts";
-import { isBuyable, loadCart, priceCart, returnToCart, type BuyableItem } from "./cart.service.ts";
+import { emptyCart, isBuyable, loadCart, priceCart, returnToCart, type BuyableItem } from "./cart.service.ts";
+import { returnCoupon, takeCoupon } from "./coupon.service.ts";
 
 const MINUTE_MS = 60 * 1000;
 const PAY_WITHIN_MS = 15 * MINUTE_MS;
@@ -67,8 +68,12 @@ const toPublicOrder = (order: AnyOrder) => ({
   shippingAddress: addressDetails(order.shippingAddress),
   totalItems: order.totalItems,
   totalPrice: order.totalPrice,
+  /** What the customer pays, after all discounts. */
   totalDiscountedPrice: order.totalDiscountedPrice,
+  /** From reduced products only. The coupon comes on top. */
   discount: order.discount,
+  /** Null when none was used. */
+  coupon: order.coupon ? { code: order.coupon.code, discount: order.coupon.discount } : null,
   paymentMethod: order.paymentMethod,
   /** CANCELLED: nothing was paid, and nothing has to be. */
   paymentStatus: order.paymentStatus,
@@ -210,6 +215,11 @@ const createOrder = (userId: Id, purchase: NewOrder) =>
 
     // One at a time: a transaction does not support parallel operations.
     for (const item of items) await takeStock(item, session);
+    // Priced in this transaction a moment ago. One that saves nothing is left out, and so stays unused.
+    const coupon = priced.coupon?.discount
+      ? { code: priced.coupon.code, discount: priced.coupon.discount }
+      : undefined;
+    if (coupon) await takeCoupon(coupon.code, session);
 
     const isOnline = paymentMethod === "ONLINE";
     const status = isOnline ? "PENDING" : "PLACED";
@@ -224,6 +234,7 @@ const createOrder = (userId: Id, purchase: NewOrder) =>
       totalPrice: priced.totalPrice,
       totalDiscountedPrice: priced.totalDiscountedPrice,
       discount: priced.discount,
+      coupon,
       paymentMethod,
       ...(isOnline && {
         payment: { expiresAt, checkAt: new Date(expiresAt.getTime() + PAYMENT_GRACE_MS) },
@@ -232,7 +243,7 @@ const createOrder = (userId: Id, purchase: NewOrder) =>
       statusHistory: [statusEntry(status, userId)],
     }).save({ session });
 
-    cart.set({ items: [] });
+    cart.set(emptyCart);
     await cart.save({ session });
     return toPublicOrder(order);
   });
@@ -340,7 +351,8 @@ const cancel = ({ changes, ...move }: Omit<Move, "status" | "session">) =>
       status: "CANCELLED",
       session,
     });
-    if (before?.status === "PENDING") await returnToCart(order.user, order.items, session);
+    if (before?.status === "PENDING") await returnToCart(order, session);
+    if (order.coupon) await returnCoupon(order.coupon.code, session);
     for (const item of order.items) await returnStock(item, session);
     return order;
   });

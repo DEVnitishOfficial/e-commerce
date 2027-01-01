@@ -3,17 +3,27 @@ import type { Bag } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 
-type Totals = Pick<Bag, "totalItems" | "totalPrice" | "totalDiscountedPrice" | "discount">;
+type Totals = Pick<Bag, "totalItems" | "totalPrice" | "totalDiscountedPrice" | "discount"> & {
+  coupon: { code: string; discount: number } | null;
+};
 
 export const itemCount = (count: number) => (count === 1 ? "1 item" : `${count} items`);
 
+type SummaryProps = {
+  totals: Totals;
+  /** Where the customer chooses a coupon. */
+  coupon: ReactNode;
+  children: ReactNode;
+};
+
 /** The totals, and under them the main action of the page. */
-export function Summary({ totals, children }: { totals: Totals; children: ReactNode }) {
+export function Summary({ totals, coupon, children }: SummaryProps) {
   return (
     <section aria-labelledby="summary" className="panel lg:sticky lg:top-35">
       <h2 id="summary" className="type-h3">
         Order summary
       </h2>
+      <div className="mt-4">{coupon}</div>
       <TotalLines totals={totals} className="mt-4" />
       <div className="mt-5 max-lg:hidden">{children}</div>
     </section>
@@ -28,6 +38,13 @@ export const TotalLines = ({ totals, className }: { totals: Totals; className?: 
     />
     {totals.discount > 0 && (
       <Line label="Discount" value={`−${formatPrice(totals.discount)}`} className="text-leaf" />
+    )}
+    {totals.coupon !== null && totals.coupon.discount > 0 && (
+      <Line
+        label={`Coupon ${totals.coupon.code}`}
+        value={`−${formatPrice(totals.coupon.discount)}`}
+        className="text-leaf"
+      />
     )}
     <Line label="Delivery" value="Free" className="text-leaf" />
     <div className="flex justify-between gap-4 border-t border-line pt-3 text-lg font-bold">

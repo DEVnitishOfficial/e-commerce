@@ -1,4 +1,5 @@
 import { saleLink } from "@/components/layout/navigation";
+import { HomeOffers } from "@/features/coupons/home-offers";
 import { CategoryTiles } from "@/features/home/category-tiles";
 import { Collections } from "@/features/home/collections";
 import { HeroCarousel } from "@/features/home/hero-carousel";
@@ -16,6 +17,7 @@ export default function HomePage() {
       <CategoryTiles />
       <div className="page-gutter space-y-3 pt-3 lg:space-y-4 lg:pt-4">
         <HeroCarousel />
+        <HomeOffers />
         <ProductRow
           title="Best offers"
           href={saleLink.href}

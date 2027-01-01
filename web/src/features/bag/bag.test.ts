@@ -21,6 +21,7 @@ const bagOf = (...items: BagItem[]): Bag => ({
   totalPrice: 0,
   totalDiscountedPrice: 0,
   discount: 0,
+  coupon: null,
   canCheckout: false,
 });
 
@@ -46,6 +47,29 @@ test("changes the quantity, the prices and the totals", () => {
     [totalItems, totalPrice, totalDiscountedPrice, discount, canCheckout],
     [5, 5000, 3000, 2000, true],
   );
+});
+
+test("a changed quantity changes what the coupon saves", () => {
+  const offer = {
+    code: "TEN",
+    kind: "PERCENT" as const,
+    value: 10,
+    maxDiscount: 150,
+    minTotal: 1200,
+    endsOn: null,
+    isFirstOrderOnly: false,
+  };
+  const withCoupon = (quantity: number, issue: NonNullable<Bag["coupon"]>["issue"] = null) => {
+    const bag = { ...bagOf(item("a")), coupon: { code: "TEN", discount: 120, issue, offer } };
+    const { coupon, discount, totalDiscountedPrice } = applyChanges(bag, [
+      { itemId: "a", quantity },
+    ]);
+    return [coupon?.discount, coupon?.issue, discount, totalDiscountedPrice];
+  };
+  assert.deepEqual(withCoupon(1), [0, "MIN_TOTAL", 400, 600]);
+  assert.deepEqual(withCoupon(2, "MIN_TOTAL"), [120, null, 800, 1080]);
+  assert.deepEqual(withCoupon(3), [150, null, 1200, 1650], "never more than the highest discount");
+  assert.deepEqual(withCoupon(3, "EXPIRED")[1], "EXPIRED", "more items do not help then");
 });
 
 test("removes items, and ignores changes to items that are already gone", () => {

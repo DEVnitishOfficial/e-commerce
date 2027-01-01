@@ -5,6 +5,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
+import { CouponBox } from "@/features/coupons/coupon-box";
 import { useWishlist } from "@/features/wishlist/wishlist-provider";
 import { errorMessage } from "@/lib/api/client";
 import type { Bag, BagItem } from "@/lib/api/types";
@@ -224,7 +225,9 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
               {place === bag.items.length && undoRow}
             </ul>
           </section>
-          <Summary totals={bag}>{checkout}</Summary>
+          <Summary totals={bag} coupon={<CouponBox bag={bag} />}>
+            {checkout}
+          </Summary>
         </div>
       </div>
       <SummaryBar total={bag.totalDiscountedPrice}>{checkout}</SummaryBar>

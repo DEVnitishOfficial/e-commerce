@@ -5,6 +5,7 @@ import { HashTarget } from "@/components/ui/hash-target";
 import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ProductOffers } from "@/features/coupons/product-offers";
 import { getReviews } from "@/features/reviews/api";
 import { Reviews, ReviewsSkeleton } from "@/features/reviews/reviews";
 import type { Product } from "@/lib/api/types";
@@ -71,6 +72,9 @@ export async function ProductDetails({ id }: { id: string }) {
               />
             </div>
             <PurchaseControls />
+            <Suspense fallback={<Skeleton className="h-60" />}>
+              <ProductOffers />
+            </Suspense>
             <ul className="grid gap-4 border-y border-line py-5 sm:grid-cols-2">
               {promises.map(({ icon: Icon, title, text }) => (
                 <li key={title} className="flex gap-3">

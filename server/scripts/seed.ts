@@ -1,16 +1,18 @@
 // Fills the local database with sample products, one customer and one admin. Safe to run again.
-// With --fresh it first deletes every product, category, order, review and wishlist, and empties the carts. Accounts are kept.
+// With --fresh it first deletes every product, category, order, review, wishlist and coupon, and empties the carts. Accounts are kept.
 import mongoose from "mongoose";
 import { readFile } from "node:fs/promises";
 import env from "../src/config/env.ts";
 import connectDb from "../src/config/db.ts";
 import Cart from "../src/models/cart.model.ts";
 import Category from "../src/models/category.model.ts";
+import Coupon from "../src/models/coupon.model.ts";
 import Order from "../src/models/order.model.ts";
 import Product from "../src/models/product.model.ts";
 import Review from "../src/models/review.model.ts";
 import WishlistItem from "../src/models/wishlist.model.ts";
 import User from "../src/models/user.model.ts";
+import { emptyCart } from "../src/services/cart.service.ts";
 import { createMultipleProduct } from "../src/services/product.service.ts";
 import { createUser } from "../src/services/user.service.ts";
 
@@ -18,6 +20,15 @@ const PASSWORD = "password123";
 const USERS = [
   { firstName: "demo", lastName: "user", email: "demo@example.com", role: "USER" },
   { firstName: "demo", lastName: "admin", email: "admin@example.com", role: "ADMIN" },
+] as const;
+
+const always = { startsOn: "2026-01-01", endsOn: null, isPublic: true, isActive: true };
+const COUPONS = [
+  { ...always, code: "WELCOME10", kind: "PERCENT", value: 10, maxDiscount: 500, maxUsesPerCustomer: 1, isFirstOrderOnly: true },
+  { ...always, code: "FESTIVE500", kind: "AMOUNT", value: 500, minTotal: 4999, maxUsesPerCustomer: 2 },
+  { ...always, code: "STYLE15", kind: "PERCENT", value: 15, maxDiscount: 2000, minTotal: 9999 },
+  // Works, but is shown to nobody.
+  { ...always, code: "THANKYOU250", kind: "AMOUNT", value: 250, minTotal: 1499, maxUses: 100, maxUsesPerCustomer: 1, isPublic: false },
 ] as const;
 
 // These passwords are public, so never create the accounts on a shared database.
@@ -40,13 +51,16 @@ try {
   }
 
   if (process.argv.includes("--fresh")) {
-    for (const { collection } of [Review, Order, WishlistItem, Product, Category]) {
+    for (const { collection } of [Review, Order, WishlistItem, Coupon, Product, Category]) {
       const { deletedCount } = await collection.deleteMany({});
       console.log(`Deleted ${deletedCount} from ${collection.collectionName}`);
     }
     // An account without a cart cannot shop, so carts are emptied, not deleted.
-    await Cart.updateMany({}, { items: [] });
+    await Cart.updateMany({}, emptyCart);
   }
+
+  if (await Coupon.exists({})) console.log("Coupons already exist, none added.");
+  else console.log(`Added ${(await Coupon.create([...COUPONS])).length} coupons`);
 
   if (await Product.exists({})) {
     console.log("Products already exist, none added. To replace them, run: npm run seed -- --fresh");

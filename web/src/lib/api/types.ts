@@ -2,6 +2,11 @@
 
 export type BagIssue = "NOT_ENOUGH_STOCK" | "OUT_OF_STOCK" | "UNAVAILABLE";
 
+/** Why a coupon in the bag saves nothing right now. */
+export type CouponIssue = "ALREADY_USED" | "EXPIRED" | "MIN_TOTAL" | "NOT_FIRST_ORDER" | "UNKNOWN" | "USED_UP";
+
+export type CouponState = "ENDED" | "PAUSED" | "PLANNED" | "RUNNING" | "USED_UP";
+
 export type OrderStatus = "CANCELLED" | "CONFIRMED" | "DELIVERED" | "OUT_FOR_DELIVERY" | "PENDING" | "PLACED" | "SHIPPED";
 
 export type PaymentMethod = "COD" | "ONLINE";
@@ -152,8 +157,19 @@ export type Bag = {
   items: BagItem[];
   totalItems: number;
   totalPrice: number;
+  /** What the customer pays, after all discounts. */
   totalDiscountedPrice: number;
+  /** From reduced products only. The coupon comes on top. */
   discount: number;
+  /** The coupon in the bag. It can stop working, for example when the bag gets smaller. */
+  coupon: {
+    code: string;
+    /** What it saves now, in rupees. Zero when there is an issue. */
+    discount: number;
+    issue: CouponIssue | null;
+    /** Null when there is no such coupon. */
+    offer: Offer | null;
+  } | null;
   canCheckout: boolean;
 };
 
@@ -190,6 +206,70 @@ export type BagItem = {
   issue: BagIssue | null;
 };
 
+/** What customers may know about a coupon. */
+export type Offer = {
+  code: string;
+  kind: "AMOUNT" | "PERCENT";
+  /** Percent, or whole rupees. */
+  value: number;
+  /** The most a percentage can save. Null for no limit. */
+  maxDiscount: number | null;
+  /** The bag must cost at least this much, after product discounts. */
+  minTotal: number;
+  /** The last day, such as "2027-01-31". Null for no end. */
+  endsOn: string | null;
+  isFirstOrderOnly: boolean;
+};
+
+/** An offer with what it does for the bag of this customer. */
+export type BagOffer = {
+  /** What it saves with this bag. Zero while the bag is too small. */
+  discount: number;
+  /** How many rupees the bag is short of. Zero when it can be used. */
+  missing: number;
+  code: string;
+  kind: "AMOUNT" | "PERCENT";
+  /** Percent, or whole rupees. */
+  value: number;
+  /** The most a percentage can save. Null for no limit. */
+  maxDiscount: number | null;
+  /** The bag must cost at least this much, after product discounts. */
+  minTotal: number;
+  /** The last day, such as "2027-01-31". Null for no end. */
+  endsOn: string | null;
+  isFirstOrderOnly: boolean;
+};
+
+/** A coupon with what only the shop may see. */
+export type ShopCoupon = {
+  /** The first day, such as "2027-01-01". */
+  startsOn: string;
+  /** For all customers together. Null for no limit. */
+  maxUses: number | null;
+  /** Null for no limit. */
+  maxUsesPerCustomer: number | null;
+  /** False for a code that the shop does not show to anyone. */
+  isPublic: boolean;
+  isActive: boolean;
+  /** Orders with this coupon, without the cancelled ones. */
+  usedCount: number;
+  state: CouponState;
+  /** Send it back with a change. It is refused when someone else has changed the coupon since. */
+  revision: number;
+  code: string;
+  kind: "AMOUNT" | "PERCENT";
+  /** Percent, or whole rupees. */
+  value: number;
+  /** The most a percentage can save. Null for no limit. */
+  maxDiscount: number | null;
+  /** The bag must cost at least this much, after product discounts. */
+  minTotal: number;
+  /** The last day, such as "2027-01-31". Null for no end. */
+  endsOn: string | null;
+  isFirstOrderOnly: boolean;
+  _id: string;
+};
+
 export type WishlistItem = {
   product: Product;
   /** False when the shop has taken it out of sale. Its page does not exist then. */
@@ -214,8 +294,19 @@ export type CheckoutPreview = {
   items: BagItem[];
   totalItems: number;
   totalPrice: number;
+  /** What the customer pays, after all discounts. */
   totalDiscountedPrice: number;
+  /** From reduced products only. The coupon comes on top. */
   discount: number;
+  /** The coupon in the bag. It can stop working, for example when the bag gets smaller. */
+  coupon: {
+    code: string;
+    /** What it saves now, in rupees. Zero when there is an issue. */
+    discount: number;
+    issue: CouponIssue | null;
+    /** Null when there is no such coupon. */
+    offer: Offer | null;
+  } | null;
 };
 
 export type Order = {
@@ -231,8 +322,15 @@ export type Order = {
   shippingAddress: AddressDetails;
   totalItems: number;
   totalPrice: number;
+  /** What the customer pays, after all discounts. */
   totalDiscountedPrice: number;
+  /** From reduced products only. The coupon comes on top. */
   discount: number;
+  /** Null when none was used. */
+  coupon: {
+    code: string;
+    discount: number;
+  } | null;
   paymentMethod: PaymentMethod;
   /** CANCELLED: nothing was paid, and nothing has to be. */
   paymentStatus: PaymentStatus;
@@ -313,8 +411,15 @@ export type ShopOrder = {
   shippingAddress: AddressDetails;
   totalItems: number;
   totalPrice: number;
+  /** What the customer pays, after all discounts. */
   totalDiscountedPrice: number;
+  /** From reduced products only. The coupon comes on top. */
   discount: number;
+  /** Null when none was used. */
+  coupon: {
+    code: string;
+    discount: number;
+  } | null;
   paymentMethod: PaymentMethod;
   /** CANCELLED: nothing was paid, and nothing has to be. */
   paymentStatus: PaymentStatus;
