@@ -6,7 +6,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Price } from "@/components/ui/price";
 import type { BagItem } from "@/lib/api/types";
-import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { LOW_STOCK, sizeText } from "@/lib/stock";
@@ -18,9 +17,10 @@ type BagItemRowProps = {
   problem: string | undefined;
   onChange: (quantity: number) => void;
   onRemove: () => void;
+  onMove: () => void;
 };
 
-export function BagItemRow({ item, problem, onChange, onRemove }: BagItemRowProps) {
+export function BagItemRow({ item, problem, onChange, onRemove, onMove }: BagItemRowProps) {
   const { product, size, quantity, maxQuantity, issue } = item;
   const known = product.title !== undefined;
   const title = known ? product.title : "A product we no longer sell";
@@ -71,9 +71,16 @@ export function BagItemRow({ item, problem, onChange, onRemove }: BagItemRowProp
               onChange={onChange}
             />
           )}
-          <Button variant="quiet" className={cn("px-3", !canBuySome && "-ml-3")} onClick={onRemove}>
-            Remove <span className="sr-only">{title}</span>
-          </Button>
+          <div className="-ml-3 flex flex-wrap">
+            <Button variant="quiet" className="px-3" onClick={onRemove}>
+              Remove <span className="sr-only">{title}</span>
+            </Button>
+            {issue !== "UNAVAILABLE" && (
+              <Button variant="quiet" className="px-3" onClick={onMove}>
+                Move to wishlist <span className="sr-only">{title}</span>
+              </Button>
+            )}
+          </div>
         </div>
         <p role="alert" className="type-small font-medium text-madder">
           {problem}

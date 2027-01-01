@@ -3,8 +3,14 @@ import { Suspense } from "react";
 import { AuthFormSkeleton, AuthPage } from "@/features/account/auth-page";
 import { LoginForm } from "@/features/account/login-form";
 import { safeNextPage } from "@/lib/next-page";
+import type { LoginReason } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false } };
+
+const notes: Record<LoginReason, string> = {
+  bag: "Log in and we will put it in your bag.",
+  wishlist: "Log in and we will save it to your wishlist.",
+};
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
@@ -13,7 +19,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         {searchParams.then(({ next, for: reason }) => (
           <LoginForm
             next={safeNextPage(next)}
-            note={reason === "bag" ? "Log in and we will put it in your bag." : undefined}
+            note={reason === "bag" || reason === "wishlist" ? notes[reason] : undefined}
           />
         ))}
       </Suspense>

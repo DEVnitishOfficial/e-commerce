@@ -6,6 +6,8 @@ const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "must be a valid id");
 // Sizes are always stored in capitals, so "m" and "M" are the same size.
 const sizeName = z.string().trim().min(1).max(20).transform((value) => value.toUpperCase());
 
+const productParams = z.object({ productId: objectId });
+
 const paginationSchema = z.object({
   pageNumber: z.coerce.number().int().min(1).max(100000).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(10),
@@ -14,4 +16,4 @@ const paginationSchema = z.object({
 type PageRequest = z.infer<typeof paginationSchema>;
 
 export type { PageRequest };
-export { name, mobileNo, objectId, sizeName, paginationSchema };
+export { name, mobileNo, objectId, sizeName, productParams, paginationSchema };

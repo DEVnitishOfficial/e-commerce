@@ -32,7 +32,7 @@ Colours are defined once, in [globals.css](../../web/src/app/globals.css). Tailw
 | `indigo-wash` | `#E8E9F8` | Information |
 | `marigold` | `#F5AE1B` | Offers, and actions on indigo |
 | `marigold-wash` | `#FEF2D5` | Warm sections, warnings |
-| `madder`, `madder-wash` | `#B0202C`, `#FBE9EA` | Errors, the Sale link |
+| `madder`, `madder-wash` | `#B0202C`, `#FBE9EA` | Errors, the Sale link, the heart of a saved product |
 | `leaf`, `leaf-wash` | `#1B6843`, `#E4F3EB` | Savings, success |
 
 - One main action in each area. Only that one is indigo.
@@ -128,7 +128,9 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `Skeleton` | Same shape as what is loading, so the page does not jump |
 | `SmartImage` | Replaces a photo that fails to load |
 | `SizePicker` | Sold-out sizes stay visible but cannot be chosen |
-| `ProductCard` | One link per card. The photo carries a label only for sold out or low stock |
+| `ProductCard` | One link per card, and a heart on the photo. The photo carries a label only for sold out or low stock |
+| `HeartButton`, `HeartButtonLarge` | Saves a product. A filled heart is saved, and screen readers hear "pressed". On photos it is 36 px, but 44 px can be tapped |
+| Notice (`WishlistProvider`) | A short line at the bottom after pressing a heart, with "Undo" or "View wishlist". It goes after 6 seconds, but not while someone points at it or uses it. Problems stay until they are closed |
 | `Rail` | A row that scrolls sideways, with arrow buttons |
 | `Breadcrumbs` | The way back up, on every page below the home page |
 | `FilterColumn`, `FilterDialog` | The same filters twice: beside the list on wide screens, where changes show at once, and over the list on phones, where one button applies them |
@@ -146,7 +148,8 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `NextStep` | On the shop's order page: the one thing that can happen now, with what to check before it |
 | `BagLink` | The bag in the header, with the number of items |
 | `BagPanel` | Shows that adding worked. From the right on wide screens, from below on phones |
-| `BagItemRow` | One item: photo, notices, quantity, remove. The quantity is a normal select, because one choice is one request and phones show their own list |
+| `MoveToBag` | On the wishlist. Asks for the size in a small panel when there are several |
+| `BagItemRow` | One item: photo, notices, quantity, remove, move to the wishlist. The quantity is a normal select, because one choice is one request and phones show their own list |
 | `Summary`, `SummaryBar` | The totals with the main action. On phones, the bar keeps the total and the button in reach |
 | `PaymentMethods` | The ways to pay, as a radio group. Each choice is a whole row that can be pressed |
 | `PaymentDue` | The button for an order that is not paid yet. After a payment that we could not confirm it says "Check my payment", so nobody pays twice |

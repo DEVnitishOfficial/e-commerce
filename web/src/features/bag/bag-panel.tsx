@@ -19,9 +19,9 @@ import { ApiError, errorMessage } from "@/lib/api/client";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { sizeText } from "@/lib/stock";
+import { waitingForBag } from "@/lib/waiting";
 import { ItemPhoto } from "./item-photo";
 import { useAddItem, useBag } from "./use-bag";
-import { keepWaiting } from "./waiting-item";
 
 type Added = { productId: string; size: string };
 /** Gives back a message when it did not work. */
@@ -60,7 +60,7 @@ export function BagPanel({ children }: { children: ReactNode }) {
         setOpen(true);
       } catch (error) {
         if (!(error instanceof ApiError && error.status === 401)) return errorMessage(error);
-        keepWaiting(productId, size);
+        waitingForBag.keep(productId, size);
         router.push(routes.login(routes.product(productId), "bag"));
       }
     },

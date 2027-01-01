@@ -190,6 +190,14 @@ export type BagItem = {
   issue: BagIssue | null;
 };
 
+export type WishlistItem = {
+  product: Product;
+  /** False when the shop has taken it out of sale. Its page does not exist then. */
+  isOnSale: boolean;
+  /** What it cost when it was saved. Null unless it is cheaper now. */
+  previousPrice: number | null;
+};
+
 export type CheckoutPreview = {
   canCheckout: boolean;
   shippingAddress: {

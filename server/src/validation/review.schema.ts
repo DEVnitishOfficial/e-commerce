@@ -12,14 +12,13 @@ const ratingSchema = z.object({ productId: objectId, rating });
 const reviewSchema = z.object({ productId: objectId, review });
 // "review: null" removes the text. It must be sent, so the text cannot be removed by accident.
 const ownReviewSchema = z.object({ rating, review: review.nullable() });
-const productParams = z.object({ productId: objectId });
 const reviewListQuery = paginationSchema.extend({
   rating: z.coerce.number().int().min(1).max(5).optional(),
 });
 
 const shopReviewsQuery = paginationSchema.extend({ productId: objectId.optional() });
 
-export { shopReviewsQuery, ratingSchema, reviewSchema, ownReviewSchema, productParams, reviewListQuery };
+export { shopReviewsQuery, ratingSchema, reviewSchema, ownReviewSchema, reviewListQuery };
 
 export type NewRating = z.infer<typeof ratingSchema>;
 export type NewReview = z.infer<typeof reviewSchema>;

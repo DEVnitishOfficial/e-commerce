@@ -29,7 +29,7 @@ npm --prefix server run seed
 | Customer | `demo@example.com` | `password123` |
 | Admin | `admin@example.com` | `password123` |
 
-To replace all products with the sample catalogue, run `npm --prefix server run seed -- --fresh`. This also deletes every category, order and review in the local database, and empties the bags. Accounts are kept.
+To replace all products with the sample catalogue, run `npm --prefix server run seed -- --fresh`. This also deletes every category, order, review and wishlist in the local database, and empties the bags. Accounts are kept.
 
 `server/.env` is ignored by git.
 

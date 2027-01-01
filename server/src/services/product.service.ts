@@ -308,7 +308,10 @@ const getFilterValues = async (options: ProductQuery) => {
   };
 };
 
+export type { ShownProduct };
 export {
+  CATEGORY_FIELDS,
+  toPublicProduct,
   averageOf,
   countShopProducts,
   getShopProduct,

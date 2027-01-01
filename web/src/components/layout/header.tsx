@@ -1,4 +1,4 @@
-import { Package } from "lucide-react";
+import { Heart, Package } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { routes } from "@/lib/routes";
@@ -30,6 +30,10 @@ export function Header({ account, bag }: HeaderProps) {
             <Link href={routes.orders()} className={`${headerAction} max-lg:hidden`}>
               <Package aria-hidden className="size-5.5" />
               Orders
+            </Link>
+            <Link href={routes.wishlist()} className={`${headerAction} max-lg:hidden`}>
+              <Heart aria-hidden className="size-5.5" />
+              <span className="max-xl:sr-only">Wishlist</span>
             </Link>
             {bag}
           </nav>

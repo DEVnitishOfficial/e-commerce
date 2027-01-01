@@ -18,7 +18,7 @@ A complete shop for clothing and accessories: customers search, order, pay and f
 **For customers**
 
 - Search, categories and filters by size, colour, price and discount
-- Accounts, a shopping bag, saved addresses and checkout
+- Accounts, a shopping bag, a wishlist that shows price drops, saved addresses and checkout
 - Online payment with Razorpay (UPI, cards, net banking) or cash on delivery
 - Order tracking, cancelling with refunds, and reviews by people who received the product
 

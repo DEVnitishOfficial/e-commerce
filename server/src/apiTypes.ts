@@ -20,6 +20,7 @@ import type {
 import type { getOwnReview, getRatingSummary, listReviews, listReviewsForShop } from "./services/review.service.ts";
 import type { getAllUser, toPublicUser } from "./services/user.service.ts";
 import type { startSession } from "./controller/auth.controller.ts";
+import type { listWishlist } from "./services/wishlist.service.ts";
 import type { OrderStatus, PaymentMethod, PaymentStatus } from "./utils/orderStatus.ts";
 import type { toPage } from "./utils/page.ts";
 
@@ -48,6 +49,7 @@ export type ProductCounts = Answer<typeof countShopProducts>;
 export type Bag = Answer<typeof findUserCart>;
 export type BagItem = Bag["items"][number];
 
+export type WishlistItem = Answer<typeof listWishlist>["content"][number];
 export type CheckoutPreview = Answer<typeof previewCheckout>;
 
 export type Order = Answer<typeof toPublicOrder>;

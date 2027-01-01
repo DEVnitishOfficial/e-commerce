@@ -11,6 +11,7 @@ const columns = [
     links: [
       { label: "Profile", href: routes.account },
       { label: "Orders and delivery", href: routes.orders() },
+      { label: "Wishlist", href: routes.wishlist() },
       { label: "Shopping bag", href: routes.cart },
       saleLink,
     ],

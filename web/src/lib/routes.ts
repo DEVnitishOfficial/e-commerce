@@ -19,8 +19,8 @@ export type ProductQuery = {
 const withNext = (path: string, next?: string) =>
   next && next !== "/" ? `${path}?next=${encodeURIComponent(next).replaceAll("%2F", "/")}` : path;
 
-/** "bag" explains on the login page why it opened. */
-type LoginReason = "bag";
+/** Explains on the login page why it opened. */
+export type LoginReason = "bag" | "wishlist";
 
 /** An address with only the choices that differ from the normal page. */
 const listPath = (path: string, choices: Record<string, string>, page: number) => {
@@ -60,6 +60,7 @@ export const routes = {
   /** "show" is one of the groups in features/orders/progress.ts. */
   orders: (show = "all", page = 1) =>
     listPath("/account/orders", { show: show === "all" ? "" : show }, page),
+  wishlist: (page = 1) => listPath("/account/wishlist", {}, page),
   order: (id: string) => `/account/orders/${id}`,
   /** "show" is one of the groups in features/admin/shop-order.ts. */
   adminOrders: ({ show = "all", search = "", page = 1 } = {}) =>
