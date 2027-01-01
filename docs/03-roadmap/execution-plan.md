@@ -267,7 +267,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | 5 | Returns, replacements and refunds after delivery. **Done in step 25** | |
 | 6 | Product image upload | An image storage provider |
 | 7 | Invoice PDF. **Done in step 26** | |
-| 8 | Admin sales dashboard and low-stock alerts | |
+| 8 | Admin sales dashboard and products running low. **Done in step 27** | |
 | 9 | Google login | A Google developer account |
 | 10 | Courier integration with live tracking | A courier account |
 | 11 | SMS or WhatsApp updates | A messaging provider |
@@ -355,6 +355,21 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - Orders that were confirmed before this step get their invoice when the API starts, with the date of that day.
 - Not included: GST (the shop's number, HSN codes, and the tax of each product) and credit notes for returns. Both need an accountant's answer first.
 - Names and addresses can be in English, other languages with Latin letters, and Hindi. Other scripts, such as Tamil, would show as boxes.
+
+### Step 27. Admin dashboard
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/admin/dashboard` | Admin | What was sold in the last `days`: 7, 30 (the default) or 91 |
+
+- It is the first page of the shop admin, at `/admin`.
+- **Waiting for you** uses the counts that the order, return and product lists already have, and leads to those lists.
+- **Sales** are orders placed in this time, without unpaid and cancelled ones. So a past day gets smaller when one of its orders is cancelled later.
+- Each number is compared with the same number of days before, until the same time of the day.
+- **Refunds for returns** are shown beside the sales and not taken off them. They count on the day the money went back.
+- **Best sellers** count pieces. **Running low** lists products with a size that has 2 pieces or fewer, the ones that sell most first.
+- Days begin and end at midnight in India. 91 days are shown as 13 weeks.
+- Not included: costs and profit (we do not store what the shop paid), visits, and messages when stock runs low (they need an email provider).
 
 ## Agreed choices
 

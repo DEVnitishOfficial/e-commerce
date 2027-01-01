@@ -629,6 +629,45 @@ export type ReturnCounts = {
   SHIPPED: number;
 };
 
+export type Dashboard = {
+  current: {
+    sales: number;
+    orders: number;
+    /** Sent back for returns in this time, also when the order is older. */
+    refunded: number;
+  };
+  /** The same number of days before, until the same time of the day. */
+  previous: {
+    sales: number;
+    orders: number;
+    /** Sent back for returns in this time, also when the order is older. */
+    refunded: number;
+  };
+  /** Every day, the oldest first, also those without orders. */
+  daily: {
+    day: string;
+    sales: number;
+    orders: number;
+  }[];
+  bestSellers: {
+    _id: string;
+    title: string;
+    imageUrl: string;
+    pieces: number;
+  }[];
+  /** What sells most comes first, because it is missed most. */
+  runningLow: {
+    pieces: number;
+    _id: string;
+    title: string;
+    imageUrl: string;
+    sizes: {
+      name: string;
+      quantity: number;
+    }[];
+  }[];
+};
+
 export type PaymentStart = {
   order: Order;
   checkout: null;

@@ -11,6 +11,7 @@ import type {
   listBagOffers,
   listOffers,
 } from "./services/coupon.service.ts";
+import type { getDashboard } from "./services/dashboard.service.ts";
 import type {
   countOrders,
   findOrderForShop,
@@ -88,6 +89,8 @@ export type ReturnPreview = Answer<typeof previewReturn>;
 /** A return with what only the shop may see. */
 export type ShopReturn = Answer<typeof getReturnForShop>;
 export type ReturnCounts = Answer<typeof countReturns>;
+
+export type Dashboard = Answer<typeof getDashboard>;
 
 export type PaymentStart = Answer<typeof startPayment>;
 /** What Razorpay's window needs for paying an order. */

@@ -1,6 +1,14 @@
-import { redirect } from "next/navigation";
-import { routes } from "@/lib/routes";
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { AdminSkeleton } from "@/features/admin/admin-frame";
+import { ShopDashboard } from "@/features/admin/shop-dashboard";
+
+export const metadata: Metadata = { title: "Dashboard, shop admin" };
 
 export default function AdminPage() {
-  redirect(routes.adminOrders());
+  return (
+    <Suspense fallback={<AdminSkeleton />}>
+      <ShopDashboard />
+    </Suspense>
+  );
 }

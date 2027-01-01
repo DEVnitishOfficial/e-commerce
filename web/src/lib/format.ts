@@ -20,6 +20,15 @@ const minute = new Intl.DateTimeFormat(site.locale, {
 /** Such as "30 Dec 2026, 6:05 pm". */
 export const formatDateTime = (date: string) => minute.format(new Date(date));
 
+const shortDay = new Intl.DateTimeFormat(site.locale, {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+
+/** A calendar day, such as "2026-12-30", as "30 Dec". */
+export const formatShortDay = (date: string) => shortDay.format(new Date(date));
+
 const time = new Intl.DateTimeFormat(site.locale, {
   timeStyle: "short",
   timeZone: "Asia/Kolkata",

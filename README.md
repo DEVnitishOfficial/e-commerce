@@ -24,6 +24,7 @@ A complete shop for clothing and accessories: customers search, order, pay and f
 
 **For the shop**
 
+- A dashboard with what is waiting, sales, best sellers and products running low
 - Orders from confirmation to delivery, with only the allowed next step offered
 - Returns from the request to the refund or the replacement
 - Products with stock per size, coupons with limits, customers, and reviews

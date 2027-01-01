@@ -84,6 +84,7 @@ returnSchema.index({ order: 1, createdAt: -1 });
 returnSchema.index({ user: 1, requestKey: 1 }, { unique: true });
 returnSchema.index({ status: 1, createdAt: -1 });
 returnSchema.index({ createdAt: -1 });
+returnSchema.index({ "refund.refundedAt": 1 });
 returnSchema.index({ "refund.checkAt": 1 }, { partialFilterExpression: { "refund.checkAt": { $type: "date" } } });
 
 type Return = InferSchemaType<typeof returnSchema>;

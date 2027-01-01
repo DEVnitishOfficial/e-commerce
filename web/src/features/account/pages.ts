@@ -8,7 +8,7 @@ const pages = [
   { label: "My addresses", href: routes.addresses },
   { label: "Password", href: routes.password },
 ];
-const adminPage = { label: "Shop admin", href: routes.adminOrders() };
+const adminPage = { label: "Shop admin", href: routes.adminDashboard() };
 
 /** The links in the header's account panel and beside every account page. */
 export const accountPages = ({ role }: User) => (role === "ADMIN" ? [...pages, adminPage] : pages);

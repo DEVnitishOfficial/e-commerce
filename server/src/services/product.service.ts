@@ -241,6 +241,22 @@ const countShopProducts = async () => {
   return Object.fromEntries(all) as Record<ShopGroup, number>;
 };
 
+/** Products on sale that are low or sold out in some size, with only those sizes. */
+const findLowProducts = async () => {
+  const products = await Product.find({ deletedAt: null, "sizes.quantity": { $lte: LOW_STOCK } })
+    .select("title imageUrl sizes")
+    .sort({ _id: 1 })
+    .lean();
+  return products.map(({ _id, title, imageUrl, sizes }) => ({
+    _id,
+    title,
+    imageUrl,
+    sizes: sizes
+      .filter(({ quantity }) => quantity <= LOW_STOCK)
+      .map(({ name, quantity }) => ({ name, quantity })),
+  }));
+};
+
 // "Light Blue" and "Dark Blue" are both offered as "Blue". The filter finds them by the same word.
 type Count = { _id: string; count: number };
 
@@ -314,6 +330,7 @@ export {
   toPublicProduct,
   averageOf,
   countShopProducts,
+  findLowProducts,
   getShopProduct,
   getShopProducts,
   restoreProduct,
