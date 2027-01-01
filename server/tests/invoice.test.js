@@ -41,8 +41,10 @@ const draw = async (t, order) => {
   const written = [];
   const { text } = PDFDocument.prototype;
   const spy = t.mock.method(PDFDocument.prototype, "text", function write(line, ...rest) {
-    written.push({ line, font: this._font.name });
-    return text.call(this, line, ...rest);
+    written.push({ line, font: this._font.name, top: rest[1] });
+    const result = text.call(this, line, ...rest);
+    written.at(-1).end = this.y;
+    return result;
   });
   const pages = t.mock.method(PDFDocument.prototype, "addPage");
   const file = await createInvoicePdf(order, order.invoice);
@@ -158,6 +160,14 @@ describe("what is on the invoice", () => {
     }
     assert.equal(pages, 1);
     assert.ok(!lines.some((line) => /undefined|null|NaN|cancelled/.test(line)));
+  });
+
+  it("leaves room for a long name of the shop", async (t) => {
+    const name = "Western Weavers Worldwide Wholesale Womenswear Workshop";
+    const invoice = { ...order([]).invoice, seller: { name } };
+    const { written } = await draw(t, order([kurta], { invoice }));
+    const find = (text) => written.find(({ line }) => line === text);
+    assert.ok(find("Sold by").top > find(name.toLowerCase()).end);
   });
 
   it("repeats the head of the table on every page", async (t) => {

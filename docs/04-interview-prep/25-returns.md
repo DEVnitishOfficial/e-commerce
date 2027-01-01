@@ -113,7 +113,7 @@ The server, because the order was paid online. Receiving the items is the decisi
 1. `receiveReturn` in `server/src/services/return.service.ts` sets the status to `RECEIVED` and `refund.checkAt` to now.
 2. Every minute, `server/src/server.ts` calls `checkDueRefunds` in `server/src/services/refund.service.ts`. It finds returns whose `checkAt` has passed.
 3. `sendRefund` in the same file asks Razorpay to send the amount back. Razorpay knows from the payment which card or UPI ID that is.
-4. Razorpay answers `pending` or `processed`. When it is pending, we ask again after five minutes, or earlier when its webhook calls us. When it is processed, the return becomes `COMPLETED` and keeps Razorpay's refund id.
+4. Razorpay answers `pending` or `processed`. When it is pending, we ask again after five minutes, or earlier when its webhook calls us. When it is processed, the return becomes `COMPLETED` and keeps Razorpay's refund id. When it has failed, the next check sends a new one, with a number such as `RT-10012-2`.
 
 Why not directly in step 1? If Razorpay did not answer then, the admin would see an error although the items are there, and somebody would have to remember the refund. This way the plan is saved first, and the server tries until it has worked.
 

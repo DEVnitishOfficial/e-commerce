@@ -33,7 +33,7 @@ To replace all products with the sample catalogue, run `npm --prefix server run 
 
 `server/.env` is ignored by git.
 
-`SHOP_NAME`, `SHOP_ADDRESS` and `SHOP_EMAIL` are printed on every new invoice. On your computer they may stay empty. An invoice keeps what was set when it was made.
+`SHOP_NAME`, `SHOP_ADDRESS` and `SHOP_EMAIL` are printed on every new invoice. On your computer they may stay empty. The name is then Taana. An invoice keeps what was set when it was made.
 
 ## Online payment (optional)
 

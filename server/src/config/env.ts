@@ -30,7 +30,7 @@ const schema = z.object({
   RAZORPAY_SECRET: optionalText,
   RAZORPAY_WEBHOOK_SECRET: optionalText,
   // Printed on every invoice.
-  SHOP_NAME: z.string().trim().min(1).max(60).default("Taana"),
+  SHOP_NAME: optionalText.pipe(z.string().max(60).default("Taana")),
   SHOP_ADDRESS: optionalText.pipe(z.string().max(300).optional()),
   SHOP_EMAIL: optionalText.pipe(z.email().optional()),
 }).refine(({ NODE_ENV, SHOP_ADDRESS }) => NODE_ENV !== "production" || SHOP_ADDRESS, {

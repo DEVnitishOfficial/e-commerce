@@ -165,10 +165,10 @@ const drawInvoice = (doc: PDFKit.PDFDocument, order: Order, invoice: NonNullable
   const to = order.shippingAddress;
 
   drawSelvedge(doc, pen);
-  pen.write(seller.name.toLowerCase(), LEFT, 40, { font: "wide", size: 25, color: INDIGO_DEEP, width: 260 });
+  const nameEnd = pen.write(seller.name.toLowerCase(), LEFT, 40, { font: "wide", size: 25, color: INDIGO_DEEP, width: 260 });
   pen.write("Invoice", 330, 43, { font: "wide", size: 18, align: "right", width: RIGHT - 330 });
 
-  let y = drawFacts(
+  const factsEnd = drawFacts(
     pen,
     [
       ["Invoice number", invoice.number],
@@ -179,6 +179,8 @@ const drawInvoice = (doc: PDFKit.PDFDocument, order: Order, invoice: NonNullable
     ],
     82
   );
+  // A long name of the shop needs several lines.
+  let y = Math.max(nameEnd, factsEnd);
 
   if (order.status === "CANCELLED") {
     y = pen.write("This order was cancelled. This invoice is no longer valid.", LEFT, y + 14, {

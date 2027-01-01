@@ -11,7 +11,7 @@ const TEST_ENV = {
   RAZORPAY_SECRET: "",
   RAZORPAY_WEBHOOK_SECRET: "",
   WEBSITE_KEY: "",
-  SHOP_NAME: "Taana",
+  SHOP_NAME: "",
   SHOP_ADDRESS: "21 Weavers Lane, Jaipur 302001",
   SHOP_EMAIL: "",
 };

@@ -25,12 +25,19 @@ const server = app.listen(env.PORT, () => {
 });
 server.on("error", fail);
 
-issueMissingInvoices().catch((error) => console.error("Some invoices are missing:", errorMessage(error)));
+// Once is enough, because every newly confirmed order gets its own. After a problem it is tried again.
+let hasAllInvoices = false;
+const addMissingInvoices = async () => {
+  if (hasAllInvoices) return;
+  await issueMissingInvoices();
+  hasAllInvoices = true;
+};
 
 // The next round starts only after this one, so rounds never overlap.
 const checkPayments = async () => {
   await checkDuePayments().catch((error) => console.error("The payment check failed:", errorMessage(error)));
   await checkDueRefunds().catch((error) => console.error("The refund check failed:", errorMessage(error)));
+  await addMissingInvoices().catch((error) => console.error("Some invoices are missing:", errorMessage(error)));
   setTimeout(checkPayments, PAYMENT_CHECK_MS).unref();
 };
 void checkPayments();
