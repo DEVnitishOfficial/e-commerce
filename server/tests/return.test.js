@@ -128,6 +128,19 @@ describe("a refund for a cash order", () => {
     assert.equal(await stock(product), 9);
   });
 
+  it("says so when the size to put back no longer exists", async () => {
+    const product = await newProduct();
+    const buyer = await delivered([[product, 1]]);
+    const { _id } = await buyer.request([1]);
+    await shop(_id, "approve", PICKUP);
+    await model("products").updateOne({ _id: product._id }, { $pull: { sizes: { name: "M" } } });
+    const refused = await admin.call("PUT", `/api/admin/returns/${_id}/receive`, { restock: true });
+    assert.equal(refused.status, 400);
+    assert.match(refused.body.message, /no longer has the size M/);
+    assert.equal((await admin.call("GET", `/api/admin/returns/${_id}`)).body.data.status, "APPROVED");
+    assert.equal((await shop(_id, "receive", { restock: false })).isRestocked, false);
+  });
+
   it("needs to know where the money goes", async () => {
     const buyer = await delivered([[await newProduct(), 1]]);
     const response = await buyer.ask([1], { upiId: undefined });

@@ -405,7 +405,14 @@ const receiveReturn = async (adminId: Id, returnId: Id, restock: boolean) =>
         changes: { isRestocked: restock, ...(isOnline && { "refund.checkAt": new Date() }) },
         session,
       });
-      if (restock) for (const item of found.items) await returnStock(item, session);
+      for (const item of restock ? found.items : []) {
+        const { matchedCount } = await returnStock(item, session);
+        if (matchedCount) continue;
+        throw new AppError(
+          400,
+          `${item.title} no longer has the size ${item.size}. Add the size to the product again, or do not put it back into stock`
+        );
+      }
       return found;
     })
   );
