@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Address } from "@/lib/api/types";
 import { withSaved } from "./address-list.ts";
-import type { Address } from "./address.ts";
 
 const address = (_id: string, change: Partial<Address> = {}): Address => ({
   _id,

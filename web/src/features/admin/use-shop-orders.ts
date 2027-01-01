@@ -2,14 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@/features/account/user";
 import { reloadOrders } from "@/features/orders/use-order";
 import { sessionApi } from "@/lib/api/session";
+import type { OrderCounts, ShopOrder } from "@/lib/api/types";
 import type { Shipment } from "./shipment-schema";
-import {
-  orderGroups,
-  readSearch,
-  type OrderCounts,
-  type ShopOrder,
-  type ShopOrderGroup,
-} from "./shop-order";
+import { orderGroups, readSearch, type ShopOrderGroup } from "./shop-order";
 import { useShopList } from "./use-shop-list";
 
 const shopOrders = "shop-orders";

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { countText, joinPages, type Review } from "./review.ts";
+import type { Review } from "@/lib/api/types";
+import { countText, joinPages } from "./review.ts";
 import { reviewSchema } from "./schema.ts";
 
 const page = (...ids: string[]) => ({

@@ -6,9 +6,10 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Popover } from "radix-ui";
 import { Suspense } from "react";
 import { headerAction } from "@/components/layout/header";
+import type { User } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { useLogout } from "./use-logout";
-import { useUser, type User } from "./user";
+import { useUser } from "./user";
 
 /** The header's account control: "Log in" for visitors, and a panel for customers. */
 export function AccountMenu() {

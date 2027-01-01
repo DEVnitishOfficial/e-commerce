@@ -14,13 +14,14 @@ import { Section, Shipment } from "@/features/orders/order-parts";
 import { timeline } from "@/features/orders/progress";
 import { Timeline } from "@/features/orders/timeline";
 import { ApiError } from "@/lib/api/client";
+import type { ShopOrder } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { AdminSkeleton } from "./admin-frame";
 import { UpdateFailed } from "./admin-list";
 import { CancelByShop } from "./cancel-by-shop";
 import { NextStep } from "./next-step";
-import { shopBadge, shopPaymentText, type ShopOrder } from "./shop-order";
+import { shopBadge, shopPaymentText } from "./shop-order";
 import { useOrderAction, useShopOrder, type OrderAction } from "./use-shop-orders";
 
 /** One order as the shop sees it: what to do next, and everything needed to do it. */

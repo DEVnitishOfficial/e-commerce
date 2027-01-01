@@ -14,7 +14,7 @@ const run = (file, env) =>
 
 describe("startup", () => {
   it("stops with a clear message when settings are wrong", () => {
-    const { status, stderr } = run("../src/server.js", { JWT_SECRET: "short", MONGO_URI: "" });
+    const { status, stderr } = run("../src/server.ts", { JWT_SECRET: "short", MONGO_URI: "" });
     assert.equal(status, 1);
     assert.match(stderr, /JWT_SECRET: must be at least 32 characters/);
     assert.match(stderr, /MONGO_URI/);
@@ -25,7 +25,7 @@ describe("startup", () => {
     try {
       const payment = { paymentId: "pay_1" };
       await connection.collection("orders").insertMany([{ orderNumber: "TA-1", payment }, { orderNumber: "TA-2", payment }]);
-      const { status, stderr } = run("../src/server.js", { PORT: "0" });
+      const { status, stderr } = run("../src/server.ts", { PORT: "0" });
       assert.equal(status, 1, stderr);
       assert.match(stderr, /Could not start the server: .*duplicate key/);
     } finally {
@@ -35,7 +35,7 @@ describe("startup", () => {
   });
 
   it("refuses to seed a database that is not local", () => {
-    const { status, stderr } = run("../scripts/seed.js", { MONGO_URI: "mongodb://db.example.com/shop" });
+    const { status, stderr } = run("../scripts/seed.ts", { MONGO_URI: "mongodb://db.example.com/shop" });
     assert.equal(status, 1);
     assert.match(stderr, /only allowed on a local database/);
   });

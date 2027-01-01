@@ -15,9 +15,9 @@ import { Price } from "@/components/ui/price";
 import { useUser } from "@/features/account/user";
 import { useAddToBag } from "@/features/bag/bag-panel";
 import { takeWaiting } from "@/features/bag/waiting-item";
+import type { Product } from "@/lib/api/types";
 import { LOW_STOCK, sizeLabel } from "@/lib/stock";
 import { SizePicker } from "./size-picker";
-import type { Product } from "./types";
 
 type Purchase = {
   product: Product;

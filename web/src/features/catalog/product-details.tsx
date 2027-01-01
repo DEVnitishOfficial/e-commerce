@@ -7,6 +7,7 @@ import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getReviews } from "@/features/reviews/api";
 import { Reviews, ReviewsSkeleton } from "@/features/reviews/reviews";
+import type { Product } from "@/lib/api/types";
 import { promises } from "@/lib/promises";
 import { routes } from "@/lib/routes";
 import { sizeLabel } from "@/lib/stock";
@@ -16,7 +17,6 @@ import { Gallery } from "./gallery";
 import { ProductRail, ProductRailSkeleton } from "./product-rail";
 import { PurchaseBar, PurchaseControls, PurchaseProvider } from "./purchase";
 import { productData } from "./structured-data";
-import type { Product } from "./types";
 
 const layout = "panel grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10";
 

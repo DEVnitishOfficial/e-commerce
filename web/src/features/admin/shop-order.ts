@@ -1,23 +1,5 @@
+import type { OrderStatus, ShopOrder } from "@/lib/api/types";
 import { formatPrice } from "../../lib/format.ts";
-import type { Order, OrderStatus } from "../orders/order.ts";
-
-/** An order with what only the shop may see. */
-export type ShopOrder = Order & {
-  /** The only status it can get next. Null when it is finished. */
-  nextStatus: OrderStatus | null;
-  /** For finding the payment in the Razorpay dashboard. Null when nothing was paid online. */
-  gatewayPaymentId: string | null;
-  /** Null when the account no longer exists. */
-  customer: {
-    _id: string;
-    firstName: string;
-    lastName: string;
-    email: string;
-    mobileNo?: string;
-  } | null;
-};
-
-export type OrderCounts = Record<OrderStatus, number>;
 
 /** The work of the shop, in the order in which it happens. The labels say what is waiting. */
 export const orderGroups = {

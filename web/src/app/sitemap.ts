@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getProducts } from "@/features/catalog/api";
-import type { Category } from "@/features/catalog/types";
+import type { Category } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { site } from "@/lib/site";
 

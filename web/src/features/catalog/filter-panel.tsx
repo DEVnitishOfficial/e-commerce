@@ -4,11 +4,11 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { useLayoutEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import type { FilterValues } from "@/lib/api/types";
 import type { ProductQuery } from "@/lib/routes";
 import { FilterFields } from "./filter-fields";
 import { useFilters } from "./filter-state";
 import { activeFilters, noFilters } from "./filters";
-import type { FilterValues } from "./types";
 
 type FilterPanelProps = {
   values: FilterValues;

@@ -2,7 +2,7 @@ import { z } from "zod";
 import "../../lib/zod-setup.ts";
 import { mobileNo, name } from "../account/schemas.ts";
 
-// These rules repeat server/src/validation/address.schema.js.
+// These rules repeat server/src/validation/address.schema.ts.
 export const addressSchema = z.object({
   firstName: name("first name"),
   lastName: name("last name"),

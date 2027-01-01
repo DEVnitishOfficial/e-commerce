@@ -8,7 +8,7 @@ import { Message } from "@/components/ui/message";
 import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { ProductCard, ProductCardSkeleton } from "@/features/catalog/product-card";
-import type { Product } from "@/features/catalog/types";
+import type { Product } from "@/lib/api/types";
 import { site } from "@/lib/site";
 import { SizePickerExample } from "./examples";
 

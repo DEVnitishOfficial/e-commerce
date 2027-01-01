@@ -1,8 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { api, ApiError } from "@/lib/api/client";
+import type { Category, FilterValues, Page, Product } from "@/lib/api/types";
 import { catalogTag, productTag } from "@/lib/product-tag";
 import type { ProductQuery } from "@/lib/routes";
-import type { Category, FilterValues, Product, ProductPage } from "./types";
 
 // Everything here is shared by all visitors and renewed about once a minute.
 
@@ -13,11 +13,11 @@ const toApiQuery = ({ page, color, size, ...filters }: ProductQuery) => ({
   pageNumber: page,
 });
 
-export async function getProducts(filters: ProductQuery, pageSize: number): Promise<ProductPage> {
+export async function getProducts(filters: ProductQuery, pageSize: number): Promise<Page<Product>> {
   "use cache";
   cacheLife("minutes");
   cacheTag(catalogTag);
-  return api<ProductPage>(filters.query ? "/api/products/search" : "/api/products", {
+  return api<Page<Product>>(filters.query ? "/api/products/search" : "/api/products", {
     query: { ...toApiQuery(filters), pageSize },
   });
 }

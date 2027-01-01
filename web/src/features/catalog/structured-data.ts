@@ -1,6 +1,6 @@
+import type { Category, Product } from "@/lib/api/types";
 import { routes } from "../../lib/routes.ts";
 import { site } from "../../lib/site.ts";
-import type { Category, Product } from "./types.ts";
 
 const absolute = (path: string) => new URL(path, site.url).href;
 

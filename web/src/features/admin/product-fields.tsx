@@ -11,6 +11,7 @@ import { showApiError } from "@/features/account/form-errors";
 import { ItemPhoto } from "@/features/bag/item-photo";
 import { capitalise } from "@/features/catalog/filters";
 import { ApiError } from "@/lib/api/client";
+import type { ShopProduct } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import {
   changedInputs,
@@ -26,7 +27,6 @@ import {
   toNewProduct,
   type ProductForm,
 } from "./product-form";
-import type { ShopProduct } from "./shop-product";
 import { useCategories, useProductAction } from "./use-shop-products";
 
 type Checked = ReturnType<typeof productSchema.parse>;

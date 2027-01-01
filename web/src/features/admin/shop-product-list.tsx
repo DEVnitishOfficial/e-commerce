@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { ItemPhoto } from "@/features/bag/item-photo";
+import type { ShopProduct } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { sizeLabel } from "@/lib/stock";
@@ -18,7 +19,6 @@ import {
   productBadge,
   productGroups,
   type ProductGroup,
-  type ShopProduct,
 } from "./shop-product";
 import { useProductCounts, useShopProducts } from "./use-shop-products";
 

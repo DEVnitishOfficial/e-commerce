@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyChanges, countItems, type Bag, type BagItem } from "./bag.ts";
+import type { Bag, BagItem } from "@/lib/api/types";
+import { applyChanges, countItems } from "./bag.ts";
 
 const item = (_id: string, change: Partial<BagItem> = {}): BagItem => ({
   _id,

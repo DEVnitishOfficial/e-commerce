@@ -16,7 +16,7 @@ const TEST_ENV = {
 // Starts the API on a free port with its own database, which stop() deletes.
 const startApi = async (overrides) => {
   Object.assign(process.env, TEST_ENV, overrides);
-  const { default: app } = await import("../src/index.js");
+  const { default: app } = await import("../src/index.ts");
   await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 5000 });
   await Promise.all(Object.values(mongoose.models).map((model) => model.init()));
   const server = await new Promise((resolve) => {

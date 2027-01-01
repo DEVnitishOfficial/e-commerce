@@ -3,8 +3,9 @@
 import { Star } from "lucide-react";
 import { RadioGroup } from "radix-ui";
 import { useId, useState, type Ref } from "react";
+import type { Stars } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
-import { starChoices, starWords, type Stars } from "./review";
+import { starChoices, starWords } from "./review";
 
 const choices = starChoices.toReversed();
 

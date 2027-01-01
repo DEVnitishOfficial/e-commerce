@@ -3,17 +3,18 @@ import { useState } from "react";
 import { useUser, userKey } from "@/features/account/user";
 import { api } from "@/lib/api/client";
 import { currentLogin, sessionApi } from "@/lib/api/session";
+import type { OwnReview, Page, Review, Stars } from "@/lib/api/types";
 import { refreshProduct } from "./actions";
-import { REVIEWS_PER_PAGE, type OwnReview, type ReviewPage, type Stars } from "./review";
+import { REVIEWS_PER_PAGE } from "./review";
 
 const ownKey = (userId: string | undefined, productId: string) => ["own-review", userId, productId];
 
 /** The public reviews, newest first. The server has already loaded the first page. */
-export function useReviews(productId: string, stars: Stars | undefined, firstPage: ReviewPage) {
+export function useReviews(productId: string, stars: Stars | undefined, firstPage: Page<Review>) {
   return useInfiniteQuery({
     queryKey: ["reviews", productId, stars ?? "all"],
     queryFn: ({ pageParam }) =>
-      api<ReviewPage>(`/api/reviews/product/${productId}`, {
+      api<Page<Review>>(`/api/reviews/product/${productId}`, {
         query: { rating: stars, pageNumber: pageParam, pageSize: REVIEWS_PER_PAGE },
       }),
     initialPageParam: 1,

@@ -1,4 +1,4 @@
-import type { AddressDetails } from "./address";
+import type { AddressDetails } from "@/lib/api/types";
 
 /** An address as it is written on a parcel. */
 export const AddressText = ({ address }: { address: AddressDetails }) => (

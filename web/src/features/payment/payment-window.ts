@@ -1,16 +1,6 @@
 import { ApiError } from "@/lib/api/client";
+import type { AddressDetails, PaymentRequest } from "@/lib/api/types";
 import { site } from "@/lib/site";
-import type { AddressDetails } from "@/features/addresses/address";
-
-/** What the API gives for paying an order. */
-export type PaymentRequest = {
-  keyId: string;
-  gatewayOrderId: string;
-  /** In paise, which is what Razorpay counts in. */
-  amount: number;
-  currency: string;
-  secondsLeft: number;
-};
 
 /** Proof from Razorpay, which only the API can check. */
 export type PaymentProof = { paymentId: string; signature: string };

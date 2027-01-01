@@ -4,3 +4,5 @@ playwright-report
 node_modules
 package-lock.json
 next-env.d.ts
+# Written by a script in server/.
+src/lib/api/types.ts

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useUser } from "@/features/account/user";
 import { sessionApi } from "@/lib/api/session";
+import type { Page } from "@/lib/api/types";
 
-type Page<Item> = { content: Item[]; totalPages: number; totalItems: number };
 type Choice = Record<string, string | undefined>;
 
 /**

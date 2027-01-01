@@ -3,10 +3,10 @@
 import { Plus } from "lucide-react";
 import { useId, useRef, useState, type RefObject } from "react";
 import { Button } from "@/components/ui/button";
-import type { User } from "@/features/account/user";
-import { MAX_ADDRESSES, type Address } from "@/features/addresses/address";
+import { MAX_ADDRESSES } from "@/features/addresses/address";
 import { AddressForm } from "@/features/addresses/address-form";
 import { AddressText } from "@/features/addresses/address-text";
+import type { Address, User } from "@/lib/api/types";
 
 type AddressSectionProps = {
   customer: User;

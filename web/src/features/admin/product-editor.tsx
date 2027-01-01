@@ -10,10 +10,11 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { Message } from "@/components/ui/message";
 import { countText } from "@/features/reviews/review";
 import { ApiError, errorMessage } from "@/lib/api/client";
+import type { ShopProduct } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { AdminSkeleton } from "./admin-frame";
 import { ProductFields } from "./product-fields";
-import { productBadge, type ShopProduct } from "./shop-product";
+import { productBadge } from "./shop-product";
 import { useProductAction, useShopProduct } from "./use-shop-products";
 
 const BackLink = () => (

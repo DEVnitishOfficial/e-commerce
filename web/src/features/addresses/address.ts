@@ -1,18 +1,3 @@
-export type Address = {
-  _id: string;
-  firstName: string;
-  lastName: string;
-  streetAddress: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  mobile: string;
-  isDefault: boolean;
-};
-
-/** What an order keeps of an address. */
-export type AddressDetails = Omit<Address, "_id" | "isDefault">;
-
 /** The API's limit. */
 export const MAX_ADDRESSES = 20;
 

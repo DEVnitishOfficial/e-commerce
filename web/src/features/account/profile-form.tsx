@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { sessionApi } from "@/lib/api/session";
+import type { User } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { useCustomer } from "./account-frame";
 import { showApiError } from "./form-errors";
 import { profileSchema } from "./schemas";
-import { userKey, type User } from "./user";
+import { userKey } from "./user";
 
 const toValues = ({ firstName, lastName, mobileNo }: User) => ({
   firstName,

@@ -1,0 +1,42 @@
+import type { AddressInfo } from "node:net";
+import mongoose from "mongoose";
+import env from "./config/env.ts";
+import connectDb from "./config/db.ts";
+import app from "./index.ts";
+import errorMessage from "./utils/errorMessage.ts";
+import { checkDuePayments } from "./services/payment.service.ts";
+
+const PAYMENT_CHECK_MS = 60 * 1000;
+
+const fail = (error: unknown) => {
+  console.error("Could not start the server:", errorMessage(error));
+  process.exit(1);
+};
+
+// Connect first, so the server never accepts requests it cannot answer.
+await connectDb().catch(fail);
+// Unique indexes keep out double orders and payments. The server must not run when one cannot be created.
+await Promise.all(Object.values(mongoose.models).map((model) => model.init())).catch(fail);
+
+const server = app.listen(env.PORT, () => {
+  console.log(`Server is listening on http://localhost:${(server.address() as AddressInfo).port}`);
+});
+server.on("error", fail);
+
+// The next round starts only after this one, so rounds never overlap.
+const checkPayments = async () => {
+  await checkDuePayments().catch((error) => console.error("The payment check failed:", errorMessage(error)));
+  setTimeout(checkPayments, PAYMENT_CHECK_MS).unref();
+};
+void checkPayments();
+
+const shutdown = () => {
+  // Let running requests finish, but do not wait forever.
+  setTimeout(() => process.exit(1), 10000).unref();
+  server.close(async () => {
+    await mongoose.disconnect();
+    process.exit(0);
+  });
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

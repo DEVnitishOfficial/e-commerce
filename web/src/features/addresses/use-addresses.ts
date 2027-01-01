@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@/features/account/user";
 import { sessionApi } from "@/lib/api/session";
-import type { Address, AddressDetails } from "./address";
+import type { Address, AddressDetails } from "@/lib/api/types";
 import { withSaved } from "./address-list";
 
 const PATH = "/api/addresses";

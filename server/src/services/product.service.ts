@@ -34,11 +34,12 @@ const toPublicProduct = (product: ShownProduct) => ({
   brand: product.brand,
   color: product.color,
   imageUrl: product.imageUrl,
+  /** More photos, shown after imageUrl. */
   images: product.images ?? [],
   price: product.price,
   discountedPrice: product.discountedPrice,
   discountPercent: product.discountPercent,
-  sizes: product.sizes,
+  sizes: product.sizes.map(({ name, quantity }) => ({ name, quantity })),
   quantity: product.quantity,
   category: product.category,
   averageRating: averageOf(product.ratingTotal, product.ratingCount),
@@ -46,8 +47,12 @@ const toPublicProduct = (product: ShownProduct) => ({
   createdAt: product.createdAt,
 });
 
-// With what only the shop may see. "hiddenAt" is null while the product is on sale.
-const toShopProduct = (product: ShownProduct) => ({ ...toPublicProduct(product), hiddenAt: product.deletedAt ?? null });
+// With what only the shop may see.
+const toShopProduct = (product: ShownProduct) => ({
+  ...toPublicProduct(product),
+  /** When it was taken out of the shop. Null while it is on sale. */
+  hiddenAt: product.deletedAt ?? null,
+});
 
 // Worked out from the real values, so they can never disagree with the price or the sizes.
 type Priced = Pick<ShownProduct, "price" | "discountedPrice" | "sizes">;
@@ -216,7 +221,8 @@ const getAllProducts = async ({ sort, pageNumber, pageSize, ...choices }: Produc
 // The groups on the shop's product page. A product with a few left in one size is low on stock,
 // even when it has plenty of the other sizes. Keep the number in step with the website's shop-product.ts.
 const LOW_STOCK = 2;
-const SHOP_GROUPS: Record<NonNullable<ShopProductQuery["group"]>, QueryFilter<ProductFields>> = {
+type ShopGroup = NonNullable<ShopProductQuery["group"]>;
+const SHOP_GROUPS: Record<ShopGroup, QueryFilter<ProductFields>> = {
   ON_SALE: { deletedAt: null },
   LOW_STOCK: { deletedAt: null, quantity: { $gt: 0 }, "sizes.quantity": { $lte: LOW_STOCK } },
   SOLD_OUT: { deletedAt: null, quantity: 0 },
@@ -231,7 +237,8 @@ const getShopProducts = async ({ group, query, ...page }: ShopProductQuery) => {
 
 const countShopProducts = async () => {
   const counts = await Promise.all(Object.values(SHOP_GROUPS).map((filter) => Product.countDocuments(filter)));
-  return Object.fromEntries(Object.keys(SHOP_GROUPS).map((group, index) => [group, counts[index]]));
+  const all = Object.keys(SHOP_GROUPS).map((group, index) => [group, counts[index]]);
+  return Object.fromEntries(all) as Record<ShopGroup, number>;
 };
 
 // "Light Blue" and "Dark Blue" are both offered as "Blue". The filter finds them by the same word.

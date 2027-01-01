@@ -9,9 +9,9 @@ import { Field } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { showApiError } from "@/features/account/form-errors";
 import { errorMessage } from "@/lib/api/client";
+import type { ShopOrder } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import { shipmentSchema, today } from "./shipment-schema";
-import type { ShopOrder } from "./shop-order";
 import type { OrderAction } from "./use-shop-orders";
 
 export type StepProps = {

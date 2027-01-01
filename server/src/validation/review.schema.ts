@@ -21,6 +21,8 @@ const shopReviewsQuery = paginationSchema.extend({ productId: objectId.optional(
 
 export { shopReviewsQuery, ratingSchema, reviewSchema, ownReviewSchema, productParams, reviewListQuery };
 
+export type NewRating = z.infer<typeof ratingSchema>;
+export type NewReview = z.infer<typeof reviewSchema>;
 export type OwnReview = z.infer<typeof ownReviewSchema>;
 export type ReviewQuery = z.infer<typeof reviewListQuery>;
 export type ShopReviewQuery = z.infer<typeof shopReviewsQuery>;

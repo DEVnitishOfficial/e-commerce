@@ -1,6 +1,6 @@
 import { Rail } from "@/components/ui/rail";
+import type { Product } from "@/lib/api/types";
 import { ProductCard, ProductCardSkeleton } from "./product-card";
-import type { Product } from "./types";
 
 const item = "w-[42vw] shrink-0 snap-start sm:w-52 lg:w-56";
 

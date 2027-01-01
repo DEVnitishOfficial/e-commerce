@@ -10,7 +10,7 @@ const options: CookieOptions = {
   path: "/auth",
 };
 
-const readRefreshCookie = (req: Request): string | undefined => req.cookies?.[NAME];
+const readRefreshCookie = (req: Pick<Request, "cookies">): string | undefined => req.cookies?.[NAME];
 const setRefreshCookie = (
   res: Response,
   { refreshToken, expiresAt }: { refreshToken: string; expiresAt: Date }

@@ -1,16 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useUser } from "@/features/account/user";
-import type { Category } from "@/features/catalog/types";
 import { api } from "@/lib/api/client";
 import { accessToken, sessionApi } from "@/lib/api/session";
+import type { Category, ProductCounts, ShopProduct } from "@/lib/api/types";
 import { refreshShop } from "./actions";
 import type { ProductChanges } from "./product-form";
-import {
-  productGroups,
-  type ProductCounts,
-  type ProductGroup,
-  type ShopProduct,
-} from "./shop-product";
+import { productGroups, type ProductGroup } from "./shop-product";
 import { useShopList } from "./use-shop-list";
 
 const shopProducts = "shop-products";

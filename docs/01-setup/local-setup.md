@@ -85,6 +85,8 @@ npm --prefix web run typecheck
 npm --prefix web run lint
 ```
 
+After a change to what the API answers, write the website's types again with `npm --prefix server run api-types`. The server's type check says when this was forgotten.
+
 The database must be running for the server tests. They use their own temporary database, so development data is safe.
 
 ### Browser tests

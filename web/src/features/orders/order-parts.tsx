@@ -1,6 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import type { ReactNode } from "react";
-import type { Order } from "./order";
+import type { Order } from "@/lib/api/types";
 
 type SectionProps = {
   id: string;

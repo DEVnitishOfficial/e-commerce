@@ -2,11 +2,11 @@
 
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import type { FilterValues } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
 import type { ProductQuery } from "@/lib/routes";
 import { capitalise, toggle } from "./filters";
 import { Swatch } from "./swatch";
-import type { FilterValues } from "./types";
 import { sizeLabel } from "@/lib/stock";
 
 type FilterFieldsProps = {

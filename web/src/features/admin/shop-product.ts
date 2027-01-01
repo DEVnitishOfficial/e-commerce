@@ -1,13 +1,4 @@
-import type { Product, ProductSize } from "../catalog/types.ts";
-
-/** A product with what only the shop may see. */
-export type ShopProduct = Product & {
-  /** When it was taken out of the shop. Null while it is on sale. */
-  hiddenAt: string | null;
-};
-
-type ApiGroup = "ON_SALE" | "LOW_STOCK" | "SOLD_OUT" | "HIDDEN";
-export type ProductCounts = Record<ApiGroup, number>;
+import type { ProductCounts, ProductSize, ShopProduct } from "@/lib/api/types";
 
 export const productGroups = {
   all: { label: "All", group: undefined },
@@ -15,7 +6,7 @@ export const productGroups = {
   low: { label: "Low stock", group: "LOW_STOCK" },
   soldout: { label: "Sold out", group: "SOLD_OUT" },
   hidden: { label: "Hidden", group: "HIDDEN" },
-} as const satisfies Record<string, { label: string; group: ApiGroup | undefined }>;
+} as const satisfies Record<string, { label: string; group: keyof ProductCounts | undefined }>;
 
 export type ProductGroup = keyof typeof productGroups;
 

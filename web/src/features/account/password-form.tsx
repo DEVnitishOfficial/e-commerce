@@ -8,10 +8,11 @@ import { FormAlert } from "@/components/ui/form-alert";
 import { PasswordField } from "@/components/ui/password-field";
 import { ApiError } from "@/lib/api/client";
 import { sessionApi } from "@/lib/api/session";
+import type { NewSession } from "@/lib/api/types";
 import { useCustomer } from "./account-frame";
 import { showApiError } from "./form-errors";
 import { passwordSchema } from "./schemas";
-import { useStartSession, type NewSession } from "./use-start-session";
+import { useStartSession } from "./use-start-session";
 
 export function PasswordForm() {
   const user = useCustomer();

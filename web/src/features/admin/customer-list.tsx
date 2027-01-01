@@ -4,15 +4,13 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { User } from "@/features/account/user";
 import { countText } from "@/features/reviews/review";
+import type { Customer } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { wholeNumber } from "@/lib/whole-number";
 import { AdminResults, AdminSearch } from "./admin-list";
 import { useShopList } from "./use-shop-list";
-
-type Customer = User & { orderCount: number };
 
 /** Everyone with an account, newest first. */
 export function CustomerList() {

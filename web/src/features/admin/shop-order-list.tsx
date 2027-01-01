@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { itemCount } from "@/features/bag/summary";
+import type { ShopOrder } from "@/lib/api/types";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { wholeNumber } from "@/lib/whole-number";
@@ -16,7 +17,6 @@ import {
   orderGroups,
   readSearch,
   shopBadge,
-  type ShopOrder,
   type ShopOrderGroup,
 } from "./shop-order";
 import { useOrderCounts, useShopOrders } from "./use-shop-orders";

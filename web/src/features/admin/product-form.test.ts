@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { ShopProduct } from "@/lib/api/types";
 import {
   emptyProduct,
   NEW_CATEGORY,
@@ -10,7 +11,7 @@ import {
   toNewProduct,
   type ProductForm,
 } from "./product-form.ts";
-import { productBadge, type ShopProduct } from "./shop-product.ts";
+import { productBadge } from "./shop-product.ts";
 
 const product: ShopProduct = {
   _id: "1",

@@ -1,39 +1,4 @@
-export type BagIssue = "UNAVAILABLE" | "OUT_OF_STOCK" | "NOT_ENOUGH_STOCK";
-
-export type BagProduct = {
-  _id: string;
-  title: string;
-  brand: string;
-  color: string;
-  imageUrl: string;
-  price: number;
-  discountedPrice: number;
-  discountPercent: number;
-};
-
-export type BagItem = {
-  _id: string;
-  /** Only the id is left when the product was deleted completely. */
-  product: BagProduct | { _id: string; title?: undefined };
-  size: string;
-  quantity: number;
-  maxQuantity: number;
-  /** For the whole quantity. */
-  price: number;
-  discountedPrice: number;
-  /** The old price of one, when it changed since the customer last changed this item. */
-  previousPrice: number | null;
-  issue: BagIssue | null;
-};
-
-export type Bag = {
-  items: BagItem[];
-  totalItems: number;
-  totalPrice: number;
-  totalDiscountedPrice: number;
-  discount: number;
-  canCheckout: boolean;
-};
+import type { Bag, BagItem } from "@/lib/api/types";
 
 /** Zero removes the item. */
 export type BagChange = { itemId: string; quantity: number };
@@ -51,7 +16,7 @@ const withQuantity = (item: BagItem, quantity: number): BagItem => ({
 
 /**
  * The bag as it will be when the waiting changes are saved, so the customer sees them at once. The totals
- * follow the API's rules in server/src/services/cart.service.js, and its answer replaces them.
+ * follow the API's rules in server/src/services/cart.service.ts, and its answer replaces them.
  */
 export function applyChanges(bag: Bag, changes: BagChange[]): Bag {
   if (!changes.length) return bag;

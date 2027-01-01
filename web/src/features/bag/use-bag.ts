@@ -6,9 +6,10 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { useUser, userKey, type User } from "@/features/account/user";
+import { useUser, userKey } from "@/features/account/user";
 import { currentLogin, sessionApi } from "@/lib/api/session";
-import { applyChanges, type Bag, type BagChange } from "./bag";
+import type { Bag, User } from "@/lib/api/types";
+import { applyChanges, type BagChange } from "./bag";
 
 // Each customer has their own entry, so nobody can see the bag of the last one.
 const bagKey = (userId?: string) => ["bag", userId];

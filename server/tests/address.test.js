@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
+import mongoose from "mongoose";
 import { startApi } from "./helpers.js";
 
 const ADDRESS = {
@@ -100,6 +101,13 @@ describe("addresses", () => {
       assert.equal((await customer.edit(_id, body)).status, 400, JSON.stringify(body));
     }
     assert.equal((await customer.edit("bad-id", { city: "Pune" })).status, 400);
+  });
+
+  it("keeps no address when the account was deleted in the meantime", async () => {
+    const { createAddress } = await import("../src/services/address.service.ts");
+    const user = new mongoose.Types.ObjectId();
+    await assert.rejects(createAddress(user, ADDRESS), { status: 401 });
+    assert.equal(await mongoose.connection.collection("addresses").countDocuments({ user }), 0);
   });
 
   it("stops at 20 addresses", async () => {

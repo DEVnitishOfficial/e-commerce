@@ -1,20 +1,24 @@
 import mongoose, { type QueryFilter, type Types } from "mongoose";
 import Order from "../models/order.model.ts";
 import Product from "../models/product.model.ts";
-import Review, { type Review as ReviewFields } from "../models/review.model.ts";
+import Review, { type Review as ReviewFields, type Stars } from "../models/review.model.ts";
 import type { UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
 import { skipTo, toPage } from "../utils/page.ts";
 import type { Id } from "../utils/types.ts";
 import type { PageRequest } from "../validation/common.ts";
-import type { OwnReview, ReviewQuery, ShopReviewQuery } from "../validation/review.schema.ts";
+import type { NewRating, NewReview, OwnReview, ReviewQuery, ShopReviewQuery } from "../validation/review.schema.ts";
 import { averageOf, findProductById } from "./product.service.ts";
 
 /** Null when the account was deleted. */
 type Author = { firstName: string; lastName: string } | null;
 type Customer = (NonNullable<Author> & { _id: Types.ObjectId; email: string }) | null;
 type ReviewedProduct = { _id: Types.ObjectId; title: string; imageUrl: string } | null;
-type WrittenReview = Pick<ReviewFields, "rating" | "review" | "reviewedAt"> & { _id: Types.ObjectId };
+/** What a review with a text always has. */
+type Text = { review: string; reviewedAt: Date };
+type WrittenReview = Pick<ReviewFields, "rating"> & Text & { _id: Types.ObjectId };
+
+const toStars = (rating: number | null | undefined) => (rating ?? null) as Stars | null;
 
 // Only real buyers may give an opinion. This keeps out most fake reviews.
 const hasReceived = async (userId: Id, productId: Id) =>
@@ -58,19 +62,21 @@ const save = async (userId: Id, productId: Id, { rating, review }: Partial<OwnRe
 };
 
 // Rating again replaces the earlier one.
-const saveRating = async (userId: Id, { productId, rating }: { productId: Id; rating: number }) => {
+const saveRating = async (userId: Id, { productId, rating }: NewRating) => {
   const { before } = await save(userId, productId, { rating });
   return { isNew: !before?.rating, rating: { product: productId, rating } };
 };
 
-const saveReview = async (userId: Id, { productId, review }: { productId: Id; review: string }) => {
+const saveReview = async (userId: Id, { productId, review }: NewReview) => {
   const { before, saved } = await save(userId, productId, { review });
-  return { isNew: !before?.review, review: toPublicReview(saved) };
+  // It was saved with a text just now.
+  return { isNew: !before?.review, review: toPublicReview(saved as typeof saved & Text) };
 };
 
 const toOwnReview = (canReview: boolean, saved: Pick<ReviewFields, "rating" | "review"> | null) => ({
+  /** True once the product has been delivered to this customer. */
   canReview,
-  rating: saved?.rating ?? null,
+  rating: toStars(saved?.rating),
   review: saved?.review ?? null,
 });
 
@@ -93,8 +99,9 @@ const saveOwnReview = async (userId: Id, productId: Id, { rating, review }: OwnR
 // Reviews are public, so only the first name and one initial are shown, such as "Asha R."
 const toPublicReview = ({ _id, user, rating, review, reviewedAt }: WrittenReview & { user: Author }) => ({
   _id,
+  /** Shortened, such as "Asha R." */
   name: user ? `${user.firstName} ${user.lastName.charAt(0)}.` : "Customer",
-  rating: rating ?? null,
+  rating: toStars(rating),
   review,
   reviewedAt,
 });
@@ -106,11 +113,12 @@ const toShopReview = ({
   ...review
 }: WrittenReview & { user: Customer; product: ReviewedProduct }) => ({
   ...toPublicReview({ user, ...review }),
+  /** Null when the account no longer exists. */
   customer: user && { _id: user._id, firstName: user.firstName, lastName: user.lastName, email: user.email },
   product: product && { _id: product._id, title: product.title, imageUrl: product.imageUrl },
 });
 
-// Written reviews, newest first.
+// Written reviews, newest first. All of them have a text, which is why the callers may use the type Text.
 const writtenReviews = (choice: QueryFilter<ReviewFields>, page: PageRequest) => {
   const filter: QueryFilter<ReviewFields> = { ...choice, review: { $type: "string" } };
   return {
@@ -124,7 +132,7 @@ const listReviews = async (productId: Id, { rating, ...page }: ReviewQuery) => {
   await findProductById(productId);
   const written = writtenReviews({ product: productId, ...(rating && { rating }) }, page);
   const [reviews, totalItems] = await Promise.all([
-    written.find().populate<{ user: Author }>("user", "firstName lastName").lean(),
+    written.find().populate<Text & { user: Author }>("user", "firstName lastName").lean(),
     written.count(),
   ]);
   return toPage(reviews.map(toPublicReview), totalItems, page);
@@ -136,7 +144,7 @@ const listReviewsForShop = async ({ productId, ...page }: ShopReviewQuery) => {
   const [reviews, totalItems] = await Promise.all([
     written
       .find()
-      .populate<{ user: Customer }>("user", "firstName lastName email")
+      .populate<Text & { user: Customer }>("user", "firstName lastName email")
       .populate<{ product: ReviewedProduct }>("product", "title imageUrl")
       .lean(),
     written.count(),
@@ -146,12 +154,12 @@ const listReviewsForShop = async ({ productId, ...page }: ShopReviewQuery) => {
 
 const getRatingSummary = async (productId: Id) => {
   const product = await findProductById(productId);
-  const groups = await Review.aggregate<{ _id: number; count: number }>([
+  const groups = await Review.aggregate<{ _id: Stars; count: number }>([
     { $match: { product: product._id, rating: { $gte: 1 } } },
     { $group: { _id: "$rating", count: { $sum: 1 } } },
   ]);
 
-  const breakdown: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const breakdown: Record<Stars, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
   let total = 0;
   let ratingCount = 0;
   for (const { _id: stars, count } of groups) {
