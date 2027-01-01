@@ -163,9 +163,8 @@ function Choice({ offers: { data, isError, isFetching, refetch }, apply }: Choic
     try {
       await apply(code);
     } catch (error) {
+      // The list loads again by itself, because a refused offer has changed.
       setProblem({ code, text: errorMessage(error) });
-      // An offer that was refused has changed since the list was loaded.
-      void refetch();
     } finally {
       setBusy("");
     }
@@ -179,6 +178,7 @@ function Choice({ offers: { data, isError, isFetching, refetch }, apply }: Choic
         className="flex items-start gap-2"
         onSubmit={(event) => {
           event.preventDefault();
+          if (busy) return;
           const input = event.currentTarget.elements.namedItem("code");
           if (!(input instanceof HTMLInputElement)) return;
           const code = input.value.trim().toUpperCase();
@@ -203,6 +203,7 @@ function Choice({ offers: { data, isError, isFetching, refetch }, apply }: Choic
           variant="secondary"
           className="mt-6.5 h-12"
           loading={Boolean(busy) && !data?.some(({ code }) => code === busy)}
+          disabled={Boolean(busy)}
         >
           Apply
         </Button>

@@ -92,11 +92,23 @@ It always meant "what the customer pays", and online payment, cash at the door a
 
 <details><summary>Answer</summary>
 
-They are kept for about a minute and have a name, `offers`. When an admin saves a coupon, the website is told to forget everything with that name, so the next visitor sees the change at once. If that message fails, the page is right again a minute later. It can never cost money, because the server decides what a coupon saves.
+They are kept under a name, `offers`. When an admin saves a coupon, the website is told to forget everything with that name, so the next visitor sees the change at once.
+
+If that message fails, the offers renew themselves: the first visit after a minute still gets the old ones and starts loading the new ones in the background. Until then a visitor can read an old offer, but it can never cost money, because the server decides what a coupon saves.
 
 </details>
 
-### Q11. What did testing in a real browser find?
+### Q11. Two people edit the same coupon at the same time. What happens?
+
+<details><summary>Answer</summary>
+
+Every coupon has a number that goes up with each change. The page sends back the number it has seen, and the server saves only when it is still the same. Without this, someone who changes the last day on an old page would also switch a paused coupon on again, without noticing.
+
+The second person does not lose anything. The page loads the new version, puts their own changes on top, and asks them to check and save again. This is called **optimistic locking**: nobody is kept out, and a conflict is found when saving.
+
+</details>
+
+### Q12. What did testing in a real browser find?
 
 <details><summary>Answer</summary>
 

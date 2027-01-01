@@ -298,7 +298,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | GET | `/api/admin/coupons` | Admin | All coupons in pages, the newest first |
 | GET | `/api/admin/coupons/:id` | Admin | One coupon |
 | POST | `/api/admin/coupons` | Admin | Adds one. The code can never be changed |
-| PUT | `/api/admin/coupons/:id` | Admin | Changes everything else. `isActive: false` pauses it |
+| PUT | `/api/admin/coupons/:id` | Admin | Changes everything else. `isActive: false` pauses it. Needs the `revision` that was read, and answers 409 when someone else has changed it since |
 | DELETE | `/api/admin/coupons/:id` | Admin | Only while no order has used it |
 
 - A coupon is a percentage, with a highest discount if wanted, or a fixed amount. It can need a smallest order, a first order, and days. It can be limited in total and for each customer.

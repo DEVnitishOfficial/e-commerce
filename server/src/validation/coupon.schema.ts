@@ -50,7 +50,8 @@ const checkTerms = <Schema extends z.ZodType<Terms>>(schema: Schema) =>
     });
 
 const createCouponSchema = checkTerms(z.strictObject({ code, ...fields }));
-const updateCouponSchema = checkTerms(z.strictObject(fields));
+// "revision" is the one that the admin saw.
+const updateCouponSchema = checkTerms(z.strictObject({ ...fields, revision: whole(0, Number.MAX_SAFE_INTEGER) }));
 
 export { applyCouponSchema, createCouponSchema, updateCouponSchema };
 

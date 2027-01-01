@@ -60,10 +60,10 @@ const isWhole = (value: string, max: number) => {
   return number !== undefined && number >= 1 && number <= max;
 };
 /** Empty is allowed, and becomes null. */
-const optional = (max: number, help: string) =>
+const optional = (max: number, help: string, isAlsoFine = (value: string) => !value.trim()) =>
   z
     .string()
-    .refine((value) => !value.trim() || isWhole(value, max), help)
+    .refine((value) => !value.trim() || isAlsoFine(value) || isWhole(value, max), help)
     .transform((value) => readNumber(value) ?? null);
 
 const RUPEES_HELP = "Enter whole rupees, such as 500";
@@ -80,7 +80,7 @@ export const couponSchema = z
     value: z.string(),
     // Checked below, because its input is hidden for an amount.
     maxDiscount: z.string(),
-    minTotal: optional(10_000_000, RUPEES_HELP),
+    minTotal: optional(10_000_000, RUPEES_HELP, (value) => readNumber(value) === 0),
     startsOn: z.iso.date("Choose a day"),
     endsOn: z.union([z.literal(""), z.iso.date("Choose a day")]).transform((day) => day || null),
     maxUses: optional(1_000_000, "Enter a whole number, such as 100"),

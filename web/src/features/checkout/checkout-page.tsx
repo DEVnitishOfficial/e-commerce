@@ -13,6 +13,7 @@ import { useRequireLogin } from "@/features/account/use-require-login";
 import { useAddresses } from "@/features/addresses/use-addresses";
 import { ItemLine } from "@/features/bag/item-line";
 import { Summary, SummaryBar } from "@/features/bag/summary";
+import { useIsBagBusy } from "@/features/bag/use-bag";
 import { CouponBox } from "@/features/coupons/coupon-box";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import type { Address, CheckoutPreview, PaymentMethod, User } from "@/lib/api/types";
@@ -79,6 +80,8 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
   const router = useRouter();
   const placeOrder = usePlaceOrder();
   const pay = usePay();
+  // The total changes together with the coupon. Nobody may order with the old one.
+  const isBagBusy = useIsBagBusy();
   const [chosenId, setChosenId] = useState<string>();
   const [chosenMethod, setChosenMethod] = useState<PaymentMethod>();
   const [placing, setPlacing] = useState(false);
@@ -179,7 +182,13 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
       <p role="alert" className="type-small font-medium text-madder not-empty:mb-3">
         {problem}
       </p>
-      <Button size="lg" className="w-full" loading={placing} disabled={isBlocked} onClick={place}>
+      <Button
+        size="lg"
+        className="w-full"
+        loading={placing}
+        disabled={isBlocked || isBagBusy}
+        onClick={place}
+      >
         {isOnline ? `Pay ${formatPrice(preview.totalDiscountedPrice)}` : "Place order"}
       </Button>
     </>

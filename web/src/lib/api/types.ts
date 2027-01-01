@@ -254,6 +254,8 @@ export type ShopCoupon = {
   /** Orders with this coupon, without the cancelled ones. */
   usedCount: number;
   state: CouponState;
+  /** Send it back with a change. It is refused when someone else has changed the coupon since. */
+  revision: number;
   code: string;
   kind: "AMOUNT" | "PERCENT";
   /** Percent, or whole rupees. */

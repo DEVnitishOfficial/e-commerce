@@ -23,6 +23,8 @@ const couponSchema = new mongoose.Schema(
     // False for a code that only some people are told about.
     isPublic: { type: Boolean, default: true },
     isActive: { type: Boolean, default: true },
+    // Goes up with every change by the shop. A page that was opened before the last change cannot undo it.
+    revision: { type: Number, default: 0 },
     // Orders that were not cancelled. Changed together with the order, in one transaction.
     usedCount: { type: Number, default: 0, min: 0 },
   },

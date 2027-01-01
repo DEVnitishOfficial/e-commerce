@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,14 @@ import { ApiError } from "@/lib/api/client";
 import type { Offer, ShopCoupon } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { AdminSkeleton } from "./admin-frame";
-import { couponSchema, couponStates, emptyCoupon, previewOffer, toForm } from "./coupon-form";
+import {
+  couponSchema,
+  couponStates,
+  emptyCoupon,
+  previewOffer,
+  toForm,
+  type CouponForm,
+} from "./coupon-form";
 import { useDeleteCoupon, useSaveCoupon, useShopCoupon } from "./use-shop-coupons";
 
 const BackLink = () => (
@@ -79,7 +86,13 @@ export function EditCoupon({ id }: { id: string }) {
             </ConfirmDialog>
           )}
         </div>
-        <CouponFields coupon={coupon} />
+        <CouponFields
+          coupon={coupon}
+          reload={async () => {
+            const { data, isError } = await refetch();
+            return isError ? undefined : data;
+          }}
+        />
       </div>
     );
   }
@@ -111,37 +124,76 @@ export function EditCoupon({ id }: { id: string }) {
 type CouponFieldsProps = {
   /** The coupon to change. Without it, the form adds a new one. */
   coupon?: ShopCoupon;
+  /** Loads the coupon again. Undefined when that failed. */
+  reload?: () => Promise<ShopCoupon | undefined>;
   onSaved?: () => void;
 };
 
-function CouponFields({ coupon, onSaved }: CouponFieldsProps) {
-  const save = useSaveCoupon(coupon?._id);
+function CouponFields({ coupon, reload, onSaved }: CouponFieldsProps) {
+  const save = useSaveCoupon();
   const [note, setNote] = useState("");
   const form = useForm({
     resolver: zodResolver(couponSchema),
     defaultValues: coupon ? toForm(coupon) : emptyCoupon(),
   });
-  const { errors, isSubmitting } = form.formState;
+  const { errors, isSubmitting, isDirty } = form.formState;
   const kind = useWatch({ control: form.control, name: "kind" });
   const offer = useWatch({ control: form.control, compute: previewOffer });
 
   // Next.js keeps this page in memory after leaving it. An old message must not stay in it.
   useEffect(() => () => setNote(""), []);
 
-  const submit = form.handleSubmit(
-    async (checked) => {
-      setNote("");
-      try {
-        const saved = await save.mutateAsync(checked);
-        form.reset(coupon ? toForm(saved) : emptyCoupon());
-        setNote("Saved.");
-        onSaved?.();
-      } catch (error) {
-        showApiError(form, error);
-      }
-    },
-    () => setNote(""),
-  );
+  // A colleague can change the coupon while it is open. Without own changes, simply follow.
+  const seen = useRef(coupon);
+  const { reset } = form;
+  useEffect(() => {
+    if (!coupon || isDirty || coupon.revision === seen.current?.revision) return;
+    seen.current = coupon;
+    reset(toForm(coupon));
+  }, [coupon, isDirty, reset]);
+
+  /** Shows the colleague's changes, and keeps what was changed here. Nothing is saved yet. */
+  const takeNewTerms = async (before: ShopCoupon) => {
+    const typed = form.getValues();
+    const fresh = await reload?.();
+    if (!fresh) {
+      form.setError("root", {
+        message:
+          "This coupon was changed in the meantime, and we could not load it. Please try again.",
+      });
+      return;
+    }
+    seen.current = fresh;
+    reset(toForm(fresh));
+    const old = toForm(before);
+    for (const input of Object.keys(old) as (keyof CouponForm)[]) {
+      if (typed[input] !== old[input]) form.setValue(input, typed[input], { shouldDirty: true });
+    }
+    form.setError("root", {
+      message:
+        "Nothing is saved yet. Someone else changed this coupon while you were editing. Their changes are in the form now. Please check it and save again.",
+    });
+  };
+
+  const submit = (event: FormEvent) =>
+    form.handleSubmit(
+      async (checked) => {
+        setNote("");
+        const before = seen.current;
+        try {
+          const saved = await save.mutateAsync({ checked, before });
+          if (coupon) seen.current = saved;
+          reset(coupon ? toForm(saved) : emptyCoupon());
+          setNote("Saved.");
+          onSaved?.();
+        } catch (error) {
+          if (before && error instanceof ApiError && error.status === 409)
+            await takeNewTerms(before);
+          else showApiError(form, error);
+        }
+      },
+      () => setNote(""),
+    )(event);
 
   const number = { inputMode: "numeric", autoComplete: "off" } as const;
   const row = "grid items-start gap-5 sm:grid-cols-2";
@@ -247,7 +299,7 @@ function CouponFields({ coupon, onSaved }: CouponFieldsProps) {
             {coupon ? "Save changes" : "Add coupon"}
           </Button>
           <p role="status" className="type-small font-semibold text-leaf">
-            {!form.formState.isDirty && note}
+            {!isDirty && note}
           </p>
         </div>
       </fieldset>

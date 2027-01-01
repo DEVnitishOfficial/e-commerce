@@ -259,6 +259,18 @@ describe("offers", () => {
     ]);
   });
 
+  it("finds an offer for a returning customer behind many for first orders", async () => {
+    await Coupon().deleteMany({});
+    const old = await newCoupon();
+    for (let i = 0; i < 20; i++) await newCoupon({ isFirstOrderOnly: true });
+    const customer = await newCustomer();
+    await customer.fill();
+    assert.equal((await customer.offers()).length, 20);
+    await placed(customer, 600);
+    await customer.fill();
+    assert.deepEqual((await customer.offers()).map(({ code }) => code), [old]);
+  });
+
   it("puts the biggest saving for this bag first, and leaves out what this customer cannot use", async () => {
     await Coupon().deleteMany({});
     const first = await newCoupon({ isFirstOrderOnly: true, value: 20 });
@@ -289,12 +301,22 @@ describe("the shop's coupons", () => {
     assert.equal(content[0].code, "DIWALI25");
 
     const path = `/api/admin/coupons/${coupon._id}`;
-    const changed = await shop.call("PUT", path, { ...TERMS, isActive: false });
+    const changed = await shop.call("PUT", path, { ...TERMS, isActive: false, revision: coupon.revision });
     assert.deepEqual([changed.body.data.value, changed.body.data.endsOn, changed.body.data.state], [10, null, "PAUSED"]);
     assert.equal((await shop.call("GET", path)).body.data.state, "PAUSED");
-    assert.equal((await shop.call("PUT", path, { ...TERMS, code: "OTHER1" })).status, 400, "the code stays");
+    assert.equal((await shop.call("PUT", path, { ...TERMS, revision: 1, code: "OTHER1" })).status, 400, "the code stays");
     assert.equal((await shop.call("DELETE", path)).status, 200);
     assert.equal((await shop.call("GET", path)).status, 404);
+  });
+
+  it("does not let an old page undo a pause", async () => {
+    const { _id, revision } = (await create()).body.data;
+    const change = (terms) => shop.call("PUT", `/api/admin/coupons/${_id}`, { ...TERMS, revision, ...terms });
+    assert.equal((await change({ isActive: false })).status, 200);
+    assert.equal((await change({ endsOn: day(9) })).status, 409);
+    const { data } = (await shop.call("GET", `/api/admin/coupons/${_id}`)).body;
+    assert.deepEqual([data.state, data.endsOn], ["PAUSED", null]);
+    assert.equal((await change({ endsOn: day(9), revision: data.revision })).status, 200);
   });
 
   it("tells the state of each one", async () => {
@@ -329,7 +351,7 @@ describe("the shop's coupons", () => {
     const { _id } = await Coupon().findOne({ code });
     assert.equal((await shop.call("DELETE", `/api/admin/coupons/${_id}`)).status, 409);
     assert.equal((await shop.call("DELETE", `/api/admin/coupons/${MISSING_ID}`)).status, 404);
-    assert.equal((await shop.call("PUT", `/api/admin/coupons/${MISSING_ID}`, TERMS)).status, 404);
+    assert.equal((await shop.call("PUT", `/api/admin/coupons/${MISSING_ID}`, { ...TERMS, revision: 0 })).status, 404);
   });
 
   it("is closed to customers and visitors", async () => {

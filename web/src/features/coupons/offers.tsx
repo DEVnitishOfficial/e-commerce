@@ -1,4 +1,3 @@
-import { TicketPercent } from "lucide-react";
 import type { Offer } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { offerTerms, offerTitle } from "./offer-text";
@@ -25,26 +24,3 @@ export const OfferText = ({ offer }: { offer: Offer }) => (
     </p>
   </div>
 );
-
-const SHOWN = 3;
-
-/** On a product's page, before the customer decides. */
-export function ProductOffers({ offers }: { offers: Offer[] }) {
-  if (!offers.length) return null;
-  return (
-    <section aria-labelledby="offers">
-      <h2 id="offers" className="type-h3">
-        Save more with a coupon
-      </h2>
-      <ul className="mt-3 space-y-4">
-        {offers.slice(0, SHOWN).map((offer) => (
-          <li key={offer.code} className="flex gap-3">
-            <TicketPercent aria-hidden className="mt-0.5 size-5 shrink-0 text-indigo" />
-            <OfferText offer={offer} />
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 type-small text-ink-soft">Choose one in your bag.</p>
-    </section>
-  );
-}

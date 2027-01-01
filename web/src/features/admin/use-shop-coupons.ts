@@ -22,19 +22,24 @@ export function useShopCoupon(id: string) {
   });
 }
 
-/** Shows the change in the shop at once. When only this fails, the shop follows after a minute. */
-const showInShop = async () => {
-  await refreshOffers((await accessToken()) ?? "").catch(() => null);
-};
+/** Shows the change in the shop at once. It is saved, so when only this fails, the shop follows by itself. */
+const showInShop = () =>
+  accessToken()
+    .then((token) => refreshOffers(token ?? ""))
+    .catch(() => null);
 
-/** Without an id, it is a new one. */
-export function useSaveCoupon(id?: string) {
+export function useSaveCoupon() {
   const queries = useQueryClient();
   const userId = useUser().data?._id;
   return useMutation({
-    mutationFn: async ({ code, ...terms }: CheckedCoupon) => {
-      const coupon = id
-        ? await sessionApi<ShopCoupon>(`${path}/${id}`, { method: "PUT", body: terms })
+    /** "before" is the coupon as the form knew it. Without it, this is a new one. */
+    mutationFn: async ({ checked, before }: { checked: CheckedCoupon; before?: ShopCoupon }) => {
+      const { code, ...terms } = checked;
+      const coupon = before
+        ? await sessionApi<ShopCoupon>(`${path}/${before._id}`, {
+            method: "PUT",
+            body: { ...terms, revision: before.revision },
+          })
         : await sessionApi<ShopCoupon>(path, { method: "POST", body: { code, ...terms } });
       await showInShop();
       return coupon;

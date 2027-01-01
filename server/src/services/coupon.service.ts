@@ -114,11 +114,11 @@ const findPublicCoupons = () => {
       { $or: [{ maxUses: null }, { $expr: { $lt: ["$usedCount", "$maxUses"] } }] },
     ],
   };
-  return Coupon.find(filter).sort({ _id: -1 }).limit(MAX_OFFERS).lean();
+  return Coupon.find(filter).sort({ _id: -1 }).lean();
 };
 
 // For everyone, also without a login.
-const listOffers = async () => (await findPublicCoupons()).map(toOffer);
+const listOffers = async () => (await findPublicCoupons()).slice(0, MAX_OFFERS).map(toOffer);
 
 // Only what this customer can use, the biggest saving first. "missing" is what the bag is short of.
 const listBagOffers = async (userId: Id, total: number) => {
@@ -135,7 +135,8 @@ const listBagOffers = async (userId: Id, total: number) => {
         missing: Math.max(coupon.minTotal - total, 0),
       };
     })
-    .sort((a, b) => b.discount - a.discount || a.missing - b.missing);
+    .sort((a, b) => b.discount - a.discount || a.missing - b.missing)
+    .slice(0, MAX_OFFERS);
 };
 
 type CouponState = "RUNNING" | "PLANNED" | "PAUSED" | "ENDED" | "USED_UP";
@@ -162,6 +163,8 @@ const toShopCoupon = (coupon: CouponFields & Pick<CouponDocument, "_id">) => ({
   /** Orders with this coupon, without the cancelled ones. */
   usedCount: coupon.usedCount,
   state: stateOf(coupon),
+  /** Send it back with a change. It is refused when someone else has changed the coupon since. */
+  revision: coupon.revision,
 });
 
 const listCoupons = async (page: PageRequest) => {
@@ -187,10 +190,15 @@ const createCoupon = async (coupon: NewCoupon) => {
   return toShopCoupon(await Coupon.create(coupon));
 };
 
-const updateCoupon = async (id: Id, terms: CouponTerms) => {
-  const coupon = await Coupon.findByIdAndUpdate(id, terms, { returnDocument: "after", runValidators: true });
-  if (!coupon) throw notFound();
-  return toShopCoupon(coupon);
+const updateCoupon = async (id: Id, { revision, ...terms }: CouponTerms) => {
+  const coupon = await Coupon.findOneAndUpdate(
+    { _id: id, revision },
+    { ...terms, $inc: { revision: 1 } },
+    { returnDocument: "after", runValidators: true }
+  );
+  if (coupon) return toShopCoupon(coupon);
+  if (!(await Coupon.exists({ _id: id }))) throw notFound();
+  throw new AppError(409, "This coupon was changed in the meantime. Please check it again");
 };
 
 // For a typing mistake. Once an order has used it, pausing is the way, so the shop can still look it up.

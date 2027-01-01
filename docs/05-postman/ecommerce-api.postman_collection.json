@@ -9408,7 +9408,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"kind\": \"PERCENT\",\n  \"value\": 10,\n  \"maxDiscount\": 100,\n  \"minTotal\": 1000,\n  \"startsOn\": \"2026-01-01\",\n  \"endsOn\": null,\n  \"maxUses\": 5,\n  \"maxUsesPerCustomer\": 1,\n  \"isFirstOrderOnly\": false,\n  \"isPublic\": true,\n  \"isActive\": false\n}",
+              "raw": "{\n  \"revision\": 0,\n  \"kind\": \"PERCENT\",\n  \"value\": 10,\n  \"maxDiscount\": 100,\n  \"minTotal\": 1000,\n  \"startsOn\": \"2026-01-01\",\n  \"endsOn\": null,\n  \"maxUses\": 5,\n  \"maxUsesPerCustomer\": 1,\n  \"isFirstOrderOnly\": false,\n  \"isPublic\": true,\n  \"isActive\": false\n}",
               "options": {
                 "raw": {
                   "language": "json"

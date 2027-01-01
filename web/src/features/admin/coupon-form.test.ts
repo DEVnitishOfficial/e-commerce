@@ -44,6 +44,11 @@ test("finds mistakes beside their inputs", () => {
   assert.deepEqual(mistakes({ maxUses: "1.5" }), ["maxUses"]);
 });
 
+test("no smallest order can be written as 0", () => {
+  assert.equal(couponSchema.parse(form({ minTotal: "0" })).minTotal, 0);
+  assert.deepEqual(mistakes({ maxUses: "0" }), ["maxUses"]);
+});
+
 test("an amount has no highest discount, whatever its hidden input holds", () => {
   const checked = couponSchema.parse(
     form({ kind: "AMOUNT", value: "500", minTotal: "2000", maxDiscount: "lots" }),

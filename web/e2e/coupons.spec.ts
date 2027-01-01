@@ -44,6 +44,24 @@ test("the shop adds a coupon, and a customer saves with it", async ({ page, brow
     await admin.getByRole("button", { name: "Add coupon" }).click();
     await expect(admin.getByRole("link", { name: code })).toBeVisible();
     await expectNoSidewaysScroll(admin);
+
+    // Two open pages: the older one cannot switch a paused coupon on again by accident.
+    await admin.getByRole("link", { name: code }).click();
+    const colleague = await admin.context().newPage();
+    const mine = admin.getByRole("form", { name: "Edit the coupon" });
+    await expect(heading(admin, code)).toBeVisible();
+    await mine.getByLabel("Uses in total").fill("50");
+    await colleague.goto(admin.url());
+    await colleague.getByLabel("Customers can use it").uncheck();
+    await colleague.getByRole("button", { name: "Save changes" }).click();
+    await expect(colleague.getByText("Saved.")).toBeVisible();
+    await mine.getByRole("button", { name: "Save changes" }).click();
+    await expect(admin.getByText("Someone else changed this coupon")).toBeVisible();
+    await expect(mine.getByLabel("Customers can use it")).not.toBeChecked();
+    await expect(mine.getByLabel("Uses in total")).toHaveValue("50");
+    await mine.getByLabel("Customers can use it").check();
+    await mine.getByRole("button", { name: "Save changes" }).click();
+    await expect(admin.getByText("Saved.")).toBeVisible();
     await admin.context().close();
   });
 

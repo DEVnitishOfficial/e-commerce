@@ -1,4 +1,5 @@
 import {
+  useIsMutating,
   useMutation,
   useMutationState,
   useQuery,
@@ -16,6 +17,10 @@ const bagKey = (userId?: string) => ["bag", userId];
 const changeKey = ["change-bag"];
 // Changes are sent one after another, in the order they were made.
 export const bagScope = { id: "bag" };
+
+/** True while anything about the bag is being saved, or waits for it. */
+export const useIsBagBusy = () =>
+  useIsMutating({ predicate: ({ options }) => options.scope?.id === bagScope.id }) > 0;
 
 /** The bag, including changes that are still being saved. */
 export function useBag() {
