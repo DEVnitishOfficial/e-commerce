@@ -45,7 +45,11 @@ const answer = (method, path, body) => {
     gateway.refunds.push(refund);
     return { body: refund };
   }
-  if (action === "refunds") return { body: { items: gateway.refunds.filter((r) => r.payment_id === id) } };
+  if (action === "refunds") {
+    const query = new URLSearchParams(path.split("?")[1]);
+    const [skip, size] = [Number(query.get("skip") ?? 0), Number(query.get("count") ?? 10)];
+    return { body: { items: gateway.refunds.filter((r) => r.payment_id === id).slice(skip, skip + size) } };
+  }
   return { body: payment };
 };
 const realFetch = globalThis.fetch;
@@ -497,6 +501,18 @@ describe("returning a part of a paid order", () => {
     await checkDueRefunds();
     assert.equal((await back.read()).status, "COMPLETED");
     assert.equal(buyer.sent().length, 1);
+  });
+
+  it("finds its refund behind many others", async () => {
+    const buyer = await received();
+    const back = await buyer.giveBack();
+    const { returnNumber } = await back.read();
+    const old = { payment_id: buyer.paymentId, amount: 1, status: "processed" };
+    for (let i = 0; i < 100; i++) gateway.refunds.push({ ...old, id: `rfnd_old${i}`, receipt: null });
+    gateway.refunds.push({ ...old, id: "rfnd_found", receipt: returnNumber });
+    await checkDueRefunds();
+    assert.equal((await back.read()).refund.reference, "rfnd_found");
+    assert.equal(buyer.sent().length, 101);
   });
 
   it("waits for a slow refund, and repeats one that failed", async () => {

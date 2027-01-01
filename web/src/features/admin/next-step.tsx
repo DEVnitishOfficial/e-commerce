@@ -131,7 +131,7 @@ export function CourierField(props: Omit<ComponentProps<typeof Field>, "label">)
   );
 }
 
-type ShipmentFormProps = { send: (shipment: Shipment) => Promise<void>; children: string };
+type ShipmentFormProps = { send: (shipment: Shipment) => Promise<unknown>; children: string };
 
 /** The parcel's details, for an order or a replacement. */
 export function ShipmentForm({ send, children }: ShipmentFormProps) {

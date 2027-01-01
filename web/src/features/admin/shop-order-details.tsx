@@ -150,12 +150,12 @@ function Details({ order }: { order: ShopOrder }) {
                 </li>
               ))}
             </ul>
-            {order.items.some(({ inReturn }) => inReturn > 0) && (
+            {order.status === "DELIVERED" && (
               <Link
                 href={routes.adminReturns({ search: order.orderNumber })}
                 className="mt-4 inline-flex min-h-11 items-center link-stitch"
               >
-                See the returns of this order
+                Returns of this order
               </Link>
             )}
           </Section>

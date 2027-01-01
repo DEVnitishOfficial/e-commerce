@@ -16,6 +16,8 @@ So the order stays what it is: delivered and paid. Each return has its own numbe
 
 <details><summary>Answer</summary>
 
+Each item may be in a request only once. Ids are turned into small letters before this check, because the database reads `AB` and `ab` as the same id.
+
 Each item in the order has a number, `inReturn`. A new return checks that enough pieces are left and raises the number, in one transaction together with saving the return.
 
 If two requests arrive together, both want to change the same order. MongoDB lets one through and makes the other start again. It then sees that the pieces are taken and gets a 409. A test sends two at once and expects exactly one return.
@@ -38,7 +40,11 @@ Giving back 333 would mean that the customer keeps the coupon's money without bu
 
 <details><summary>Answer</summary>
 
-Each part is rounded down, so they could be a few rupees short. The return that contains the last piece therefore pays "everything that was paid, minus what was already promised". The sum is always exact, and never more than the customer paid. This also works when one return is cancelled and asked for again, and a test checks it.
+Yes, because the money is divided once, for the whole order, and not for each return. We go through all pieces and ask: how much was paid up to and including this one, in whole rupees? The difference to the piece before is what this piece gives back. The last piece ends exactly at what was paid.
+
+Each return keeps the amounts of its pieces, and they are free again when it is cancelled. So it does not matter in which groups the pieces come back.
+
+My first version rounded every return down and let the last one pay the rest. That was wrong in a rare case: after cancelling some returns and asking for the same pieces in other groups, the last one had already paid for rounding that no longer happened. An amount should depend on the order only, and not on what else was returned before.
 
 </details>
 

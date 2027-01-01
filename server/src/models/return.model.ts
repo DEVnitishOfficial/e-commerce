@@ -25,6 +25,8 @@ const itemSchema = new mongoose.Schema(
     imageUrl: text,
     size: text,
     quantity: { type: Number, required: true, min: 1 },
+    // Only for a refund: what was paid for each of these pieces.
+    paidPerPiece: { type: [Number], default: undefined },
     // Only for a replacement. The same as "size" when nothing changes.
     newSize: String,
   },

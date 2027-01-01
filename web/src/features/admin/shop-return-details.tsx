@@ -86,8 +86,10 @@ function Details({ found }: { found: ShopReturn }) {
 
   const run = async (action: ReturnAction) => {
     setProblem("");
+    let isDone = false;
     try {
       await act.mutateAsync(action);
+      isDone = true;
     } catch (error) {
       // The customer or a colleague was faster. Trying again cannot help, so the page explains it.
       if (!(error instanceof ApiError && error.status === 409)) throw error;
@@ -95,6 +97,7 @@ function Details({ found }: { found: ShopReturn }) {
     }
     // The button that was pressed is gone, so the keyboard goes on at the top, beside the new status.
     heading.current?.focus();
+    return isDone;
   };
 
   return (

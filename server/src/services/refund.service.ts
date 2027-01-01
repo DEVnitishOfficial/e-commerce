@@ -14,6 +14,21 @@ const CHECKS_PER_ROUND = 50;
 // The parts of Razorpay's answer that we read.
 type GatewayRefund = { id: string; receipt: string | null; status: "pending" | "processed" | "failed" };
 
+const PAGE_SIZE = 100;
+
+// Every refund of this payment. Razorpay gives at most 100 at a time.
+const listRefunds = async (path: string) => {
+  const all: GatewayRefund[] = [];
+  for (;;) {
+    const page = await callRazorpay<{ items: GatewayRefund[] }>(
+      "GET",
+      `${path}?count=${PAGE_SIZE}&skip=${all.length}`
+    );
+    all.push(...page.items);
+    if (page.items.length < PAGE_SIZE) return all;
+  }
+};
+
 // Safe to run any number of times. Razorpay keeps the number of the return as the "receipt", and refuses a second
 // refund with the same one. So when an answer was lost, the refund is found again and not sent twice.
 const sendRefund = async ({ _id, order: orderId, returnNumber, refund }: ReturnDocument) => {
@@ -22,8 +37,7 @@ const sendRefund = async ({ _id, order: orderId, returnNumber, refund }: ReturnD
   if (!paymentId || !refund) throw new Error("There is no payment to refund");
 
   const path = `/payments/${paymentId}/refund`;
-  const { items } = await callRazorpay<{ items: GatewayRefund[] }>("GET", `${path}s?count=100`);
-  const tries = items.filter(
+  const tries = (await listRefunds(`${path}s`)).filter(
     ({ receipt }) => receipt === returnNumber || receipt?.startsWith(`${returnNumber}-`)
   );
   const sent =

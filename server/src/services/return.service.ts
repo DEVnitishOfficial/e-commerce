@@ -140,24 +140,46 @@ const pickItems = (order: OrderDocument, lines: Lines) => {
   });
 };
 
-// A coupon made every item cheaper by the same share, and so the same share less comes back. What rounding leaves
-// over is paid with the last piece. So a whole order gives back exactly what was paid, and never more.
+// What was paid for each piece of each item. A coupon made all of them cheaper by the same share. The amounts are
+// whole rupees that always add up to what was paid, and they depend on nothing but the order.
+const paidForPieces = (order: OrderDocument) => {
+  const paid = order.totalDiscountedPrice;
+  const full = paid + (order.coupon?.discount ?? 0);
+  let price = 0;
+  let given = 0;
+  return new Map(
+    order.items.map((item) => {
+      const pieces = Array.from({ length: item.quantity }, () => {
+        price += item.unitDiscountedPrice;
+        const upToHere = Math.floor((price * paid) / full);
+        const piece = upToHere - given;
+        given = upToHere;
+        return piece;
+      });
+      return [String(item._id), pieces];
+    })
+  );
+};
+
+// Takes the amounts of pieces that no other return pays back, and keeps them with the return. So it does not matter
+// in which groups the pieces come back, or what is cancelled in between.
 const refundFor = async (order: OrderDocument, picked: ReturnType<typeof pickItems>, session: DbSession = null) => {
+  const free = paidForPieces(order);
   const earlier = await Return.find({ order: order._id, kind: "REFUND", status: { $nin: WITHOUT_RESULT } })
     .session(session)
     .lean();
-  const promised = earlier.reduce((sum, { refund }) => sum + (refund?.amount ?? 0), 0);
-  const pieces = [...earlier.flatMap(({ items }) => items), ...picked].reduce((sum, { quantity }) => sum + quantity, 0);
-  const paid = order.totalDiscountedPrice;
-  if (pieces === order.totalItems) return paid - promised;
-
-  const price = picked.reduce((sum, { item, quantity }) => sum + item.unitDiscountedPrice * quantity, 0);
-  return Math.floor((price * paid) / (paid + (order.coupon?.discount ?? 0)));
+  for (const { item, paidPerPiece } of earlier.flatMap(({ items }) => items)) {
+    const pieces = free.get(String(item)) ?? [];
+    for (const amount of paidPerPiece ?? []) pieces.splice(pieces.indexOf(amount), 1);
+  }
+  const perItem = picked.map(({ item, quantity }) => (free.get(String(item._id)) ?? []).slice(0, quantity));
+  return { amount: perItem.flat().reduce((sum, amount) => sum + amount, 0), perItem };
 };
 
 const previewReturn = async (userId: Id, orderId: Id, { items }: ReturnPreviewRequest) => {
   const order = await findOwnOrder(userId, orderId);
-  return { refundAmount: await refundFor(order, pickItems(order, items)) };
+  const { amount } = await refundFor(order, pickItems(order, items));
+  return { refundAmount: amount };
 };
 
 // What the customer can choose from.
@@ -197,8 +219,8 @@ const createReturn = (userId: Id, orderId: Id, request: NewReturn) =>
     if (isRefund && isCash && !upiId) {
       throw new AppError(400, "Validation failed", [{ field: "upiId", message: "is required to send the money" }]);
     }
-    const amount = isRefund ? await refundFor(order, picked, session) : 0;
-    if (isRefund && amount < 1) throw new AppError(409, "There is nothing to refund for these items");
+    const refund = isRefund ? await refundFor(order, picked, session) : undefined;
+    if (refund && refund.amount < 1) throw new AppError(409, "There is nothing to refund for these items");
 
     const returned = picked.map(({ item, quantity }, index) => ({
       item: item._id,
@@ -207,6 +229,7 @@ const createReturn = (userId: Id, orderId: Id, request: NewReturn) =>
       imageUrl: item.imageUrl,
       size: item.size,
       quantity,
+      paidPerPiece: refund?.perItem[index],
       newSize: isRefund ? undefined : (items[index]?.newSize ?? item.size),
     }));
     // One at a time: a transaction does not support parallel operations.
@@ -226,7 +249,11 @@ const createReturn = (userId: Id, orderId: Id, request: NewReturn) =>
       reason,
       note: note || undefined,
       items: returned,
-      refund: isRefund ? { method: isCash ? "UPI" : "ONLINE", amount, upiId: isCash ? upiId : undefined } : undefined,
+      refund: refund && {
+        method: isCash ? "UPI" : "ONLINE",
+        amount: refund.amount,
+        upiId: isCash ? upiId : undefined,
+      },
       status: "REQUESTED",
       statusHistory: [entry("REQUESTED", userId)],
     }).save({ session });

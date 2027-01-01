@@ -159,6 +159,17 @@ describe("a refund for a cash order", () => {
     assert.equal((await buyer.cancel(first._id)).status, 200);
     assert.equal(sum([await buyer.request([1, 0]), second, third]), paid);
   });
+
+  it("gives back the same in whatever groups the pieces come", async () => {
+    const buyer = await delivered([[await newProduct(101), 5]], "MINUS100");
+    assert.equal(buyer.order.totalDiscountedPrice, 405);
+    const made = [];
+    for (let i = 0; i < 5; i++) made.push(await buyer.request([1]));
+    for (const { _id } of made.slice(0, 4)) assert.equal((await buyer.cancel(_id)).status, 200);
+    const all = [made[4], await buyer.request([2]), await buyer.request([1]), await buyer.request([1])];
+    assert.deepEqual(all.map(({ refund }) => refund.amount), [81, 162, 81, 81]);
+    assert.equal((await buyer.ask([1])).status, 409);
+  });
 });
 
 describe("a replacement", () => {
@@ -251,6 +262,10 @@ describe("what can be returned", () => {
       { items: [{ ...line, quantity: 0 }] }, { items: [{ ...line, quantity: 1.5 }] },
     ];
     for (const change of wrong) assert.equal((await buyer.ask([1], change)).status, 400, JSON.stringify(change));
+    // One id, written in two ways.
+    const twice = [line, { ...line, itemId: line.itemId.toUpperCase() }];
+    assert.equal((await buyer.ask([1], { items: twice })).status, 400);
+    assert.equal((await buyer.call("POST", `${buyer.path}/returns/preview`, { items: twice })).status, 400);
     const other = { itemId: String(new mongoose.Types.ObjectId()), quantity: 1 };
     assert.equal((await buyer.ask([1], { items: [other] })).status, 404);
   });

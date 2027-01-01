@@ -18,8 +18,8 @@ import type { ReturnAction } from "./use-shop-returns";
 
 export type ReturnStepProps = {
   found: ShopReturn;
-  /** Does it and moves on. Fails only when trying again can help. */
-  run: (action: ReturnAction) => Promise<void>;
+  /** Does it and moves on. False when somebody else was faster. Fails only when trying again can help. */
+  run: (action: ReturnAction) => Promise<boolean>;
 };
 
 /** The one thing that can happen to this return now. */
@@ -50,9 +50,13 @@ export function ReturnStep({ found, run }: ReturnStepProps) {
   }
 }
 
-type PickupFormProps = Pick<ReturnStepProps, "run"> & { label: string; children: string };
+type PickupFormProps = Pick<ReturnStepProps, "run"> & {
+  label: string;
+  children: string;
+  onSaved?: () => void;
+};
 
-function PickupForm({ run, label, children }: PickupFormProps) {
+function PickupForm({ run, label, children, onSaved }: PickupFormProps) {
   const form = useForm({
     resolver: zodResolver(pickupSchema),
     defaultValues: { courier: "", pickupOn: "" },
@@ -60,7 +64,7 @@ function PickupForm({ run, label, children }: PickupFormProps) {
   const { errors, isSubmitting } = form.formState;
   const submit = form.handleSubmit(async (body) => {
     try {
-      await run({ name: "approve", body });
+      if (await run({ name: "approve", body })) onSaved?.();
     } catch (error) {
       showApiError(form, error);
     }
@@ -98,7 +102,7 @@ function ReceiveStep({ found, run }: ReturnStepProps) {
   if (isChanging) {
     return (
       <div className="space-y-3">
-        <PickupForm run={run} label="Save new pickup">
+        <PickupForm run={run} label="Save new pickup" onSaved={() => setChanging(false)}>
           For example when the courier did not meet the customer. The customer sees the new day.
         </PickupForm>
         <Button variant="quiet" className="-ml-3 px-3" onClick={() => setChanging(false)}>

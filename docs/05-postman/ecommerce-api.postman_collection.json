@@ -10574,7 +10574,7 @@
                 "receive"
               ]
             },
-            "description": "An online payment goes back by itself after this, within a minute."
+            "description": "After this, the server sends an online payment back by itself. When it arrives depends on Razorpay."
           },
           "response": []
         },

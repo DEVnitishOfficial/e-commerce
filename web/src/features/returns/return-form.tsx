@@ -40,13 +40,17 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
   const sizesFor = (id: string, quantity: number) =>
     (inStock.get(id) ?? []).filter((size) => size.quantity >= quantity);
 
+  // With only one item there is nothing to choose.
+  const startWith = ({ returnable }: OrderItem) => (items.length === 1 ? returnable : 0);
+
   const form = useForm({
     resolver: zodResolver(returnSchema(needsUpi)),
     defaultValues: {
-      // With only one item there is nothing to choose.
-      pieces: each(items, ({ returnable }) => (items.length === 1 ? String(returnable) : "0")),
-      newSizes: each(items, ({ _id, size }) =>
-        sizesFor(_id, 1).some(({ name }) => name === size) ? size : "",
+      pieces: each(items, (item) => String(startWith(item))),
+      newSizes: each(items, (item) =>
+        sizesFor(item._id, startWith(item) || 1).some(({ name }) => name === item.size)
+          ? item.size
+          : "",
       ),
       reason: "",
       kind: "",
@@ -64,6 +68,8 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
     order._id,
     chosen.map(({ itemId, quantity }) => ({ itemId, quantity })),
   );
+  // Nobody asks for money back without having seen how much it is.
+  const isAmountMissing = kind === "REFUND" && chosen.length > 0 && !refund.data;
   const soldOut = chosen.find(({ itemId, quantity }) => !sizesFor(itemId, quantity).length);
 
   const choose = (id: string, quantity: number) => {
@@ -170,6 +176,26 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
           <p role="alert" className="type-small font-medium text-madder not-empty:mt-2">
             {errors.kind?.message}
           </p>
+          {isAmountMissing &&
+            (refund.isError ? (
+              <div role="alert" className="mt-3 flex flex-wrap items-center gap-4">
+                <p className="type-small font-medium text-madder">
+                  We could not work out how much you get back.
+                </p>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  loading={refund.isFetching}
+                  onClick={() => void refund.refetch()}
+                >
+                  Try again
+                </Button>
+              </div>
+            ) : (
+              <p role="status" className="mt-2 type-small text-ink-soft">
+                Working out how much you get back
+              </p>
+            ))}
         </fieldset>
 
         {kind === "REPLACEMENT" &&
@@ -209,7 +235,13 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
             Items should be unworn and have their tags. We look at your request first, and then a
             courier comes to the address of the order.
           </p>
-          <Button type="submit" size="lg" loading={isSubmitting} className="max-sm:w-full">
+          <Button
+            type="submit"
+            size="lg"
+            loading={isSubmitting}
+            disabled={isAmountMissing}
+            className="max-sm:w-full"
+          >
             Ask for the return
           </Button>
         </div>
