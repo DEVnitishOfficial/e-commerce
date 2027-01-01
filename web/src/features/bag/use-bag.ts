@@ -9,7 +9,7 @@ import {
 import { useCallback, useEffect, useMemo } from "react";
 import { useUser, userKey } from "@/features/account/user";
 import { api, ApiError } from "@/lib/api/client";
-import { currentLogin, mayBeSignedIn, sessionApi } from "@/lib/api/session";
+import { checkSameLogin, currentLogin, mayBeSignedIn, sessionApi } from "@/lib/api/session";
 import type { Bag, User } from "@/lib/api/types";
 import { randomKey } from "@/lib/random-key";
 import { applyChanges, type BagChange } from "./bag";
@@ -157,6 +157,8 @@ export function useAddItem() {
   const { mutateAsync } = useMutation({
     scope: bagScope,
     mutationFn: async ({ forLogin, ...body }: Queued<NewItem>) => {
+      // After logging out, nothing the customer was still adding may end up in the visitor's bag.
+      checkSameLogin(forLogin);
       if (!mayBeSignedIn()) return addAsVisitor(body);
       try {
         return await sessionApi<Bag>("/api/cart/add", { method: "PUT", body, forLogin });
@@ -182,7 +184,8 @@ export function useChangeItem() {
   const { mutateAsync } = useMutation({
     scope: bagScope,
     mutationKey: changeKey,
-    mutationFn: ({ itemId, quantity, forLogin }: Queued<BagChange>) => {
+    mutationFn: async ({ itemId, quantity, forLogin }: Queued<BagChange>) => {
+      checkSameLogin(forLogin);
       if (!mayBeSignedIn()) return changeVisitorBag(setInList(itemId, quantity), itemId);
       return quantity > 0
         ? sessionApi<Bag>(`/api/cart_items/${itemId}`, {

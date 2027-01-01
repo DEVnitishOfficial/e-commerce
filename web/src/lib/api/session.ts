@@ -87,7 +87,8 @@ export const currentLogin = () => login;
 export const cookieApi = <T>(path: string, options: RequestOptions): Promise<T> =>
   inTurn(() => api<T>(path, { ...options, withCookie: true }));
 
-const checkSameLogin = (before: number) => {
+/** Fails when someone logged in or out since "before", which comes from currentLogin. */
+export const checkSameLogin = (before: number) => {
   if (before !== login) {
     throw new ApiError(0, "Your login changed in the meantime. Please try again.");
   }
