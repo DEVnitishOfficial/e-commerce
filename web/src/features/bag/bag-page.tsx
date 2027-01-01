@@ -80,10 +80,12 @@ type Removed = {
 function FilledBag({ bag, className }: { bag: Bag; className: string }) {
   const change = useChangeItem();
   const add = useAddItem();
-  const { saved, changeQuietly: changeWishlist } = useWishlist();
+  const { saved, isKnown, changeQuietly: changeWishlist } = useWishlist();
   const [problems, setProblems] = useState<Record<string, string>>({});
   /** The last removed item, so it can be put back. */
   const [removed, setRemoved] = useState<Removed>();
+  /** Items on their way to the wishlist. */
+  const [moving, setMoving] = useState<string[]>([]);
   const lastChange = useRef(new Map<string, object>());
 
   // Next.js keeps this page in memory after leaving it. Old messages must not stay in it.
@@ -126,13 +128,17 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
 
   const moveItem = async (item: BagItem, index: number) => {
     const productId = item.product._id;
-    const isNew = !saved.has(productId);
+    // When we do not know, undo leaves it on the wishlist. Nothing that was saved before may get lost.
+    const isNew = isKnown && !saved.has(productId);
     showProblem(item._id, "");
+    setMoving((all) => [...all, item._id]);
     try {
       await changeWishlist({ productId, isSaved: true });
     } catch (error) {
       showProblem(item._id, errorMessage(error));
       return;
+    } finally {
+      setMoving((all) => all.filter((id) => id !== item._id));
     }
     await removeItem(item, index, { isNew });
   };
@@ -207,6 +213,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
                     <BagItemRow
                       item={item}
                       problem={problems[item._id]}
+                      isMoving={moving.includes(item._id)}
                       onChange={(quantity) => void changeItem(item, quantity)}
                       onRemove={() => void removeItem(item, index)}
                       onMove={() => void moveItem(item, index)}

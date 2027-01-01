@@ -52,7 +52,7 @@ export function WishlistPage() {
         <Message
           title="We could not load your wishlist"
           action={
-            <Button loading={isFetching} onClick={() => void refetch()}>
+            <Button loading={isFetching} onClick={refetch}>
               Try again
             </Button>
           }

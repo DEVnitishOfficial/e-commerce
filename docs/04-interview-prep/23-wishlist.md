@@ -30,6 +30,8 @@ The website loads the ids of all saved products once, and every heart looks in t
 
 **Why not put "isSaved" into each product?** Products are the same for everyone, so the server keeps them ready and shares them. With personal data inside, every visitor would need their own copy, and a mistake could show one customer's data to another.
 
+**What if the ids are not there yet, or could not be loaded?** "I do not know" is different from "not saved". Pressing an empty heart then saves the product, and saving twice does no harm. The wishlist page waits for the ids, because an empty heart there would be wrong. Undo in the bag only takes a product off the wishlist when we know that it was not there before.
+
 </details>
 
 ### Q4. The heart fills before the server has answered. What if it fails?
@@ -38,7 +40,7 @@ The website loads the ids of all saved products once, and every heart looks in t
 
 The page shows the saved ids **plus** the changes that are still on their way. When a request fails, its change disappears from that list, so the heart goes back by itself, and a notice says why.
 
-Changes are sent one after another. Otherwise "save" and "remove" could arrive in the wrong order.
+Changes are sent one after another. Otherwise "save" and "remove" could arrive in the wrong order. Each change also remembers the login it was made in. If someone else logs in on the same computer while it is still on its way, it does not show on their hearts.
 
 </details>
 

@@ -91,6 +91,7 @@ describe("wishlist", () => {
     await customer.save(id);
     await model("products").updateOne({ _id: id }, { deletedAt: new Date() });
     assert.equal((await customer.list()).content[0].isOnSale, false);
+    assert.deepEqual((await customer.save(id)).body.data, [id], "saving again changes nothing");
     assert.deepEqual((await customer.remove(id)).body.data, []);
     assert.equal((await customer.save(id)).status, 404, "it cannot be saved again");
   });

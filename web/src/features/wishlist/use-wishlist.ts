@@ -10,21 +10,37 @@ const PATH = "/api/wishlist";
 const idsKey = (userId?: string) => ["wishlist-ids", userId];
 const changeKey = ["change-wishlist"];
 const nothing: string[] = [];
+type QueuedChange = WishlistChange & { forLogin: number };
 
-/** The ids of all saved products, including changes that are still on their way. */
-export function useSavedIds(): Set<string> {
+function useIds() {
   const userId = useUser().data?._id;
-  const { data = nothing } = useQuery({
+  return useQuery({
     queryKey: idsKey(userId),
     queryFn: () => sessionApi<string[]>(`${PATH}/ids`),
     enabled: userId !== undefined,
     staleTime: 60_000,
   });
+}
+
+/** The ids of all saved products, including changes that are still on their way. */
+export function useSavedIds() {
+  const userId = useUser().data?._id;
+  const { data } = useIds();
   const changes = useMutationState({
     filters: { mutationKey: changeKey, status: "pending" },
-    select: ({ state }) => state.variables as WishlistChange,
+    select: ({ state }) => state.variables as QueuedChange,
   });
-  return useMemo(() => (userId ? applyChanges(data, changes) : new Set()), [userId, data, changes]);
+  const login = currentLogin();
+  const saved = useMemo(() => {
+    if (!userId) return new Set<string>();
+    // A change of the last customer may still be on its way. It is not for this one.
+    return applyChanges(
+      data ?? nothing,
+      changes.filter(({ forLogin }) => forLogin === login),
+    );
+  }, [userId, data, changes, login]);
+  /** False while nobody knows yet whether a product is saved. */
+  return { saved, isKnown: data !== undefined };
 }
 
 /** Saves or removes a product. useSavedIds shows it at once, and takes it back when it fails. */
@@ -34,7 +50,7 @@ export function useChangeWishlist() {
     // One after another, in the order they were made.
     scope: { id: "wishlist" },
     mutationKey: changeKey,
-    mutationFn: ({ productId, isSaved, forLogin }: WishlistChange & { forLogin: number }) =>
+    mutationFn: ({ productId, isSaved, forLogin }: QueuedChange) =>
       sessionApi<string[]>(`${PATH}/${productId}`, {
         method: isSaved ? "PUT" : "DELETE",
         forLogin,
@@ -56,7 +72,8 @@ export function useChangeWishlist() {
 /** One page of the wishlist. It is loaded again on every visit, but not while the customer changes it. */
 export function useWishlistPage(page: number) {
   const userId = useUser().data?._id;
-  return useQuery({
+  const ids = useIds();
+  const list = useQuery({
     queryKey: ["wishlist", userId, page],
     queryFn: () =>
       sessionApi<Page<WishlistItem>>(PATH, { query: { pageNumber: page, pageSize: 24 } }),
@@ -66,4 +83,15 @@ export function useWishlistPage(page: number) {
     // The old page stays, dimmed, until the next one is here. Another customer's page never does.
     placeholderData: (previous, query) => (query?.queryKey[1] === userId ? previous : undefined),
   });
+  return {
+    // Without the ids every heart here would look switched off, although everything here is saved.
+    data: ids.data && list.data,
+    isPlaceholderData: list.isPlaceholderData,
+    isError: ids.isError || list.isError,
+    isFetching: ids.isFetching || list.isFetching,
+    refetch: () => {
+      if (!ids.data) void ids.refetch();
+      if (!list.data) void list.refetch();
+    },
+  };
 }

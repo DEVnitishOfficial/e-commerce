@@ -15,12 +15,21 @@ type BagItemRowProps = {
   item: BagItem;
   /** Why the last change to this item did not work. */
   problem: string | undefined;
+  /** It is on its way to the wishlist. Nothing else can be done with it until that is settled. */
+  isMoving: boolean;
   onChange: (quantity: number) => void;
   onRemove: () => void;
   onMove: () => void;
 };
 
-export function BagItemRow({ item, problem, onChange, onRemove, onMove }: BagItemRowProps) {
+export function BagItemRow({
+  item,
+  problem,
+  isMoving,
+  onChange,
+  onRemove,
+  onMove,
+}: BagItemRowProps) {
   const { product, size, quantity, maxQuantity, issue } = item;
   const known = product.title !== undefined;
   const title = known ? product.title : "A product we no longer sell";
@@ -68,15 +77,16 @@ export function BagItemRow({ item, problem, onChange, onRemove, onMove }: BagIte
               title={title}
               quantity={quantity}
               max={maxQuantity}
+              disabled={isMoving}
               onChange={onChange}
             />
           )}
           <div className="-ml-3 flex flex-wrap">
-            <Button variant="quiet" className="px-3" onClick={onRemove}>
+            <Button variant="quiet" className="px-3" disabled={isMoving} onClick={onRemove}>
               Remove <span className="sr-only">{title}</span>
             </Button>
             {issue !== "UNAVAILABLE" && (
-              <Button variant="quiet" className="px-3" onClick={onMove}>
+              <Button variant="quiet" className="px-3" loading={isMoving} onClick={onMove}>
                 Move to wishlist <span className="sr-only">{title}</span>
               </Button>
             )}
@@ -127,10 +137,11 @@ type QuantitySelectProps = {
   title: string;
   quantity: number;
   max: number;
+  disabled: boolean;
   onChange: (quantity: number) => void;
 };
 
-function QuantitySelect({ title, quantity, max, onChange }: QuantitySelectProps) {
+function QuantitySelect({ title, quantity, max, disabled, onChange }: QuantitySelectProps) {
   const id = useId();
   return (
     <div className="flex items-center gap-2">
@@ -140,6 +151,7 @@ function QuantitySelect({ title, quantity, max, onChange }: QuantitySelectProps)
       <select
         id={id}
         value={quantity}
+        disabled={disabled}
         onChange={(event) => onChange(Number(event.target.value))}
         className="h-11 cursor-pointer rounded-sm border border-line-strong bg-white px-3 font-semibold tabular-nums hover:border-ink"
       >

@@ -43,10 +43,11 @@ const listWishlist = async (userId: Id, page: PageRequest) => {
 
 // Saving twice is the same as once, and keeps the first price. Gives back all saved ids.
 const saveProduct = async (userId: Id, productId: Id) => {
-  const { discountedPrice: seenPrice } = await findProductById(productId);
   const item = { user: userId, product: productId };
-  const isSaved = await WishlistItem.exists(item);
-  if (!isSaved && (await WishlistItem.countDocuments({ user: userId })) >= MAX_PRODUCTS) {
+  if (await WishlistItem.exists(item)) return listSavedIds(userId);
+  const { discountedPrice: seenPrice } = await findProductById(productId);
+  // Only keeps the list from growing without end. One more, from two requests at the same moment, does no harm.
+  if ((await WishlistItem.countDocuments({ user: userId })) >= MAX_PRODUCTS) {
     throw new AppError(409, `Your wishlist can hold up to ${MAX_PRODUCTS} products. Remove some first`);
   }
   await WishlistItem.updateOne(item, { $setOnInsert: { seenPrice } }, { upsert: true });

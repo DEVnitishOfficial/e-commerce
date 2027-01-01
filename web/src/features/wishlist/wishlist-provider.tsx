@@ -22,6 +22,8 @@ import type { WishlistChange } from "./wishlist";
 
 type Wishlist = {
   saved: Set<string>;
+  /** False while "saved" is still being loaded, or could not be. */
+  isKnown: boolean;
   isCustomer: boolean;
   /** Saves or removes a product and says so. Visitors log in first. Never fails. */
   change: (change: WishlistChange) => Promise<void>;
@@ -42,7 +44,7 @@ export function useWishlist() {
 export function WishlistProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const isCustomer = Boolean(useUser().data);
-  const saved = useSavedIds();
+  const { saved, isKnown } = useSavedIds();
   const changeQuietly = useChangeWishlist();
   const [notice, setNotice] = useState<Notice>();
   const close = useCallback(() => setNotice(undefined), []);
@@ -74,8 +76,8 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   );
 
   const wishlist = useMemo(
-    () => ({ saved, isCustomer, change, changeQuietly }),
-    [saved, isCustomer, change, changeQuietly],
+    () => ({ saved, isKnown, isCustomer, change, changeQuietly }),
+    [saved, isKnown, isCustomer, change, changeQuietly],
   );
   return (
     <WishlistContext value={wishlist}>
@@ -99,8 +101,9 @@ type NoticeBarProps = {
 /** Goes away by itself, but never while someone points at it or is about to press something in it. */
 function NoticeBar({ notice, close, onUndo }: NoticeBarProps) {
   const { text, isProblem, undo, withLink } = notice;
-  const [isHeld, setIsHeld] = useState(false);
-  const stays = isHeld || isProblem;
+  const [isPointedAt, setIsPointedAt] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
+  const stays = isPointedAt || hasFocus || isProblem;
 
   useEffect(() => {
     if (stays) return;
@@ -110,10 +113,10 @@ function NoticeBar({ notice, close, onUndo }: NoticeBarProps) {
 
   return (
     <div
-      onMouseEnter={() => setIsHeld(true)}
-      onMouseLeave={() => setIsHeld(false)}
-      onFocus={() => setIsHeld(true)}
-      onBlur={() => setIsHeld(false)}
+      onMouseEnter={() => setIsPointedAt(true)}
+      onMouseLeave={() => setIsPointedAt(false)}
+      onFocus={() => setHasFocus(true)}
+      onBlur={() => setHasFocus(false)}
       className="on-dark fixed inset-x-3 bottom-22 z-30 mx-auto flex max-w-md animate-fade-in items-center gap-1 rounded-md bg-ink py-1 pr-1 pl-4 text-white shadow-float lg:bottom-6"
     >
       <p className="min-w-0 flex-1 py-2 type-small font-medium">{text}</p>
