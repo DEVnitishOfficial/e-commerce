@@ -6,11 +6,13 @@ Try answering aloud before opening each answer. The steps themselves are in [goi
 
 <details><summary>Answer</summary>
 
-It is a header that tells the browser what a page may load and where it may send data. If an attacker gets a script into a page, the browser still refuses to send anything to the attacker's server.
+It is a header that tells the browser what a page may load and where it may send data. If an attacker gets a script into a page, it cannot load more code or call the attacker's server.
 
 Ours allows code from the shop and Razorpay, and requests to our API and Razorpay. Photos may come from any `https` address, because the shop can enter any photo link. No other website can show the shop inside a frame.
 
-**Follow-up: why does it say `'unsafe-inline'` for scripts?** Next.js writes small scripts into each page. The strict way is a new random code (a nonce) for every visit, but then no page can be made in advance, and every visit gets slower. We chose speed, because React already escapes all text. The rules about where data may go still protect us.
+**Follow-up: why does it say `'unsafe-inline'` for scripts?** Next.js writes small scripts into each page. The strict way is a new random code (a nonce) for every visit, but then no page can be made in advance, and every visit gets slower. We chose speed, because React already escapes all text. The other rules still make an attack much harder.
+
+**Follow-up: so is stolen data impossible?** No. Photos may come from anywhere, so a script could put data into the address of a picture. To close that gap, the shop would have to keep all photos on one address. The policy is a second wall. The first one is never letting a script in.
 
 </details>
 

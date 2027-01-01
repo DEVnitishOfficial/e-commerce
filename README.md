@@ -38,7 +38,7 @@ Some decisions worth a look:
 
 - **The server decides every price.** Stock and orders change together in one database transaction, so two customers cannot buy the last item.
 - **Payments are taken only after the server has asked Razorpay itself.** Late, lost and repeated payments end in an order or a refund.
-- **Logins** use short-lived tokens in memory and a cookie that scripts cannot read. A stolen token that is used twice ends the login.
+- **Logins** use short-lived tokens in memory and a cookie that scripts cannot read. When a cookie that was already replaced is used again after a few seconds, somebody may have copied it, and the login ends.
 - **Pages arrive ready to read**, work with only a keyboard, and fit screens from 320 pixels.
 
 Every pull request runs the API tests, the website's checks, and tests in a real browser.

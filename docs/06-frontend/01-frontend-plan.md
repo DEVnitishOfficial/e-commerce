@@ -149,8 +149,8 @@ Part 2, products, customers and reviews (done):
 ### Step 19. Ready to show
 
 - Tests in a real browser: the customer's journey, the shop's delivery journey, and accessibility on a computer and a small phone. GitHub runs every check for each pull request.
-- For search engines: a sitemap with every category and product, a robots file, and a picture for shared links.
-- A security policy: pages load code only from the shop and Razorpay, and send data only to the API and Razorpay.
+- For search engines: a sitemap with every category and up to 40,000 products, a robots file, and a picture for shared links.
+- A security policy: pages load code only from the shop and Razorpay, and call only the API and Razorpay. Photos may come from any `https` address.
 - Errors in customers' browsers arrive in the API's log.
 - A guide for [going live](../01-setup/going-live.md). The old website is deleted.
 - **Backend change:** `/health`, `/api/client-errors`, a setting for the proxy in front, and a separate request limit for the website's own server.
