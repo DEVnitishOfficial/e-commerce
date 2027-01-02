@@ -4,7 +4,7 @@ import { Heart } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { waitingForWishlist } from "@/lib/waiting";
+import { takeWaiting } from "@/lib/waiting";
 import { useWishlist } from "./wishlist-provider";
 
 type HeartButtonProps = { productId: string; title: string };
@@ -15,7 +15,7 @@ function useHeart(productId: string) {
 
   // A visitor pressed the heart, logged in and came back. Finish what they started.
   useEffect(() => {
-    if (isCustomer && waitingForWishlist.take(productId)) void change({ productId, isSaved: true });
+    if (isCustomer && takeWaiting(productId)) void change({ productId, isSaved: true });
   }, [isCustomer, productId, change]);
 
   return { isSaved, toggle: () => void change({ productId, isSaved: !isSaved }) };

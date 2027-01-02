@@ -44,17 +44,19 @@ It is only for display, for the short time until the answer arrives. The API nev
 
 <details><summary>Answer</summary>
 
+Since step 28 it goes into a bag that the browser keeps. See [A bag for visitors](28-visitor-bag.md). This was the first solution:
+
 The product and size are kept in `sessionStorage`, and the login page opens and says why. After logging in or signing up, the customer returns to the product, and it is added.
 
 It is given out only once, only on that product's page, and only for half an hour. Otherwise something could land in the bag days later, as a surprise. `sessionStorage` belongs to one tab and is gone when the tab is closed.
 
 </details>
 
-### Q6. Many shops let visitors fill a bag without an account. Why not here?
+### Q6. Many shops let visitors fill a bag without an account. Why not from the start?
 
 <details><summary>Answer</summary>
 
-It is better for sales, but it is a feature of its own: where to keep that bag, how long, and how to join it with the customer's bag after login, including limits and stock. The backend has no such bag today. I chose the small, complete solution first and wrote the other one down as an add-on.
+It is better for sales, but it is a feature of its own: where to keep that bag, how long, and how to join it with the customer's bag after login, including limits and stock. I chose the small, complete solution first, wrote the other one down as an add-on, and built it in [step 28](28-visitor-bag.md).
 
 </details>
 

@@ -1,6 +1,6 @@
 # Postman collection
 
-256 requests that cover all 87 API routes. Each request checks its own result, so a run shows what works and what does not.
+260 requests that cover all 89 API routes. Each request checks its own result, so a run shows what works and what does not.
 
 | File | Purpose |
 | --- | --- |
@@ -26,7 +26,7 @@ You never need to copy a token or an id. Each request saves what the next one ne
 | 01 Login and user | Sign up, log in, refresh, profile, password, customer search |
 | 02 Addresses | Saved addresses and the default one |
 | 03 Products and categories | List, filters and their counts, search, menu, admin changes, stock conflicts, hiding |
-| 04 Cart | Quantities, sizes, stock, totals |
+| 04 Cart | Quantities, sizes, stock, totals, and the bag of a visitor |
 | 05 Checkout and orders | Preview, order, history, cancel |
 | 06 Admin orders and delivery | Every delivery step, and refused parcels |
 | 07 Reviews and ratings | Buyers only, average, privacy, the shop's list |

@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { useUser } from "@/features/account/user";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import { routes } from "@/lib/routes";
-import { waitingForWishlist } from "@/lib/waiting";
+import { keepWaiting } from "@/lib/waiting";
 import { useChangeWishlist, useSavedIds } from "./use-wishlist";
 import type { WishlistChange } from "./wishlist";
 
@@ -67,7 +67,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
           setNotice({ text: errorMessage(error), isProblem: true });
           return;
         }
-        if (isSaved) waitingForWishlist.keep(productId, "save");
+        if (isSaved) keepWaiting(productId);
         const { pathname, search } = window.location;
         router.push(routes.login(pathname + search, "wishlist"));
       }

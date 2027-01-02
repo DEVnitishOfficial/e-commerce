@@ -9,11 +9,11 @@ import { Field, SelectField, TextAreaField } from "@/components/ui/field";
 import { FormAlert } from "@/components/ui/form-alert";
 import { showApiError } from "@/features/account/form-errors";
 import { ItemPhoto } from "@/features/bag/item-photo";
-import { newRequestKey } from "@/features/checkout/use-checkout";
 import { reloadOrders } from "@/features/orders/use-order";
 import { ApiError } from "@/lib/api/client";
 import type { Order, OrderItem, ReturnOptions } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
+import { randomKey } from "@/lib/random-key";
 import { sizeLabel, sizeText } from "@/lib/stock";
 import { useQueryClient } from "@tanstack/react-query";
 import { returnSchema } from "./return-schema";
@@ -88,7 +88,7 @@ export function ReturnFields({ order, items, options, onDone }: ReturnFieldsProp
 
   const submit = form.handleSubmit(async (body) => {
     const text = JSON.stringify(body);
-    const requestKey = text === sent.text ? sent.requestKey : newRequestKey();
+    const requestKey = text === sent.text ? sent.requestKey : randomKey();
     setSent({ text, requestKey });
     try {
       await add.mutateAsync({ ...body, requestKey });

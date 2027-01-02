@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, TicketPercent, X } from "lucide-react";
+import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,31 @@ import { errorMessage } from "@/lib/api/client";
 import type { Bag, BagOffer } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { formatPrice } from "@/lib/format";
+import { routes } from "@/lib/routes";
 import { couponProblem } from "./offer-text";
 import { OfferText } from "./offers";
 import { useBagOffers, useChangeCoupon } from "./use-coupons";
+
+const openRow =
+  "flex min-h-14 w-full items-center gap-3 rounded-sm border border-line-strong px-3 py-2 text-left transition-colors hover:border-ink";
+
+const OpenRowContent = ({ hint }: { hint: string }) => (
+  <>
+    <TicketPercent aria-hidden className="size-5 shrink-0 text-indigo" />
+    <span className="min-w-0 flex-1">
+      <span className="block font-semibold">Use a coupon</span>
+      <span className="block type-small wrap-anywhere text-ink-soft">{hint}</span>
+    </span>
+    <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-soft" />
+  </>
+);
+
+/** In the bag of a visitor. Some coupons depend on who is buying, so the login comes first. */
+export const CouponLogin = () => (
+  <Link href={routes.login(routes.cart, "bag")} className={openRow}>
+    <OpenRowContent hint="Log in first" />
+  </Link>
+);
 
 type CouponBoxProps = {
   bag: Pick<Bag, "totalPrice" | "discount" | "coupon">;
@@ -98,13 +121,8 @@ export function CouponBox({ bag, disabled = false }: CouponBoxProps) {
           </div>
         ) : (
           !disabled && (
-            <Dialog.Trigger className="flex min-h-14 w-full items-center gap-3 rounded-sm border border-line-strong px-3 py-2 text-left transition-colors hover:border-ink">
-              <TicketPercent aria-hidden className="size-5 shrink-0 text-indigo" />
-              <span className="min-w-0 flex-1">
-                <span className="block font-semibold">Use a coupon</span>
-                <span className="block type-small wrap-anywhere text-ink-soft">{hint}</span>
-              </span>
-              <ChevronRight aria-hidden className="size-5 shrink-0 text-ink-soft" />
+            <Dialog.Trigger className={openRow}>
+              <OpenRowContent hint={hint} />
             </Dialog.Trigger>
           )
         )}

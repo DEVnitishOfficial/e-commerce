@@ -3652,6 +3652,48 @@
                 }
               },
               "response": []
+            },
+            {
+              "name": "Joining bags without a login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Refused with 401\", () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 1, \"key\": \"{{bagKey}}\" }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/cart/join",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "cart",
+                    "join"
+                  ]
+                }
+              },
+              "response": []
             }
           ]
         },
@@ -3692,6 +3734,157 @@
                 "api",
                 "cart_items",
                 "{{cartItemId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "The bag of a visitor, without a login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Priced like any other bag\", () => { pm.expect(result.totalPrice).to.eql(2000); pm.expect(result.totalDiscountedPrice).to.eql(1200); pm.expect(result.canCheckout).to.eql(true); });",
+                  "// The browser gives each choice its own key. The next two requests send the same one.",
+                  "const digit = () => Math.floor(Math.random() * 16).toString(16);",
+                  "pm.collectionVariables.set(\"bagKey\", Array.from({ length: 32 }, digit).join(\"\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 2 }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/preview",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "preview"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "After logging in, it joins the customer's bag",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "const inM = result.items.filter(({ size }) => size === \"M\");",
+                  "pm.test(\"The larger quantity counts\", () => { pm.expect(inM).to.have.length(1); pm.expect(inM[0].quantity).to.be.at.least(5); });",
+                  "pm.collectionVariables.set(\"joinedItems\", String(result.totalItems));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 5, \"key\": \"{{bagKey}}\" }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "join"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Joining again adds nothing twice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"The bag is the same\", () => pm.expect(result.totalItems).to.eql(Number(pm.collectionVariables.get(\"joinedItems\"))));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"size\": \"M\", \"quantity\": 5, \"key\": \"{{bagKey}}\" }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/cart/join",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "cart",
+                "join"
               ]
             }
           },

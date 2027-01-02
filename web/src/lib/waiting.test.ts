@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mock, test } from "node:test";
-import { waitingForBag, waitingForWishlist } from "./waiting.ts";
+import { keepWaiting, takeWaiting } from "./waiting.ts";
 
 const saved = new Map<string, string>();
 Object.defineProperty(globalThis, "sessionStorage", {
@@ -12,30 +12,24 @@ Object.defineProperty(globalThis, "sessionStorage", {
   },
 });
 
-test("gives the size once, and only to the right product", () => {
-  waitingForBag.keep("shirt", "M");
-  assert.equal(waitingForBag.take("shoes"), null);
-  assert.equal(waitingForBag.take("shirt"), "M");
-  assert.equal(waitingForBag.take("shirt"), null);
-});
-
-test("the bag and the wishlist do not mix", () => {
-  waitingForWishlist.keep("shirt", "save");
-  assert.equal(waitingForBag.take("shirt"), null);
-  assert.equal(waitingForWishlist.take("shirt"), "save");
+test("says yes once, and only to the right product", () => {
+  keepWaiting("shirt");
+  assert.equal(takeWaiting("shoes"), false);
+  assert.equal(takeWaiting("shirt"), true);
+  assert.equal(takeWaiting("shirt"), false);
 });
 
 test("forgets it after half an hour", () => {
   mock.timers.enable({ apis: ["Date"] });
-  waitingForBag.keep("shirt", "M");
+  keepWaiting("shirt");
   mock.timers.tick(31 * 60 * 1000);
-  assert.equal(waitingForBag.take("shirt"), null);
+  assert.equal(takeWaiting("shirt"), false);
   mock.timers.reset();
 });
 
 test("ignores damaged storage", () => {
   for (const text of ["", "null", "7", "{", "{}"]) {
-    saved.set("add-after-login", text);
-    assert.equal(waitingForBag.take("shirt"), null, text);
+    saved.set("save-after-login", text);
+    assert.equal(takeWaiting("shirt"), false, text);
   }
 });

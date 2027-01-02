@@ -25,7 +25,7 @@ for (const [device, viewport] of Object.entries({
       "/": "Taana: clothing and accessories",
       "/products": "All products",
       [product.path]: product.title,
-      "/cart": "Log in to see your bag",
+      "/cart": "Your bag is empty",
       "/login": "Log in",
       "/signup": "Create an account",
     };

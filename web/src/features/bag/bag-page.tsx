@@ -5,14 +5,15 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CouponBox } from "@/features/coupons/coupon-box";
+import { CouponBox, CouponLogin } from "@/features/coupons/coupon-box";
 import { useWishlist } from "@/features/wishlist/wishlist-provider";
 import { errorMessage } from "@/lib/api/client";
 import type { Bag, BagItem } from "@/lib/api/types";
 import { routes } from "@/lib/routes";
 import { BagItemRow } from "./bag-item";
+import { FailedJoin } from "./failed-join";
 import { Summary, SummaryBar } from "./summary";
-import { useAddItem, useBag, useChangeItem } from "./use-bag";
+import { useAddItem, useBag, useChangeItem, useFailedJoin } from "./use-bag";
 
 const frame = "grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4";
 
@@ -20,24 +21,6 @@ export function BagPage() {
   const { data: bag, isVisitor, isError, isFetching, refetch } = useBag();
   const page = "page-gutter flex-1 py-3 lg:py-4";
 
-  if (isVisitor) {
-    return (
-      <div className={page}>
-        <Message
-          heading="h1"
-          className="bg-white"
-          title="Log in to see your bag"
-          action={
-            <Button asChild>
-              <Link href={routes.login(routes.cart)}>Log in</Link>
-            </Button>
-          }
-        >
-          Your bag is saved in your account, so it is the same on your phone and your computer.
-        </Message>
-      </div>
-    );
-  }
   if (isError) {
     return (
       <div className={page}>
@@ -63,7 +46,7 @@ export function BagPage() {
       </div>
     );
   }
-  return <FilledBag bag={bag} className={page} />;
+  return <LoadedBag bag={bag} isVisitor={isVisitor} className={page} />;
 }
 
 type Removed = {
@@ -78,8 +61,11 @@ type Removed = {
   problem?: string;
 };
 
-function FilledBag({ bag, className }: { bag: Bag; className: string }) {
+type LoadedBagProps = { bag: Bag; isVisitor: boolean; className: string };
+
+function LoadedBag({ bag, isVisitor, className }: LoadedBagProps) {
   const change = useChangeItem();
+  const { hasFailed: isIncomplete } = useFailedJoin();
   const add = useAddItem();
   const { saved, isKnown, changeQuietly: changeWishlist } = useWishlist();
   const [problems, setProblems] = useState<Record<string, string>>({});
@@ -177,6 +163,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
   if (!bag.items.length) {
     return (
       <div className={className}>
+        <FailedJoin />
         <div className="space-y-3">
           {undoRow && <ul className="panel py-1!">{undoRow}</ul>}
           <Message
@@ -189,23 +176,53 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
               </Button>
             }
           >
-            Everything you add waits for you here.
+            {isVisitor ? (
+              <>
+                Did you fill your bag on another device?{" "}
+                <Link href={routes.login(routes.cart)} className="link-stitch text-ink">
+                  Log in
+                </Link>{" "}
+                to see it here.
+              </>
+            ) : (
+              "Everything you add waits for you here."
+            )}
           </Message>
         </div>
       </div>
     );
   }
 
-  const checkout = <Checkout canCheckout={bag.canCheckout} />;
+  const checkout = (
+    <Checkout
+      isVisitor={isVisitor}
+      problem={
+        isIncomplete
+          ? "Add the items from before your login, or leave them out first."
+          : bag.canCheckout
+            ? undefined
+            : "Change or remove the marked items first."
+      }
+    />
+  );
   const place = removed && Math.min(removed.index, bag.items.length);
   return (
     <>
       <div className={className}>
+        <FailedJoin />
         <div className={frame}>
           <section aria-labelledby="bag" className="panel">
             <h1 id="bag" className="type-h2">
               Shopping bag
             </h1>
+            {isVisitor && (
+              <p className="mt-1 type-small text-ink-soft">
+                <Link href={routes.login(routes.cart, "bag")} className="link-stitch text-ink">
+                  Log in
+                </Link>{" "}
+                to have this bag on all your devices.
+              </p>
+            )}
             <ul className="mt-2 divide-y divide-line">
               {bag.items.map((item, index) => (
                 <Fragment key={item._id}>
@@ -217,7 +234,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
                       isMoving={moving.includes(item._id)}
                       onChange={(quantity) => void changeItem(item, quantity)}
                       onRemove={() => void removeItem(item, index)}
-                      onMove={() => void moveItem(item, index)}
+                      onMove={isVisitor ? undefined : () => void moveItem(item, index)}
                     />
                   </li>
                 </Fragment>
@@ -225,7 +242,7 @@ function FilledBag({ bag, className }: { bag: Bag; className: string }) {
               {place === bag.items.length && undoRow}
             </ul>
           </section>
-          <Summary totals={bag} coupon={<CouponBox bag={bag} />}>
+          <Summary totals={bag} coupon={isVisitor ? <CouponLogin /> : <CouponBox bag={bag} />}>
             {checkout}
           </Summary>
         </div>
@@ -269,16 +286,19 @@ function RemovedRow({ item, wasMoved, problem, loading, onUndo }: RemovedRowProp
   );
 }
 
-const Checkout = ({ canCheckout }: { canCheckout: boolean }) =>
-  canCheckout ? (
+/** "problem" is what has to be done first. */
+type CheckoutProps = { isVisitor: boolean; problem: string | undefined };
+
+const Checkout = ({ isVisitor, problem }: CheckoutProps) =>
+  problem === undefined ? (
     <Button asChild size="lg" className="w-full">
-      <Link href={routes.checkout}>Go to checkout</Link>
+      <Link href={isVisitor ? routes.login(routes.checkout, "bag") : routes.checkout}>
+        Go to checkout
+      </Link>
     </Button>
   ) : (
     <>
-      <p className="mb-3 type-small font-medium text-madder">
-        Change or remove the marked items first.
-      </p>
+      <p className="mb-3 type-small font-medium text-madder">{problem}</p>
       <Button size="lg" className="w-full" disabled>
         Go to checkout
       </Button>

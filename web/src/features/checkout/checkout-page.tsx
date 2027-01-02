@@ -13,14 +13,16 @@ import { useRequireLogin } from "@/features/account/use-require-login";
 import { useAddresses } from "@/features/addresses/use-addresses";
 import { ItemLine } from "@/features/bag/item-line";
 import { Summary, SummaryBar } from "@/features/bag/summary";
-import { useIsBagBusy } from "@/features/bag/use-bag";
+import { FailedJoin } from "@/features/bag/failed-join";
+import { useFailedJoin, useIsBagBusy } from "@/features/bag/use-bag";
 import { CouponBox } from "@/features/coupons/coupon-box";
 import { ApiError, errorMessage } from "@/lib/api/client";
 import type { Address, CheckoutPreview, PaymentMethod, User } from "@/lib/api/types";
 import { formatPrice } from "@/lib/format";
+import { randomKey } from "@/lib/random-key";
 import { routes } from "@/lib/routes";
 import { AddressSection } from "./address-section";
-import { newRequestKey, useCheckoutPreview, usePlaceOrder, type Purchase } from "./use-checkout";
+import { useCheckoutPreview, usePlaceOrder, type Purchase } from "./use-checkout";
 
 const page = "page-gutter flex-1 py-3 lg:py-4";
 const frame = "grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-4";
@@ -36,6 +38,17 @@ function CheckoutVisit({ visit }: { visit: number }) {
   const user = useRequireLogin();
   const addresses = useAddresses();
   const preview = useCheckoutPreview(visit);
+  const { hasFailed: isIncomplete } = useFailedJoin();
+
+  // Without this, the order would leave out what was chosen before the login, and nobody would notice.
+  if (user.data && isIncomplete) {
+    return (
+      <div className={page}>
+        <h1 className="mb-3 type-h2">Checkout</h1>
+        <FailedJoin />
+      </div>
+    );
+  }
 
   if (user.data && addresses.data && preview.data) {
     return <Checkout customer={user.data} addresses={addresses.data} preview={preview.data} />;
@@ -86,7 +99,7 @@ function Checkout({ customer, ...latest }: CheckoutProps) {
   const [chosenMethod, setChosenMethod] = useState<PaymentMethod>();
   const [placing, setPlacing] = useState(false);
   const [problem, setProblem] = useState("");
-  const [requestKey] = useState(newRequestKey);
+  const [requestKey] = useState(randomKey);
   // Stays until we know what happened to the order. Until then it may exist, so the page keeps
   // showing it, and trying again sends exactly the same.
   const [sent, setSent] = useState<Sent>();

@@ -15,6 +15,8 @@ const cartSchema = new mongoose.Schema(
     ],
     // Only the code. What it saves is calculated each time, like every other price.
     couponCode: { type: String, default: null },
+    // The newest choices that joined from a visitor's bag. They must not come back after being ordered or removed.
+    joinedKeys: { type: [String], default: [] },
   },
   { timestamps: true }
 );
