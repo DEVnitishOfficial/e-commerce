@@ -60,7 +60,9 @@ bcrypt is slow on purpose, because people choose passwords that can be guessed. 
 
 <details><summary>Answer</summary>
 
-Browsers never send that part to a server. So it is in no server log and in no `Referer` header. The page reads it, takes it out of the address bar, and sends it in the body of a request.
+Browsers never send that part to a server. So it is in no server log and in no `Referer` header. The page reads it there and sends it in the body of a request.
+
+**Follow-up: does it stay in the address bar?** For a new password, until the password is saved. After that the link is useless anyway. The link that confirms an address stays, but it can do nothing else.
 
 </details>
 
@@ -78,7 +80,14 @@ The time must be the same too. The request never looks up the account. It saves 
 
 <details><summary>Answer</summary>
 
-At most three emails of a kind go to one address in an hour, and one internet address can ask only 20 times in 15 minutes. After that, the page still gives the same answer, but no email is sent.
+With two limits, and they answer differently:
+
+- At most three emails of a kind go to one **email address** in an hour. After that, the page still gives the same answer, but no email is sent.
+- One **internet address** can ask 20 times in 15 minutes. After that it gets "Too many requests" (429).
+
+**Follow-up: what if several requests come at the same moment?** My first version counted the sent emails and then saved a new one. Four requests at once all counted zero. Now each address has three places in the database with a unique id, and a request must take one. The database gives each place to only one of them.
+
+**Follow-up: and somebody who signs up with a thousand invented addresses?** Each of them would get a confirmation email, until the email service sends nothing more that day. So only 20 of these emails a day come from one internet address. Signing up still works after that, only without the email. Many internet addresses together could still do it. Against that, a captcha or a bigger plan helps.
 
 </details>
 

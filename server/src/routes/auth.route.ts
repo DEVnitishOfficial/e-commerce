@@ -8,7 +8,7 @@ import {
   refresh,
   register,
 } from "../controller/auth.controller.ts";
-import { authLimiter, emailLimiter } from "../middleware/rateLimit.ts";
+import { authLimiter, confirmationLimiter, emailLimiter } from "../middleware/rateLimit.ts";
 import validate from "../middleware/validate.ts";
 import {
   confirmEmailSchema,
@@ -20,7 +20,7 @@ import {
 
 const router = Router();
 
-router.post("/signup", authLimiter, validate({ body: signupSchema }, register));
+router.post("/signup", authLimiter, confirmationLimiter, validate({ body: signupSchema }, register));
 router.post("/login", authLimiter, validate({ body: loginSchema }, login));
 // These use the refresh cookie, so they also work after the access token has expired.
 router.post("/refresh", refresh);

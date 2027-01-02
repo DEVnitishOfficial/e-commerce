@@ -7,7 +7,7 @@ import escapeRegex from "../utils/escapeRegex.ts";
 import { skipTo, toPage } from "../utils/page.ts";
 import type { Login, NewUser, ProfileChanges, UserQuery } from "../validation/user.schema.ts";
 import { createCart } from "./cart.service.ts";
-import { queueEmail } from "./email.service.ts";
+import { mayWriteTo, queueEmail } from "./email.service.ts";
 
 const HASH_ROUNDS = 10;
 const hashPassword = (password: string) => bcrypt.hash(password, HASH_ROUNDS);
@@ -26,16 +26,17 @@ const toPublicUser = (user: UserDocument) => ({
 });
 
 // Saves the user, their cart and their first email together, so no account can exist without a cart.
-const createUser = async ({ password, ...details }: NewUser) => {
+const createUser = async ({ password, ...details }: NewUser, { withEmail = true } = {}) => {
   if (await User.exists({ email: details.email })) {
     throw new AppError(409, "This email is already registered");
   }
   const passwordHash = await hashPassword(password);
+  const mayEmail = withEmail && (await mayWriteTo(details.email, "CONFIRM_EMAIL"));
 
   return mongoose.connection.transaction(async (session) => {
     const user = await new User({ ...details, password: passwordHash }).save({ session });
     await createCart(user._id, session);
-    await queueEmail("CONFIRM_EMAIL", { user: user._id, to: user.email }, session);
+    if (mayEmail) await queueEmail("CONFIRM_EMAIL", { user: user._id, to: user.email }, session);
     return user;
   });
 };

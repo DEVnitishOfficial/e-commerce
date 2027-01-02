@@ -1,11 +1,13 @@
 import type { Response } from "express";
 import { generatejwtToken } from "../config/jwtProvider.ts";
+import { isOverEmailLimit } from "../middleware/rateLimit.ts";
 import type { UserDocument } from "../models/user.model.ts";
 import { confirmEmail, requestPasswordReset, resetPassword } from "../services/account.service.ts";
 import { createSession, endSession, rotateSession } from "../services/session.service.ts";
 import { checkCredentials, createUser, toPublicUser } from "../services/user.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import { clearRefreshCookie, readRefreshCookie, setRefreshCookie } from "../utils/refreshCookie.ts";
+import passwordVersion from "../utils/passwordVersion.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import type { ApiRequest } from "../utils/types.ts";
 import type {
@@ -17,12 +19,12 @@ import type {
 } from "../validation/user.schema.ts";
 
 const startSession = async (res: Response, user: UserDocument) => {
-  setRefreshCookie(res, await createSession(user._id));
-  return { jwt: generatejwtToken(user._id), user: toPublicUser(user) };
+  setRefreshCookie(res, await createSession(user));
+  return { jwt: generatejwtToken(user._id, passwordVersion(user)), user: toPublicUser(user) };
 };
 
 const register = asyncHandler(async (req: ApiRequest<unknown, NewUser>, res) => {
-  const user = await createUser(req.body);
+  const user = await createUser(req.body, { withEmail: !isOverEmailLimit(res) });
   sendSuccess(res, { status: 201, message: "Registered successfully", data: await startSession(res, user) });
 });
 
@@ -34,7 +36,8 @@ const login = asyncHandler(async (req: ApiRequest<unknown, Login>, res) => {
 const refresh = asyncHandler(async (req, res) => {
   const session = await rotateSession(readRefreshCookie(req));
   setRefreshCookie(res, session);
-  sendSuccess(res, { message: "Session refreshed", data: { jwt: generatejwtToken(session.userId) } });
+  const jwt = generatejwtToken(session.userId, session.passwordVersion);
+  sendSuccess(res, { message: "Session refreshed", data: { jwt } });
 });
 
 const logout = asyncHandler(async (req, res) => {

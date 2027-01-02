@@ -68,7 +68,7 @@ export function LoginForm({ next, note }: { next: string; note?: string }) {
         {...form.register("password")}
       />
       <p className="-mt-2">
-        <Link href={routes.forgotPassword} className="type-small link-stitch">
+        <Link href={routes.forgotPassword(next)} className="type-small link-stitch">
           Forgot your password?
         </Link>
       </p>

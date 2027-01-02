@@ -2,7 +2,9 @@ import crypto from "node:crypto";
 import mongoose, { type ClientSession } from "mongoose";
 import env from "../config/env.ts";
 import Session, { type SessionDocument } from "../models/session.model.ts";
+import User, { type UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
+import passwordVersion from "../utils/passwordVersion.ts";
 import type { Id } from "../utils/types.ts";
 
 const SESSION_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
@@ -25,9 +27,16 @@ const parseToken = (token: string | undefined) => {
   return { id, secret, tokenHash: hash(secret) };
 };
 
-const createSession = async (userId: Id) => {
+// "user" is the one whose password was just checked. If the password was replaced since then, by someone else at the
+// same moment, this session is already worthless.
+const createSession = async (user: UserDocument) => {
   const secret = newSecret();
-  const session = await Session.create({ user: userId, tokenHash: hash(secret), expiresAt: newExpiry() });
+  const session = await Session.create({
+    user: user._id,
+    passwordVersion: passwordVersion(user),
+    tokenHash: hash(secret),
+    expiresAt: newExpiry(),
+  });
   return { refreshToken: `${session.id}.${secret}`, expiresAt: session.expiresAt };
 };
 
@@ -40,6 +49,7 @@ const rotateSession = async (refreshToken: string | undefined) => {
   const secret = nextSecret(id, parsed.secret);
   const result = (session: SessionDocument) => ({
     userId: session.user,
+    passwordVersion: session.passwordVersion,
     refreshToken: `${id}.${secret}`,
     expiresAt: session.expiresAt,
   });
@@ -48,7 +58,12 @@ const rotateSession = async (refreshToken: string | undefined) => {
     { tokenHash: hash(secret), previousTokenHash: tokenHash, rotatedAt: new Date(), expiresAt: newExpiry() },
     { returnDocument: "after" }
   );
-  if (session) return result(session);
+  if (session) {
+    const user = await User.findById(session.user).select("passwordChangedAt");
+    if (user && passwordVersion(user) === session.passwordVersion) return result(session);
+    await Session.deleteOne({ _id: id });
+    throw invalidSession();
+  }
 
   const current = await Session.findById(id);
   const rotatedAt = current?.rotatedAt?.getTime() ?? 0;

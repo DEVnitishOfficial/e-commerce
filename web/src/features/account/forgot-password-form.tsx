@@ -12,7 +12,8 @@ import { routes } from "@/lib/routes";
 import { showApiError } from "./form-errors";
 import { forgotPasswordSchema } from "./schemas";
 
-export function ForgotPasswordForm() {
+/** "next" is where the customer was going, for when they remember the password after all. */
+export function ForgotPasswordForm({ next }: { next: string }) {
   const [sentTo, setSentTo] = useState<string>();
   const form = useForm({
     resolver: zodResolver(forgotPasswordSchema),
@@ -56,7 +57,7 @@ export function ForgotPasswordForm() {
       </Button>
       <p className="text-ink-soft">
         Remembered it?{" "}
-        <Link href={routes.login()} className="link-stitch text-ink">
+        <Link href={routes.login(next)} className="link-stitch text-ink">
           Log in
         </Link>
       </p>

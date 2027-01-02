@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import type { Request, RequestHandler } from "express";
+import type { Request, RequestHandler, Response } from "express";
 import { rateLimit, type Options } from "express-rate-limit";
 import env from "../config/env.ts";
 import AppError from "../utils/AppError.ts";
@@ -29,6 +29,19 @@ const authLimiter = createLimiter({ limit: env.AUTH_RATE_LIMIT_MAX, skipSuccessf
 // Every request can send an email, so all of them count.
 const emailLimiter = createLimiter({ limit: env.AUTH_RATE_LIMIT_MAX });
 
+// Signing up again and again with invented addresses would use up what the email service sends in a day, and then
+// nobody gets a link for a new password. Signing up itself still works, only without the email.
+const confirmationLimiter = createLimiter({
+  windowMs: 24 * 60 * 60 * 1000,
+  limit: env.AUTH_RATE_LIMIT_MAX,
+  skipFailedRequests: true,
+  handler: (req, res, next) => {
+    res.locals.isOverEmailLimit = true;
+    next();
+  },
+});
+const isOverEmailLimit = (res: Response) => res.locals.isOverEmailLimit === true;
+
 // Nobody may find secret codes by trying. Counted for each customer, and only when a code was refused.
 const couponLimiter = createLimiter({
   limit: 30,
@@ -39,4 +52,4 @@ const couponLimiter = createLimiter({
 // A broken page in one browser must not fill the log.
 const reportLimiter = createLimiter({ limit: 30 });
 
-export { apiLimiter, authLimiter, emailLimiter, couponLimiter, reportLimiter };
+export { apiLimiter, authLimiter, confirmationLimiter, couponLimiter, emailLimiter, isOverEmailLimit, reportLimiter };

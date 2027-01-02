@@ -55,10 +55,14 @@ test("a customer confirms the email address and replaces a forgotten password", 
   });
 
   await test.step("asks for a link", async () => {
-    await page.goto("/login");
+    // The way back to the login still knows where the customer was going.
+    await page.goto("/login?next=/checkout");
     await page.getByRole("link", { name: "Forgot your password?" }).click();
     await expect(heading(page, "Forgot your password?")).toBeVisible();
     await expectAccessible(page);
+    await expect(
+      page.getByRole("main").getByRole("link", { name: "Log in" }).filter({ visible: true }),
+    ).toHaveAttribute("href", "/login?next=/checkout");
     await page.getByLabel("Email").filter({ visible: true }).fill(email);
     await page.getByRole("button", { name: "Send me a link" }).click();
     await expect(heading(page, "Look in your mailbox")).toBeFocused();

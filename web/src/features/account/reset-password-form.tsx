@@ -53,7 +53,7 @@ export function ResetPasswordForm() {
           A link works once, for one hour. Ask for a new one, and use the newest email.
         </p>
         <Button asChild>
-          <Link href={routes.forgotPassword}>Send me a new link</Link>
+          <Link href={routes.forgotPassword()}>Send me a new link</Link>
         </Button>
       </div>
     );

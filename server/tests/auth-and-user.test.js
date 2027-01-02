@@ -220,8 +220,6 @@ describe("change password", () => {
 
   it("logs out every other device and keeps this one", async () => {
     const { email, token, cookie } = await newUser();
-    // Access tokens store whole seconds, so move to the next second first.
-    await new Promise((resolve) => setTimeout(resolve, 1100));
     const response = await change(token, PASSWORD, "new-password-1");
     assert.equal(response.status, 200, JSON.stringify(response.body));
 

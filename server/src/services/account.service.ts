@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import mongoose, { type ClientSession } from "mongoose";
 import User, { type UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
+import passwordVersion from "../utils/passwordVersion.ts";
 import type { PasswordChange, PasswordReset } from "../validation/user.schema.ts";
 import type { Id } from "../utils/types.ts";
 import { mayWriteTo, queueEmail } from "./email.service.ts";
@@ -11,10 +12,14 @@ import { endUserTokens, findTokenOwner } from "./userToken.service.ts";
 
 // Everything that can only be done by the owner of an account or of its email address.
 
+const wrongPassword = () => new AppError(400, "Current password is incorrect");
+
 // Whoever knew the old password is logged out everywhere, and old links for a new password stop working.
-const savePassword = async (userId: Id, password: string, session: ClientSession) => {
+const savePassword = async (userId: Id, password: string, session: ClientSession, checkedVersion?: number) => {
   const user = await User.findById(userId).session(session);
   if (!user) throw new AppError(404, "This account no longer exists");
+  // Someone else replaced the password after we checked the current one.
+  if (checkedVersion !== undefined && checkedVersion !== passwordVersion(user)) throw wrongPassword();
   user.set({ password, passwordChangedAt: new Date() });
   await user.save({ session });
   await endAllSessions(userId, session);
@@ -26,10 +31,10 @@ const savePassword = async (userId: Id, password: string, session: ClientSession
 const changePassword = async (userId: Id, { currentPassword, newPassword }: PasswordChange) => {
   const user = await User.findById(userId).select("+password");
   if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
-    throw new AppError(400, "Current password is incorrect");
+    throw wrongPassword();
   }
   const password = await hashPassword(newPassword);
-  await mongoose.connection.transaction((session) => savePassword(userId, password, session));
+  return mongoose.connection.transaction((session) => savePassword(userId, password, session, passwordVersion(user)));
 };
 
 // Does the same for every address, so nobody can find out who has an account here.

@@ -18,6 +18,8 @@ const TEST_ENV = {
   SHOP_ADDRESS: "21 Weavers Lane, Jaipur 302001",
   SHOP_EMAIL: "",
   SMTP_HOST: "",
+  SMTP_USER: "",
+  SMTP_PASSWORD: "",
   EMAIL_FROM: "",
   EMAIL_FOLDER: path.join(tmpdir(), `e-commerce-emails-${process.pid}`),
 };

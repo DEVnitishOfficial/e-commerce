@@ -10,7 +10,7 @@ const emailSchema = new mongoose.Schema(
   {
     kind: { type: String, enum: EMAIL_KINDS, required: true },
     user: { type: id, ref: "users" },
-    // Only for emails that are limited for each address. Nobody may have an account with it.
+    // Only for links that anyone can ask for. Maybe nobody has an account with this address.
     to: String,
     order: { type: id, ref: "orders" },
     orderReturn: { type: id, ref: "returns" },
@@ -27,7 +27,6 @@ const emailSchema = new mongoose.Schema(
 );
 
 emailSchema.index({ sendAt: 1 }, { partialFilterExpression: { sendAt: { $type: "date" } } });
-emailSchema.index({ to: 1, kind: 1, createdAt: -1 }, { partialFilterExpression: { to: { $type: "string" } } });
 
 type Email = InferSchemaType<typeof emailSchema>;
 type EmailDocument = HydratedDocument<Email>;

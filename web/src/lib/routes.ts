@@ -54,7 +54,7 @@ export const routes = {
     return reason ? `${path}${path.includes("?") ? "&" : "?"}for=${reason}` : path;
   },
   signup: (next?: string) => withNext("/signup", next),
-  forgotPassword: "/forgot-password",
+  forgotPassword: (next?: string) => withNext("/forgot-password", next),
   account: "/account",
   addresses: "/account/addresses",
   password: "/account/password",

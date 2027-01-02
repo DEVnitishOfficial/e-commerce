@@ -144,7 +144,7 @@ const orderEmail = (kind: OrderEmail, order: Order & WithId, reader: Reader): Co
   const why = {
     CUSTOMER: "You cancelled this order.",
     SHOP: `We had to cancel this order.${reason ? ` The reason: ${reason}` : ""}`,
-    SYSTEM: "It was not paid in time, so the items are back in your bag.",
+    SYSTEM: "It was not paid in time. You can order the items again.",
   }[by ?? "CUSTOMER"];
   return {
     subject: `Your order ${orderNumber} was cancelled`,

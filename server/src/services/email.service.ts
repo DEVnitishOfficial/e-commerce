@@ -1,6 +1,7 @@
 import type { ClientSession } from "mongoose";
 import { sendMail } from "../config/mailer.ts";
 import Email, { type Email as EmailFields, type EmailDocument } from "../models/email.model.ts";
+import EmailSlot from "../models/emailSlot.model.ts";
 import Order from "../models/order.model.ts";
 import Return from "../models/return.model.ts";
 import User from "../models/user.model.ts";
@@ -39,14 +40,26 @@ const queueEmail = async (kind: EmailKind, about: About, session?: ClientSession
   await new Email({ kind, ...about, sendAt: new Date(), expiresAt }).save({ session });
 };
 
-/** Nobody can fill the mailbox of another person. Gives back whether there is room for one more. */
+/**
+ * Nobody can fill the mailbox of another person. Takes one of the three places that an address has in an hour, and
+ * gives back whether one was free. Counting the sent emails would let several requests at the same moment through.
+ */
 const mayWriteTo = async (to: string, kind: EmailKind) => {
-  const sent = await Email.countDocuments({
-    to: { $eq: to, $type: "string" },
-    kind,
-    createdAt: { $gt: new Date(Date.now() - HOUR_MS) },
-  });
-  return sent < PER_ADDRESS_AND_HOUR;
+  const now = Date.now();
+  for (let number = 1; number <= PER_ADDRESS_AND_HOUR; number++) {
+    try {
+      // Makes a new place, or takes one that is free again. A place that is still taken cannot be made twice.
+      await EmailSlot.updateOne(
+        { _id: `${kind}:${to}:${number}`, expiresAt: { $lte: new Date(now) } },
+        { expiresAt: new Date(now + HOUR_MS) },
+        { upsert: true }
+      );
+      return true;
+    } catch (error) {
+      if ((error as { code?: unknown }).code !== 11000) throw error;
+    }
+  }
+  return false;
 };
 
 /** Null when there is nothing to write any more, for example because the account was deleted. */

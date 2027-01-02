@@ -100,7 +100,7 @@ describe("a forgotten password", () => {
     assert.equal((await login(email, PASSWORD)).status, 401);
     assert.equal((await login(email, "another-password")).status, 200);
     assert.equal((await api("POST", "/auth/refresh", { headers: { cookie } })).status, 401);
-    assert.ok(token);
+    assert.equal((await api("GET", "/user/profile", { token })).status, 401);
     const [notice] = await readMails();
     assert.equal(notice.subject, "Your password was changed");
     assert.equal((await login(email, "another-password")).body.data.user.isEmailConfirmed, true);
@@ -125,6 +125,35 @@ describe("a forgotten password", () => {
     await readMails();
     for (let i = 0; i < 5; i += 1) assert.equal((await ask(email)).status, 200);
     assert.equal((await readMails()).length, 3);
+  });
+
+  it("counts requests at the same moment too", async () => {
+    const { email, token } = await signup();
+    await readMails();
+    await Promise.all(Array.from({ length: 6 }, () => ask(email)));
+    assert.equal((await readMails()).length, 3);
+    const again = await Promise.all(Array.from({ length: 4 }, () => post("/user/email-confirmation", {}, token)));
+    assert.deepEqual(again.map(({ status }) => status).sort(), [200, 200, 429, 429]);
+    assert.equal((await readMails()).length, 2);
+
+    await model("emailslots").updateMany({}, { expiresAt: new Date(Date.now() - 1) });
+    await ask(email);
+    assert.equal((await readMails()).length, 1, "after an hour there is room again");
+  });
+
+  it("gives no login to someone who used the old password at the same moment", async () => {
+    const { createSession } = await import("../src/services/session.service.ts");
+    const { email } = await signup();
+    await readMails();
+    // The old password was checked just before the new one was saved.
+    const user = await model("users").findOne({ email });
+    await ask(email);
+    const [{ token }] = await readMails();
+    assert.equal((await post("/auth/reset-password", { token, newPassword: "another-password" })).status, 200);
+    const { refreshToken } = await createSession(user);
+    const headers = { cookie: `refreshToken=${refreshToken}` };
+    assert.equal((await api("POST", "/auth/refresh", { headers })).status, 401);
+    assert.equal(await model("sessions").countDocuments({ user: user._id }), 0);
   });
 });
 
