@@ -29,6 +29,15 @@ const schema = z.object({
   RAZORPAY_KEY_ID: optionalText,
   RAZORPAY_SECRET: optionalText,
   RAZORPAY_WEBHOOK_SECRET: optionalText,
+  // Any email service. Without one, emails are saved as files on this computer.
+  SMTP_HOST: optionalText,
+  SMTP_PORT: z.preprocess((value) => value || undefined, z.coerce.number().int().min(1).max(65535).default(587)),
+  SMTP_USER: optionalText,
+  SMTP_PASSWORD: optionalText,
+  // The address that customers see. The email service has to know that it is yours.
+  EMAIL_FROM: optionalText.pipe(z.email().optional()),
+  // Where emails are saved without an email service. The default is server/emails.
+  EMAIL_FOLDER: optionalText,
   // Printed on every invoice.
   SHOP_NAME: optionalText.pipe(z.string().max(60).default("Taana")),
   SHOP_ADDRESS: optionalText.pipe(z.string().max(300).optional()),
@@ -36,6 +45,12 @@ const schema = z.object({
 }).refine(({ NODE_ENV, SHOP_ADDRESS }) => NODE_ENV !== "production" || SHOP_ADDRESS, {
   path: ["SHOP_ADDRESS"],
   message: "is needed on a live server, because every invoice must say who sold the items",
+}).refine(({ NODE_ENV, SMTP_HOST }) => NODE_ENV !== "production" || SMTP_HOST, {
+  path: ["SMTP_HOST"],
+  message: "is needed on a live server, or nobody can get a new password",
+}).refine(({ SMTP_HOST, EMAIL_FROM }) => !SMTP_HOST || EMAIL_FROM, {
+  path: ["EMAIL_FROM"],
+  message: "is needed together with SMTP_HOST",
 });
 
 const result = schema.safeParse(process.env);

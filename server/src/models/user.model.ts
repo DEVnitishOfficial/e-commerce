@@ -21,6 +21,10 @@ const userSchema = new mongoose.Schema(
         "please entre a valid email address(db)",
       ],
     },
+    // When the customer opened the link that we sent to this address.
+    emailConfirmedAt: {
+      type: Date,
+    },
     password: {
       type: String,
       required: [true, "password is required"],

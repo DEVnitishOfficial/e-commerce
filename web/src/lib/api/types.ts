@@ -35,6 +35,7 @@ export type User = {
   firstName: string;
   lastName: string;
   email: string;
+  isEmailConfirmed: boolean;
   mobileNo?: string | null;
   role: "ADMIN" | "USER";
   createdAt: string;
@@ -51,6 +52,7 @@ export type Customer = {
   firstName: string;
   lastName: string;
   email: string;
+  isEmailConfirmed: boolean;
   mobileNo?: string | null;
   role: "ADMIN" | "USER";
   createdAt: string;

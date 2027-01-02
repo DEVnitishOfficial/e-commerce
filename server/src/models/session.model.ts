@@ -7,6 +7,8 @@ const sessionSchema = new mongoose.Schema(
     tokenHash: { type: String, required: true },
     previousTokenHash: { type: String },
     rotatedAt: { type: Date },
+    // Of the password that was used to log in, see utils/passwordVersion.ts.
+    passwordVersion: { type: Number, default: 0 },
     // MongoDB deletes the document itself once this time has passed.
     expiresAt: { type: Date, required: true, expires: 0 },
   },

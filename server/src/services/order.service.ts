@@ -7,6 +7,7 @@ import Order, { type Order as OrderFields, type OrderDocument } from "../models/
 import Product from "../models/product.model.ts";
 import User, { type UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
+import type { OrderEmail } from "../utils/emailKind.ts";
 import { ORDER_STATUSES, type OrderStatus, type PaymentMethod } from "../utils/orderStatus.ts";
 import { skipTo, toPage } from "../utils/page.ts";
 import { isReturnOpen, lastReturnDay } from "../utils/returnStatus.ts";
@@ -22,6 +23,7 @@ import type {
 import { addressDetails, findDefaultAddress, findOwnAddress } from "./address.service.ts";
 import { emptyCart, isBuyable, loadCart, priceCart, returnToCart, type BuyableItem } from "./cart.service.ts";
 import { returnCoupon, takeCoupon } from "./coupon.service.ts";
+import { queueEmail } from "./email.service.ts";
 import { newInvoice } from "./invoice.service.ts";
 
 const MINUTE_MS = 60 * 1000;
@@ -264,6 +266,8 @@ const createOrder = (userId: Id, purchase: NewOrder) =>
       status,
       statusHistory: [statusEntry(status, userId)],
     }).save({ session });
+    // For an online order, this is sent once it is paid.
+    if (!isOnline) await queueEmail("ORDER_PLACED", { user: userId, order: order._id }, session);
 
     cart.set(emptyCart);
     await cart.save({ session });
@@ -339,7 +343,15 @@ type Move = {
   changes?: UpdateQuery<OrderFields>;
   /** Why it is refused, for an order in this status. */
   refusal?: (status: OrderStatus) => string;
-  session?: ClientSession;
+  /** Needed, because the email about it is saved together with the change. */
+  session: ClientSession;
+};
+
+const EMAIL_ABOUT: Partial<Record<OrderStatus, OrderEmail>> = {
+  SHIPPED: "ORDER_SHIPPED",
+  OUT_FOR_DELIVERY: "ORDER_OUT_FOR_DELIVERY",
+  DELIVERED: "ORDER_DELIVERED",
+  CANCELLED: "ORDER_CANCELLED",
 };
 
 // Changes the status only if the order still has one of the allowed statuses at that moment.
@@ -349,9 +361,13 @@ const moveOrder = async ({ filter, allowed, status, by, changes = {}, refusal, s
     { ...changes, status, $push: { statusHistory: statusEntry(status, by) } },
     { returnDocument: "after", runValidators: true, session }
   );
-  if (order) return order;
+  if (order) {
+    const kind = EMAIL_ABOUT[status];
+    if (kind) await queueEmail(kind, { user: order.user, order: order._id }, session);
+    return order;
+  }
 
-  const current = await Order.findOne(filter).session(session ?? null);
+  const current = await Order.findOne(filter).session(session);
   if (!current) throw new AppError(404, "Order not found");
   throw new AppError(409, refusal?.(current.status) ?? `An order that is ${current.status} cannot become ${status}`);
 };
@@ -426,7 +442,9 @@ const advanceOrder = async (
   changes?: UpdateQuery<OrderFields>
 ) => {
   const allowed = ORDER_STATUSES.filter((previous) => NEXT_STATUS[previous] === status);
-  const order = await moveOrder({ filter: { _id: orderId }, allowed, status, by: adminId, changes });
+  const order = await mongoose.connection.transaction((session) =>
+    moveOrder({ filter: { _id: orderId }, allowed, status, by: adminId, changes, session })
+  );
   return toAdminOrder(await populateCustomer(order));
 };
 

@@ -6,6 +6,7 @@ import Return, { type Return as ReturnFields, type ReturnDocument } from "../mod
 import User from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
 import { todayInIndia } from "../utils/day.ts";
+import type { ReturnEmail } from "../utils/emailKind.ts";
 import { skipTo, toPage } from "../utils/page.ts";
 import { RETURN_STATUSES, isReturnOpen, type ReturnStatus } from "../utils/returnStatus.ts";
 import type { DbSession, Id } from "../utils/types.ts";
@@ -18,6 +19,7 @@ import type {
   ShopReturnQuery,
 } from "../validation/return.schema.ts";
 import { addressDetails } from "./address.service.ts";
+import { queueEmail } from "./email.service.ts";
 import { CUSTOMER_FIELDS, returnStock, takeStock, toCustomer, toShipment, type WithCustomer } from "./order.service.ts";
 
 // How a return works:
@@ -258,6 +260,7 @@ const createReturn = (userId: Id, orderId: Id, request: NewReturn) =>
       status: "REQUESTED",
       statusHistory: [entry("REQUESTED", userId)],
     }).save({ session });
+    await queueEmail("RETURN_REQUESTED", { user: userId, orderReturn: created._id }, session);
     return toPublicReturn(created);
   });
 
@@ -274,7 +277,16 @@ type Move = {
   by: Id;
   changes?: UpdateQuery<ReturnFields>;
   refusal?: string;
-  session?: ClientSession;
+  /** Needed, because the email about it is saved together with the change. */
+  session: ClientSession;
+};
+
+// A replacement that has arrived needs no email, and one that is cancelled was cancelled by the customer.
+const emailAbout = ({ status, kind }: AnyReturn): ReturnEmail | undefined => {
+  if (status === "APPROVED") return "RETURN_APPROVED";
+  if (status === "REJECTED") return "RETURN_REJECTED";
+  if (status === "SHIPPED") return "RETURN_SHIPPED";
+  return status === "COMPLETED" && kind === "REFUND" ? "RETURN_REFUNDED" : undefined;
 };
 
 // Changes the status only if the return is still where it has to be.
@@ -284,12 +296,20 @@ const moveReturn = async ({ filter, only, status, by, changes, refusal, session 
     { ...changes, status, $push: { statusHistory: entry(status, by) } },
     { returnDocument: "after", runValidators: true, session }
   );
-  if (found) return found;
+  if (found) {
+    const email = emailAbout(found);
+    if (email) await queueEmail(email, { user: found.user, orderReturn: found._id }, session);
+    return found;
+  }
 
-  const current = await Return.findOne(filter).session(session ?? null);
+  const current = await Return.findOne(filter).session(session);
   if (!current) throw notFound();
   throw new AppError(409, refusal ?? `A return that is ${current.status} cannot become ${status}`);
 };
+
+// For a change that needs nothing else.
+const moveAlone = (move: Omit<Move, "session">) =>
+  mongoose.connection.transaction((session) => moveReturn({ ...move, session }));
 
 // A replacement that is not sent after all. The reserved pieces can be sold again.
 const releaseReplacement = async ({ items }: ReturnDocument, session: ClientSession) => {
@@ -366,7 +386,7 @@ const byId = (returnId: Id) => ({ _id: returnId });
 // Also for an approved return, because a courier can miss the customer and come on another day.
 const approveReturn = async (adminId: Id, returnId: Id, { courier, pickupOn }: Pickup) =>
   toFilledReturn(
-    await moveReturn({
+    await moveAlone({
       filter: byId(returnId),
       only: { status: { $in: ["REQUESTED", "APPROVED"] } },
       status: "APPROVED",
@@ -419,7 +439,7 @@ const receiveReturn = async (adminId: Id, returnId: Id, restock: boolean) =>
 
 const recordRefund = async (adminId: Id, returnId: Id, { reference }: RefundByHand) =>
   toFilledReturn(
-    await moveReturn({
+    await moveAlone({
       filter: byId(returnId),
       only: { status: "RECEIVED", "refund.method": "UPI" },
       status: "COMPLETED",
@@ -431,7 +451,7 @@ const recordRefund = async (adminId: Id, returnId: Id, { reference }: RefundByHa
 
 const shipReplacement = async (adminId: Id, returnId: Id, shipment: Shipment) =>
   toFilledReturn(
-    await moveReturn({
+    await moveAlone({
       filter: byId(returnId),
       only: { status: "RECEIVED", kind: "REPLACEMENT" },
       status: "SHIPPED",
@@ -443,7 +463,7 @@ const shipReplacement = async (adminId: Id, returnId: Id, shipment: Shipment) =>
 
 const deliverReplacement = async (adminId: Id, returnId: Id) =>
   toFilledReturn(
-    await moveReturn({ filter: byId(returnId), only: { status: "SHIPPED" }, status: "COMPLETED", by: adminId })
+    await moveAlone({ filter: byId(returnId), only: { status: "SHIPPED" }, status: "COMPLETED", by: adminId })
   );
 
 export {

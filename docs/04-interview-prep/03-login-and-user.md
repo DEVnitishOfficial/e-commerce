@@ -114,7 +114,9 @@ Signup creates a user and a cart. If the cart failed, the account would exist bu
 
 <details><summary>Answer</summary>
 
-They must enter the current password, so an unlocked phone is not enough to take over the account. Then every session is deleted, and access tokens issued before the change are rejected by comparing their issue time with `passwordChangedAt`. The current device gets a new session, so the customer stays logged in there.
+They must enter the current password, so an unlocked phone is not enough to take over the account. Then every session is deleted, and access tokens from before the change are rejected. Every token and session contains the time of the last password change, and it must be the same as in the account. The current device gets a new session, so the customer stays logged in there.
+
+**Follow-up: why not compare with the time when the token was issued?** I did that first. A login that checked the old password just before the change could create its session just after it, and that one looked new. Now the login carries the version of the password that it really checked.
 
 </details>
 

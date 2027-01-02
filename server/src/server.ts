@@ -5,10 +5,12 @@ import connectDb from "./config/db.ts";
 import app from "./index.ts";
 import errorMessage from "./utils/errorMessage.ts";
 import { checkDuePayments } from "./services/payment.service.ts";
+import { sendDueEmails } from "./services/email.service.ts";
 import { issueMissingInvoices } from "./services/invoice.service.ts";
 import { checkDueRefunds } from "./services/refund.service.ts";
 
 const PAYMENT_CHECK_MS = 60 * 1000;
+const EMAIL_CHECK_MS = 3 * 1000;
 const INVOICE_RETRY_MS = 60 * 1000;
 
 const fail = (error: unknown) => {
@@ -41,6 +43,13 @@ const checkPayments = async () => {
   setTimeout(checkPayments, PAYMENT_CHECK_MS).unref();
 };
 void checkPayments();
+
+// Apart from the payments, so a slow email service never delays a refund.
+const sendEmails = async () => {
+  await sendDueEmails().catch((error) => console.error("Emails could not be sent:", errorMessage(error)));
+  setTimeout(sendEmails, EMAIL_CHECK_MS).unref();
+};
+void sendEmails();
 
 const shutdown = () => {
   // Let running requests finish, but do not wait forever.

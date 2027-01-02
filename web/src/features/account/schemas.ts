@@ -29,6 +29,10 @@ const newPassword = z
 
 export const loginSchema = z.object({ email, password: z.string().min(1, "Enter your password") });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export const resetPasswordSchema = z.object({ newPassword });
+
 export const signupSchema = z.object({
   firstName: name("first name"),
   lastName: name("last name"),

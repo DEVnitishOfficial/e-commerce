@@ -67,6 +67,11 @@ export function LoginForm({ next, note }: { next: string; note?: string }) {
         error={errors.password?.message}
         {...form.register("password")}
       />
+      <p className="-mt-2">
+        <Link href={routes.forgotPassword(next)} className="type-small link-stitch">
+          Forgot your password?
+        </Link>
+      </p>
       <Button type="submit" size="lg" loading={isSubmitting} className="w-full">
         Log in
       </Button>

@@ -260,8 +260,8 @@ The basic flow works end to end, so these come now, one pull request each. The o
 
 | # | Add-on | Depends on |
 | --- | --- | --- |
-| 1 | Email service: order confirmation and delivery updates | An email provider |
-| 2 | Password reset and email verification | 1 |
+| 1 | Email service: order confirmation and delivery updates. **Done in step 30** | |
+| 2 | Password reset and email verification. **Done in step 30** | |
 | 3 | Wishlist. **Done in step 23** | |
 | 4 | Coupons and offers. **Done in step 24** | |
 | 5 | Returns, replacements and refunds after delivery. **Done in step 25** | |
@@ -403,6 +403,31 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - These rows are an extra. When they have nothing or do not load, the page is complete without them.
 - Not included: the same list on all devices of a customer (the shop would have to store what people look at), and recommendations by machine learning (they need far more orders).
 
+### Step 30. Emails and password reset
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| POST | `/auth/forgot-password` | Everyone | `{ email }`. The same answer for every address, so nobody learns who has an account |
+| POST | `/auth/reset-password` | Link from the email | `{ token, newPassword }`. Ends every login of the account |
+| POST | `/auth/confirm-email` | Link from the email | `{ token }`. Doing it twice changes nothing |
+| POST | `/user/email-confirmation` | Logged in | Sends the confirmation link again. 409 when the address is already confirmed, 429 after 3 emails in an hour |
+
+The profile has a new field, `isEmailConfirmed`.
+
+| About | Emails |
+| --- | --- |
+| Order | Placed (for online payment: once it is paid), on its way, out for delivery, delivered, cancelled, refunded |
+| Return | Request received, pickup day, not accepted, replacement on its way, refunded |
+| Account | Confirm your address, choose a new password, your password was changed |
+
+- An email is saved in the same database transaction as the change it is about, and sent a few seconds later. A problem at the email service never stops an order. What fails is tried again for two days, and for one hour for a new password.
+- The link for a new password works once, for one hour. The link that confirms an address works for three days. The database keeps only a hash of their secrets.
+- At most 3 emails of each kind go to one address in an hour when anybody could ask for them.
+- An address that is not confirmed gets at most 10 emails about orders and returns and 3 about a changed password in a day.
+- Everything works without a confirmed address. The name and address of the customer are only written to confirmed ones, because anyone can sign up with the address of somebody else.
+- Without an email service, emails are saved as files on the computer. See [emails](../01-setup/emails.md).
+- Not included: emails to the shop about new orders or low stock, advertising, changing the email address, and a message when the shop confirms an order (the customer has nothing to do then).
+
 ## Agreed choices
 
 | Topic | Choice | Why |
@@ -414,4 +439,5 @@ The basic flow works end to end, so these come now, one pull request each. The o
 ## Needed from the owner
 
 - Before going live: the shop's address for the invoices, and whether it needs GST.
+- Before going live: an [email service](../01-setup/emails.md) and, for it, an own domain.
 - Before going live: Razorpay **live** keys, and the webhook with its secret.

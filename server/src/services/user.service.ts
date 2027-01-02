@@ -5,12 +5,12 @@ import User, { type User as UserFields, type UserDocument } from "../models/user
 import AppError from "../utils/AppError.ts";
 import escapeRegex from "../utils/escapeRegex.ts";
 import { skipTo, toPage } from "../utils/page.ts";
-import type { Id } from "../utils/types.ts";
-import type { Login, NewUser, PasswordChange, ProfileChanges, UserQuery } from "../validation/user.schema.ts";
+import type { Login, NewUser, ProfileChanges, UserQuery } from "../validation/user.schema.ts";
 import { createCart } from "./cart.service.ts";
-import { endAllSessions } from "./session.service.ts";
+import { mayWriteTo, queueEmail } from "./email.service.ts";
 
 const HASH_ROUNDS = 10;
+const hashPassword = (password: string) => bcrypt.hash(password, HASH_ROUNDS);
 const UNUSED_HASH = bcrypt.hashSync("no account uses this password", HASH_ROUNDS);
 
 // Lists what may leave the API, so a new private field is never exposed by accident.
@@ -19,21 +19,24 @@ const toPublicUser = (user: UserDocument) => ({
   firstName: user.firstName,
   lastName: user.lastName,
   email: user.email,
+  isEmailConfirmed: Boolean(user.emailConfirmedAt),
   mobileNo: user.mobileNo,
   role: user.role,
   createdAt: user.createdAt,
 });
 
-// Saves the user and their cart together, so no account can exist without a cart.
-const createUser = async ({ password, ...details }: NewUser) => {
+// Saves the user, their cart and their first email together, so no account can exist without a cart.
+const createUser = async ({ password, ...details }: NewUser, { withEmail = true } = {}) => {
   if (await User.exists({ email: details.email })) {
     throw new AppError(409, "This email is already registered");
   }
-  const passwordHash = await bcrypt.hash(password, HASH_ROUNDS);
+  const passwordHash = await hashPassword(password);
+  const mayEmail = withEmail && (await mayWriteTo(details.email, "CONFIRM_EMAIL"));
 
   return mongoose.connection.transaction(async (session) => {
     const user = await new User({ ...details, password: passwordHash }).save({ session });
     await createCart(user._id, session);
+    if (mayEmail) await queueEmail("CONFIRM_EMAIL", { user: user._id, to: user.email }, session);
     return user;
   });
 };
@@ -50,17 +53,6 @@ const updateProfile = async (user: UserDocument, changes: ProfileChanges) => {
   user.set(changes);
   if (changes.mobileNo === null) user.mobileNo = undefined;
   return user.save();
-};
-
-const changePassword = async (userId: Id, { currentPassword, newPassword }: PasswordChange) => {
-  const user = await User.findById(userId).select("+password");
-  if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
-    throw new AppError(400, "Current password is incorrect");
-  }
-  user.password = await bcrypt.hash(newPassword, HASH_ROUNDS);
-  user.passwordChangedAt = new Date();
-  await user.save();
-  await endAllSessions(userId);
 };
 
 // Every word must start a name or the email address, or be part of the mobile number.
@@ -98,4 +90,4 @@ const getAllUser = async ({ search, ...page }: UserQuery) => {
   return toPage(content, totalItems, page);
 };
 
-export { toPublicUser, createUser, checkCredentials, updateProfile, changePassword, getAllUser };
+export { toPublicUser, createUser, checkCredentials, updateProfile, getAllUser, hashPassword };

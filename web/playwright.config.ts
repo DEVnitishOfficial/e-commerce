@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { API_URL, SITE_URL, WEBSITE_KEY } from "./e2e/settings.ts";
+import { API_URL, EMAIL_FOLDER, SITE_URL, WEBSITE_KEY } from "./e2e/settings.ts";
 
 const BUILD_FOLDER = ".next-e2e";
 // Answers of the API from the last run would show products that no longer exist.
@@ -40,6 +40,9 @@ export default defineConfig({
         CLIENT_URLS: SITE_URL,
         WEBSITE_KEY,
         AUTH_RATE_LIMIT_MAX: "500",
+        // No test ever sends a real email.
+        SMTP_HOST: "",
+        EMAIL_FOLDER,
         // Without keys the shop offers cash on delivery only, so no test ever calls Razorpay.
         RAZORPAY_KEY_ID: "",
         RAZORPAY_SECRET: "",

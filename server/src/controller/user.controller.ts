@@ -1,5 +1,8 @@
 import { currentUser } from "../middleware/authenticate.ts";
-import { changePassword, getAllUser, toPublicUser, updateProfile } from "../services/user.service.ts";
+import { isOverEmailLimit } from "../middleware/rateLimit.ts";
+import { changePassword, requestEmailConfirmation } from "../services/account.service.ts";
+import { getAllUser, toPublicUser, updateProfile } from "../services/user.service.ts";
+import AppError from "../utils/AppError.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import type { ApiRequest } from "../utils/types.ts";
@@ -17,12 +20,18 @@ const updateUserProfile = asyncHandler(async (req: ApiRequest<unknown, ProfileCh
 
 // Logs out every device, then starts a new session for this one.
 const updateUserPassword = asyncHandler(async (req: ApiRequest<unknown, PasswordChange>, res) => {
-  await changePassword(currentUser(req)._id, req.body);
-  sendSuccess(res, { message: "Password changed", data: await startSession(res, currentUser(req)) });
+  const user = await changePassword(currentUser(req)._id, req.body);
+  sendSuccess(res, { message: "Password changed", data: await startSession(res, user) });
+});
+
+const sendConfirmation = asyncHandler(async (req, res) => {
+  if (isOverEmailLimit(res)) throw new AppError(429, "Too many requests. Please try again later");
+  await requestEmailConfirmation(currentUser(req));
+  sendSuccess(res, { message: "We sent you an email" });
 });
 
 const getAllUsers = asyncHandler(async (req: ApiRequest<unknown, unknown, UserQuery>, res) => {
   sendSuccess(res, { message: "Users fetched", data: await getAllUser(req.query) });
 });
 
-export { getAllUsers, getUserProfile, updateUserPassword, updateUserProfile };
+export { sendConfirmation, getAllUsers, getUserProfile, updateUserPassword, updateUserProfile };

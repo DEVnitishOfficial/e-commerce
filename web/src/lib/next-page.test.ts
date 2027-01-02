@@ -32,6 +32,8 @@ test("never leaves the shop, and never returns to the login page itself", () => 
     "account",
     "/login?next=/account",
     "/signup",
+    "/forgot-password",
+    "/reset-password#token=x",
   ];
   for (const next of dangerous) assert.equal(safeNextPage(next), "/", JSON.stringify(next));
 });

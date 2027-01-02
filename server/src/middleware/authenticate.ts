@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { verifyToken, type AccessToken } from "../config/jwtProvider.ts";
 import User, { type UserDocument } from "../models/user.model.ts";
 import AppError from "../utils/AppError.ts";
+import passwordVersion from "../utils/passwordVersion.ts";
 
 declare global {
   namespace Express {
@@ -28,9 +29,8 @@ const findUser = async (authorization: string | undefined) => {
   const user = await User.findById(payload.userId);
   if (!user) throw invalidSession();
 
-  // Tokens from before a password change stop working. "iat" is in whole seconds.
-  const changedAt = Math.floor((user.passwordChangedAt?.getTime() ?? 0) / 1000);
-  if (payload.iat < changedAt) throw invalidSession();
+  // Tokens that were made with an older password stop working.
+  if (payload.passwordVersion !== passwordVersion(user)) throw invalidSession();
 
   return user;
 };

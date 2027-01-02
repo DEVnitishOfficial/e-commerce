@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import mongoose from "mongoose";
 import env from "../config/env.ts";
 import { callRazorpay, toPaise } from "../config/razorpay.ts";
 import Order, { type OrderDocument } from "../models/order.model.ts";
@@ -6,6 +7,7 @@ import AppError from "../utils/AppError.ts";
 import errorMessage from "../utils/errorMessage.ts";
 import type { Id } from "../utils/types.ts";
 import type { PaymentProof } from "../validation/payment.schema.ts";
+import { queueEmail } from "./email.service.ts";
 import { checkRefundsOf } from "./refund.service.ts";
 import { releaseUnpaidOrder, statusEntry, toPublicOrder } from "./order.service.ts";
 
@@ -57,17 +59,21 @@ const reload = async (orderId: Id) => {
 // Saves that the order is paid. When the order was cancelled in the meantime, the money has to go back.
 const recordPayment = async ({ _id }: OrderDocument, { id, method }: GatewayPayment) => {
   const payment = { "payment.paymentId": id, "payment.method": method, "payment.paidAt": new Date() };
-  const placed = await Order.findOneAndUpdate(
-    { _id, status: "PENDING" },
-    {
-      ...payment,
-      status: "PLACED",
-      paymentStatus: "PAID",
-      "payment.checkAt": null,
-      $push: { statusHistory: statusEntry("PLACED") },
-    },
-    { returnDocument: "after" }
-  );
+  const placed = await mongoose.connection.transaction(async (session) => {
+    const order = await Order.findOneAndUpdate(
+      { _id, status: "PENDING" },
+      {
+        ...payment,
+        status: "PLACED",
+        paymentStatus: "PAID",
+        "payment.checkAt": null,
+        $push: { statusHistory: statusEntry("PLACED") },
+      },
+      { returnDocument: "after", session }
+    );
+    if (order) await queueEmail("ORDER_PLACED", { user: order.user, order: _id }, session);
+    return order;
+  });
   if (placed) return placed;
 
   const tooLate = await Order.findOneAndUpdate(
@@ -184,10 +190,14 @@ const refund = async (order: OrderDocument) => {
         ({ status }) => status !== "failed"
       );
   if (!refunds.length || refunds.some(({ status }) => status !== "processed")) return;
-  await Order.updateOne(
-    { _id: order._id, paymentStatus: "REFUND_PENDING" },
-    { paymentStatus: "REFUNDED", "payment.refundedAt": new Date(), "payment.checkAt": null }
-  );
+  await mongoose.connection.transaction(async (session) => {
+    const { modifiedCount } = await Order.updateOne(
+      { _id: order._id, paymentStatus: "REFUND_PENDING" },
+      { paymentStatus: "REFUNDED", "payment.refundedAt": new Date(), "payment.checkAt": null },
+      { session }
+    );
+    if (modifiedCount) await queueEmail("ORDER_REFUNDED", { user: order.user, order: order._id }, session);
+  });
 };
 
 const checkOrder = async (order: OrderDocument) => {
