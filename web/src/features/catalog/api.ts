@@ -22,6 +22,22 @@ export async function getProducts(filters: ProductQuery, pageSize: number): Prom
   });
 }
 
+/** Products like this one. */
+export async function getSimilarProducts(id: string): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(catalogTag);
+  return api<Product[]>("/api/products/similar", { query: { ids: id } });
+}
+
+/** What different customers ordered together with this one. */
+export async function getAlsoBought(id: string): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(catalogTag);
+  return api<Product[]>(`/api/products/id/${id}/also-bought`);
+}
+
 export async function getFilterValues(filters: ProductQuery): Promise<FilterValues> {
   "use cache";
   cacheLife("minutes");

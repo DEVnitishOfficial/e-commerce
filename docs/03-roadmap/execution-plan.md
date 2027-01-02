@@ -271,7 +271,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 | 9 | Google login | A Google developer account |
 | 10 | Courier integration with live tracking | A courier account |
 | 11 | SMS or WhatsApp updates | A messaging provider |
-| 12 | Recently viewed and recommended products | |
+| 12 | Recently viewed and recommended products. **Done in step 29** | |
 | 13 | A bag for visitors without an account, joined with their own bag after login. **Done in step 28** | |
 
 ### Step 23. Wishlist
@@ -386,6 +386,22 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - When joining fails, the browser keeps the list. The bag page and the checkout offer "Try again" or "Leave them out", and nothing can be ordered before that.
 - The login is needed for the checkout, coupons and the wishlist.
 - Not included: reminders about a forgotten bag (they need an email provider and the visitor's permission).
+
+### Step 29. Recently viewed and recommended products
+
+| Method | Path | Access | Notes |
+| --- | --- | --- | --- |
+| GET | `/api/products/by-ids?ids=` | Everyone | Up to 24 products at once, in the order of the ids. What is no longer sold is left out |
+| GET | `/api/products/similar?ids=` | Everyone | At most 12 products like the given ones, and none of the given ones. The first five ids count |
+| GET | `/api/products/id/:id/also-bought` | Everyone | At most 12 products that different customers ordered together with this one |
+
+- "Recently viewed" is on the home page, the product page and the bag page. The last one comes first, and sold-out products stay with their label.
+- The browser keeps the last 13 ids, for everyone with or without an account. Our database does not store who looked at what. Logging out empties the list, and "Clear" does too, with "Undo".
+- "Recommended for you" is on the home page after looking at the first product. It is chosen from the last five products.
+- Similar means the same kind of product with the closest price first, then the wider category. Only products in stock.
+- "Often bought with this" is on the product page. It needs at least two different customers, so it never shows what one person ordered. Cancelled and unpaid orders do not count. In a new shop it is usually not there.
+- These rows are an extra. When they have nothing or do not load, the page is complete without them.
+- Not included: the same list on all devices of a customer (the shop would have to store what people look at), and recommendations by machine learning (they need far more orders).
 
 ## Agreed choices
 

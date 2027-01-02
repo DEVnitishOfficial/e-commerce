@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, type ReactNode } from "react";
 import { userKey } from "@/features/account/user";
+import { forgetViews } from "@/features/recent/recent-list";
 import { ApiError } from "@/lib/api/client";
 import { forgetToken, onSessionEnd, SIGNED_IN_KEY } from "@/lib/api/session";
 
@@ -35,6 +36,7 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Nothing of the customer may stay behind for the next person at this computer.
     const showVisitor = () => {
+      forgetViews();
       client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== userKey[0] });
       // A profile that is still on its way must not come back after this.
       void client.cancelQueries({ queryKey: userKey });

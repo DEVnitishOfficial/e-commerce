@@ -141,6 +141,7 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `HeartButton`, `HeartButtonLarge` | Saves a product. A filled heart is saved, and screen readers hear "pressed". On photos it is 36 px, but 44 px can be tapped |
 | Notice (`WishlistProvider`) | A short line at the bottom after pressing a heart, with "Undo" or "View wishlist". It goes after 6 seconds, but not while someone points at it or uses it. Problems stay until they are closed |
 | `Rail` | A row that scrolls sideways, with arrow buttons |
+| `RecentRow`, `RecommendedRow` | What this visitor looked at, and products like those. An extra: without products, or when they do not load, the section is not there. "Clear" offers "Undo" instead of asking |
 | `Breadcrumbs` | The way back up, on every page below the home page |
 | `FilterColumn`, `FilterDialog` | The same filters twice: beside the list on wide screens, where changes show at once, and over the list on phones, where one button applies them |
 | `ActiveFilters` | One label for each chosen filter. Pressing it removes the filter |

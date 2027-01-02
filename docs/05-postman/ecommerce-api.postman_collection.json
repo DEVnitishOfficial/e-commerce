@@ -1998,6 +1998,128 @@
           "response": []
         },
         {
+          "name": "A few products by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"Only the one that exists\", () => pm.expect(result.map((p) => p._id)).to.eql([pm.collectionVariables.get(\"productId\")]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/by-ids?ids={{productId}},000000000000000000000000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "by-ids"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "{{productId}},000000000000000000000000"
+                }
+              ]
+            },
+            "description": "Up to 24 ids with commas between them. The answer has the same order, and leaves out what is no longer sold."
+          },
+          "response": []
+        },
+        {
+          "name": "Similar products",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"At most 12, in stock, and not the product itself\", () => { pm.expect(result.length).to.be.at.most(12); result.forEach((p) => { pm.expect(p.quantity).to.be.above(0); pm.expect(p._id).to.not.eql(pm.collectionVariables.get(\"productId\")); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/similar?ids={{productId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "similar"
+              ],
+              "query": [
+                {
+                  "key": "ids",
+                  "value": "{{productId}}"
+                }
+              ]
+            },
+            "description": "The same kind of product with the closest price first, then the wider category. With several ids, the first five count, so send the newest first."
+          },
+          "response": []
+        },
+        {
+          "name": "Often bought with this product",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "const { data: result } = pm.response.json();",
+                  "pm.test(\"A list, never with the product itself\", () => { pm.expect(result).to.be.an(\"array\"); pm.expect(result.map((p) => p._id)).to.not.include(pm.collectionVariables.get(\"productId\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/products/id/{{productId}}/also-bought",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "id",
+                "{{productId}}",
+                "also-bought"
+              ]
+            },
+            "description": "What at least two different customers ordered together with it. Empty for most products in a new shop."
+          },
+          "response": []
+        },
+        {
           "name": "Get the category menu",
           "event": [
             {
@@ -3069,6 +3191,45 @@
                     "api",
                     "admin",
                     "products"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "Similar products without an id",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"Refused with 400\", () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "auth": {
+                  "type": "noauth"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/products/similar?ids=x",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "products",
+                    "similar"
+                  ],
+                  "query": [
+                    {
+                      "key": "ids",
+                      "value": "x"
+                    }
                   ]
                 }
               },

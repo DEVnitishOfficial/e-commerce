@@ -123,6 +123,8 @@ for (const field of ["payment.gatewayOrderId", "payment.paymentId", "invoice.num
   orderSchema.index({ [field]: 1 }, { unique: true, partialFilterExpression: { [field]: { $type: "string" } } });
 }
 orderSchema.index({ "payment.checkAt": 1 }, { partialFilterExpression: { "payment.checkAt": { $type: "date" } } });
+// For finding what is bought together with a product.
+orderSchema.index({ "items.product": 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ createdAt: -1 });
 

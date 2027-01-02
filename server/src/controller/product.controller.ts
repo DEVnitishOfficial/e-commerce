@@ -1,3 +1,4 @@
+import { getAlsoBought, getProductsByIds, getSimilarProducts } from "../services/recommendation.service.ts";
 import {
   countShopProducts,
   createMultipleProduct,
@@ -14,7 +15,13 @@ import {
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import type { ApiRequest, WithId } from "../utils/types.ts";
-import type { NewProduct, ProductChanges, ProductQuery, ShopProductQuery } from "../validation/product.schema.ts";
+import type {
+  NewProduct,
+  ProductChanges,
+  ProductIds,
+  ProductQuery,
+  ShopProductQuery,
+} from "../validation/product.schema.ts";
 
 const createProducts = asyncHandler(async (req: ApiRequest<unknown, NewProduct>, res) => {
   sendSuccess(res, { status: 201, message: "Product created", data: await createProduct(req.body) });
@@ -39,6 +46,18 @@ const findProductByIds = asyncHandler(async (req: ApiRequest<WithId>, res) => {
 
 const getAllProduct = asyncHandler(async (req: ApiRequest<unknown, unknown, ProductQuery>, res) => {
   sendSuccess(res, { message: "Products fetched", data: await getAllProducts(req.query) });
+});
+
+const getChosenProducts = asyncHandler(async (req: ApiRequest<unknown, unknown, ProductIds>, res) => {
+  sendSuccess(res, { message: "Products fetched", data: await getProductsByIds(req.query.ids) });
+});
+
+const getSimilar = asyncHandler(async (req: ApiRequest<unknown, unknown, ProductIds>, res) => {
+  sendSuccess(res, { message: "Similar products fetched", data: await getSimilarProducts(req.query.ids) });
+});
+
+const getBoughtWith = asyncHandler(async (req: ApiRequest<WithId>, res) => {
+  sendSuccess(res, { message: "Products fetched", data: await getAlsoBought(req.params.id) });
 });
 
 const getFilters = asyncHandler(async (req: ApiRequest<unknown, unknown, ProductQuery>, res) => {
@@ -71,6 +90,9 @@ export {
   updateProducts,
   findProductByIds,
   getAllProduct,
+  getChosenProducts,
+  getSimilar,
+  getBoughtWith,
   getFilters,
   createMultipleProducts,
 };
