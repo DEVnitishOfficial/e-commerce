@@ -5,6 +5,7 @@ import { Collections } from "@/features/home/collections";
 import { HeroCarousel } from "@/features/home/hero-carousel";
 import { ProductRow } from "@/features/home/product-row";
 import { Promises } from "@/features/home/promises";
+import { RecentRow, RecommendedRow } from "@/features/recent/recent-rows";
 import { routes } from "@/lib/routes";
 import { site } from "@/lib/site";
 
@@ -23,7 +24,9 @@ export default function HomePage() {
           href={saleLink.href}
           filters={{ sort: "discount", minDiscount: 1 }}
         />
+        <RecentRow />
         <Collections />
+        <RecommendedRow />
         <ProductRow
           title="New arrivals"
           href={routes.products({ sort: "newest" })}

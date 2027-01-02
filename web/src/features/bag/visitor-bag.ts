@@ -1,5 +1,5 @@
-import { useSyncExternalStore } from "react";
 import type { Bag, BagItem } from "@/lib/api/types";
+import { storedList } from "../../lib/stored-list.ts";
 
 /*
  * The bag of someone who is not logged in. Only their choices are kept in this browser. Prices and stock
@@ -19,7 +19,6 @@ export type VisitorItem = {
 // The same limits as in the API. It refuses a longer list.
 const MAX_ITEMS = 50;
 const MAX_QUANTITY = 10;
-export const VISITOR_BAG_KEY = "visitor-bag";
 
 export const emptyBag: Bag = {
   items: [],
@@ -114,55 +113,9 @@ export function problemWith(
 export const problemWithLength = (items: VisitorItem[]) =>
   items.length > MAX_ITEMS ? `Your bag can hold up to ${MAX_ITEMS} different items` : undefined;
 
-const nobody: VisitorItem[] = [];
-const listeners = new Set<() => void>();
-let known: { text: string | null; items: VisitorItem[] } = { text: null, items: nobody };
-// Storage can be switched off in the browser. The bag then lasts until the page is reloaded.
-let isMemoryOnly = false;
+const list = storedList("visitor-bag", parseItems);
 
-/** The list of this moment, also when another tab has just changed it. */
-export function visitorItems() {
-  if (isMemoryOnly) return known.items;
-  try {
-    const text = localStorage.getItem(VISITOR_BAG_KEY);
-    // The same list must stay the same object, or React would draw forever.
-    if (text !== known.text) known = { text, items: parseItems(text) };
-  } catch {
-    isMemoryOnly = true;
-  }
-  return known.items;
-}
-
-export function changeVisitorItems(change: ListChange) {
-  const items = change(visitorItems());
-  const text = items.length ? JSON.stringify(items) : null;
-  known = { text, items };
-  try {
-    if (text === null) localStorage.removeItem(VISITOR_BAG_KEY);
-    else localStorage.setItem(VISITOR_BAG_KEY, text);
-  } catch {
-    isMemoryOnly = true;
-  }
-  for (const listener of listeners) listener();
-}
-
-/** Called when another tab changed the list. */
-export function onOtherTabChange(listener: () => void) {
-  const follow = ({ key }: StorageEvent) => {
-    // "key" is null when all storage was cleared.
-    if (key === VISITOR_BAG_KEY || key === null) listener();
-  };
-  window.addEventListener("storage", follow);
-  return () => window.removeEventListener("storage", follow);
-}
-
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  const stopFollowing = onOtherTabChange(listener);
-  return () => {
-    listeners.delete(listener);
-    stopFollowing();
-  };
-};
-
-export const useVisitorItems = () => useSyncExternalStore(subscribe, visitorItems, () => nobody);
+export const visitorItems = list.read;
+export const changeVisitorItems: (change: ListChange) => void = list.change;
+export const onOtherTabChange = list.onOtherTabChange;
+export const useVisitorItems = list.useItems;

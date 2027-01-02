@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Message } from "@/components/ui/message";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CouponBox, CouponLogin } from "@/features/coupons/coupon-box";
+import { RecentRow } from "@/features/recent/recent-rows";
 import { useWishlist } from "@/features/wishlist/wishlist-provider";
 import { errorMessage } from "@/lib/api/client";
 import type { Bag, BagItem } from "@/lib/api/types";
@@ -188,6 +189,7 @@ function LoadedBag({ bag, isVisitor, className }: LoadedBagProps) {
               "Everything you add waits for you here."
             )}
           </Message>
+          <RecentRow />
         </div>
       </div>
     );
@@ -245,6 +247,9 @@ function LoadedBag({ bag, isVisitor, className }: LoadedBagProps) {
           <Summary totals={bag} coupon={isVisitor ? <CouponLogin /> : <CouponBox bag={bag} />}>
             {checkout}
           </Summary>
+        </div>
+        <div className="mt-3 empty:hidden lg:mt-4">
+          <RecentRow />
         </div>
       </div>
       <SummaryBar total={bag.totalDiscountedPrice}>{checkout}</SummaryBar>

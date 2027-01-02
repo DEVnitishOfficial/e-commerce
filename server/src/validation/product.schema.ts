@@ -1,6 +1,6 @@
 import { z } from "zod";
 import slugify from "../utils/slugify.ts";
-import { paginationSchema, sizeName } from "./common.ts";
+import { objectId, paginationSchema, sizeName } from "./common.ts";
 
 const text = (min: number, max: number) => z.string().trim().min(min).max(max);
 const rupees = z.number().int("must be in whole rupees").min(1).max(10_000_000);
@@ -83,7 +83,20 @@ const listProductsSchema = checkPriceRange(filters);
 const searchProductsSchema = checkPriceRange(filters.extend({ query: text(2, 100) }));
 const filterValuesSchema = checkPriceRange(filters.extend({ query: optional(text(2, 100)) }));
 
+// "id1,id2", each of them once. More than any row on the website needs.
+const MAX_IDS = 24;
+const productIdsSchema = z.object({
+  ids: z
+    .string()
+    .max(MAX_IDS * 25)
+    .transform((ids) => [...new Set(ids.split(",").map((id) => id.trim().toLowerCase()))])
+    .pipe(z.array(objectId).min(1).max(MAX_IDS)),
+});
+const productIdSchema = z.object({ id: objectId });
+
 export {
+  productIdsSchema,
+  productIdSchema,
   createProductSchema,
   createProductsSchema,
   updateProductSchema,
@@ -93,6 +106,7 @@ export {
   shopProductsSchema,
 };
 
+export type ProductIds = z.infer<typeof productIdsSchema>;
 export type NewProduct = z.infer<typeof createProductSchema>;
 export type ProductChanges = z.infer<typeof updateProductSchema>;
 export type ProductQuery = z.infer<typeof filterValuesSchema>;

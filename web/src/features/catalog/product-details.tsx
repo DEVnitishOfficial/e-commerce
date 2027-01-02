@@ -6,13 +6,15 @@ import { Price } from "@/components/ui/price";
 import { Rating } from "@/components/ui/rating";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProductOffers } from "@/features/coupons/product-offers";
+import { RecentRow } from "@/features/recent/recent-rows";
+import { RememberView } from "@/features/recent/remember-view";
 import { getReviews } from "@/features/reviews/api";
 import { Reviews, ReviewsSkeleton } from "@/features/reviews/reviews";
 import type { Product } from "@/lib/api/types";
 import { promises } from "@/lib/promises";
 import { routes } from "@/lib/routes";
 import { sizeLabel } from "@/lib/stock";
-import { getCategories, getProduct, getProducts } from "./api";
+import { getAlsoBought, getCategories, getProduct, getSimilarProducts } from "./api";
 import { findTrail } from "./filters";
 import { Gallery } from "./gallery";
 import { ProductRail, ProductRailSkeleton } from "./product-rail";
@@ -113,6 +115,10 @@ export async function ProductDetails({ id }: { id: string }) {
             <ProductReviews id={product._id} />
           </Suspense>
         </section>
+        {/* Most products have nothing here, so nothing is shown while it loads. */}
+        <Suspense>
+          <MoreProducts title="Often bought with this" load={() => getAlsoBought(product._id)} />
+        </Suspense>
         <Suspense
           fallback={
             <div className="panel">
@@ -120,8 +126,10 @@ export async function ProductDetails({ id }: { id: string }) {
             </div>
           }
         >
-          <SimilarProducts product={product} />
+          <MoreProducts title="You may also like" load={() => getSimilarProducts(product._id)} />
         </Suspense>
+        <RecentRow except={product._id} />
+        <RememberView productId={product._id} />
       </div>
       <PurchaseBar />
     </PurchaseProvider>
@@ -135,29 +143,15 @@ async function ProductReviews({ id }: { id: string }) {
   return <Reviews productId={id} {...reviews} />;
 }
 
-const ENOUGH = 6;
-
-/** The same kind of product first. When there are few, the wider category fills the row. */
-async function SimilarProducts({ product }: { product: Product }) {
-  const { path } = product.category;
-  const load = async (category: string) => {
-    // This row is an extra, so the page must work without it.
-    const page = await getProducts({ category, stock: "in_stock" }, 13).catch(() => null);
-    return (page?.content ?? []).filter(({ _id }) => _id !== product._id);
-  };
-
-  let products = await load(path);
-  if (products.length < ENOUGH) {
-    const wider = await load(path.split("/").slice(0, -1).join("/"));
-    const known = new Set(products.map(({ _id }) => _id));
-    products = [...products, ...wider.filter(({ _id }) => !known.has(_id))].slice(0, 12);
-  }
+/** Without products, or when they do not load, the page is complete without this row. */
+async function MoreProducts({ title, load }: { title: string; load: () => Promise<Product[]> }) {
+  const products = await load().catch(() => []);
   if (!products.length) return null;
 
   return (
-    <section className="panel">
-      <h2 className="mb-4 type-h2">You may also like</h2>
-      <ProductRail label="You may also like" products={products} />
+    <section aria-label={title} className="panel">
+      <h2 className="mb-4 type-h2">{title}</h2>
+      <ProductRail label={title} products={products} />
     </section>
   );
 }
