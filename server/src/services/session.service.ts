@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import mongoose from "mongoose";
+import mongoose, { type ClientSession } from "mongoose";
 import env from "../config/env.ts";
 import Session, { type SessionDocument } from "../models/session.model.ts";
 import AppError from "../utils/AppError.ts";
@@ -66,6 +66,6 @@ const endSession = async (refreshToken: string | undefined) => {
   await Session.deleteOne({ _id: id, $or: [{ tokenHash }, { previousTokenHash: tokenHash }] });
 };
 
-const endAllSessions = (userId: Id) => Session.deleteMany({ user: userId });
+const endAllSessions = (userId: Id, session: ClientSession) => Session.deleteMany({ user: userId }, { session });
 
 export { createSession, rotateSession, endSession, endAllSessions };

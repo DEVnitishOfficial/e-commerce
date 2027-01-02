@@ -26,6 +26,12 @@ describe("startup", () => {
     assert.match(stderr, /SHOP_ADDRESS: is needed on a live server/);
   });
 
+  it("needs an email service on a live server, and the address of the sender", () => {
+    const live = { NODE_ENV: "production", SMTP_HOST: "" };
+    assert.match(run("../src/server.ts", live).stderr, /SMTP_HOST: is needed on a live server/);
+    assert.match(run("../src/server.ts", { SMTP_HOST: "smtp.example.com" }).stderr, /EMAIL_FROM: is needed together/);
+  });
+
   it("does not start when a unique index cannot be created", async () => {
     const connection = await mongoose.createConnection(TEST_ENV.MONGO_URI).asPromise();
     try {

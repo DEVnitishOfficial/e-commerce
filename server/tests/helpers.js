@@ -1,3 +1,6 @@
+import { rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import mongoose from "mongoose";
 
 // Settings already in the environment win over .env, so tests never touch the development database.
@@ -14,6 +17,9 @@ const TEST_ENV = {
   SHOP_NAME: "",
   SHOP_ADDRESS: "21 Weavers Lane, Jaipur 302001",
   SHOP_EMAIL: "",
+  SMTP_HOST: "",
+  EMAIL_FROM: "",
+  EMAIL_FOLDER: path.join(tmpdir(), `e-commerce-emails-${process.pid}`),
 };
 
 // Starts the API on a free port with its own database, which stop() deletes.
@@ -32,6 +38,7 @@ const startApi = async (overrides) => {
     server.close();
     await mongoose.connection.dropDatabase();
     await mongoose.disconnect();
+    await rm(process.env.EMAIL_FOLDER, { recursive: true, force: true });
   };
 
   const api = async (method, path, { token, body, headers } = {}) => {

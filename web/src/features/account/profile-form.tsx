@@ -11,6 +11,7 @@ import { sessionApi } from "@/lib/api/session";
 import type { User } from "@/lib/api/types";
 import { formatDate } from "@/lib/format";
 import { useCustomer } from "./account-frame";
+import { EmailStatus } from "./email-status";
 import { showApiError } from "./form-errors";
 import { profileSchema } from "./schemas";
 import { userKey } from "./user";
@@ -62,7 +63,10 @@ export function ProfileForm() {
       <dl className="mt-5 grid max-w-xl gap-x-6 gap-y-4 border-b border-line pb-6 sm:grid-cols-2">
         <div>
           <dt className="type-small text-ink-soft">Email</dt>
-          <dd className="font-medium wrap-anywhere">{user.email}</dd>
+          <dd>
+            <p className="font-medium wrap-anywhere">{user.email}</p>
+            <EmailStatus isConfirmed={user.isEmailConfirmed} />
+          </dd>
         </div>
         <div>
           <dt className="type-small text-ink-soft">Customer since</dt>

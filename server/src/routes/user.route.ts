@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   getAllUsers,
   getUserProfile,
+  sendConfirmation,
   updateUserPassword,
   updateUserProfile,
 } from "../controller/user.controller.ts";
@@ -17,6 +18,8 @@ router.use(authenticate);
 router.get("/profile", getUserProfile);
 router.patch("/profile", validate({ body: updateProfileSchema }, updateUserProfile));
 router.put("/password", authLimiter, validate({ body: changePasswordSchema }, updateUserPassword));
+// Sends the link for confirming the email address again.
+router.post("/email-confirmation", sendConfirmation);
 router.get("/allusers", requireAdmin, validate({ query: listUsersSchema }, getAllUsers));
 
 export default router;

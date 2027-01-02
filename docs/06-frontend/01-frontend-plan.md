@@ -81,7 +81,7 @@ One branch and one pull request per step.
 - Profile and password pages. Changing the password logs out every other device.
 - Logging in or out in one tab also changes the other tabs.
 - **Backend change:** `mobileNo: null` in `PATCH /user/profile` removes the phone number.
-- Resetting a forgotten password needs email, so it comes later with the add-ons.
+- Resetting a forgotten password came later, in step 30.
 
 ### Step 13. Shopping bag
 

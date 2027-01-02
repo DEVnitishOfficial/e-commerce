@@ -33,13 +33,31 @@ const changePasswordSchema = z
     message: "must be different from the current password",
   });
 
+const forgotPasswordSchema = z.object({ email });
+// The secret from the link in an email.
+const linkToken = z.string().regex(/^[\w-]{43}$/, "is not complete. Please open the link from the email again");
+const resetPasswordSchema = z.object({ token: linkToken, newPassword });
+const confirmEmailSchema = z.object({ token: linkToken });
+
 // Part of a name, an email address or a mobile number.
 const listUsersSchema = paginationSchema.extend({ search: z.string().trim().max(254).optional() });
 
-export { listUsersSchema, signupSchema, loginSchema, updateProfileSchema, changePasswordSchema };
+export {
+  listUsersSchema,
+  signupSchema,
+  loginSchema,
+  updateProfileSchema,
+  changePasswordSchema,
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  confirmEmailSchema,
+};
 
 export type NewUser = z.infer<typeof signupSchema>;
 export type Login = z.infer<typeof loginSchema>;
 export type ProfileChanges = z.infer<typeof updateProfileSchema>;
 export type PasswordChange = z.infer<typeof changePasswordSchema>;
+export type ForgottenPassword = z.infer<typeof forgotPasswordSchema>;
+export type PasswordReset = z.infer<typeof resetPasswordSchema>;
+export type EmailProof = z.infer<typeof confirmEmailSchema>;
 export type UserQuery = z.infer<typeof listUsersSchema>;

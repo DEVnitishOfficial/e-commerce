@@ -35,6 +35,12 @@ To replace all products with the sample catalogue, run `npm --prefix server run 
 
 `SHOP_NAME`, `SHOP_ADDRESS` and `SHOP_EMAIL` are printed on every new invoice. On your computer they may stay empty. The name is then Taana. An invoice keeps what was set when it was made.
 
+## Emails
+
+Emails are not sent from your computer. Each one is saved in `server/emails`: open the `.html` file in a browser. That is also where you find the link for a new password. Git ignores the folder, and you can empty it at any time.
+
+To send real ones, see [emails](emails.md).
+
 ## Online payment (optional)
 
 Without keys, the shop offers only cash on delivery. To pay online:

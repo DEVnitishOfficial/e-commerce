@@ -1,8 +1,10 @@
+import mongoose from "mongoose";
 import { callRazorpay, toPaise } from "../config/razorpay.ts";
 import Order from "../models/order.model.ts";
 import Return, { type ReturnDocument } from "../models/return.model.ts";
 import errorMessage from "../utils/errorMessage.ts";
 import type { Id } from "../utils/types.ts";
+import { queueEmail } from "./email.service.ts";
 
 // Sends money back for a return of an order that was paid online. Cancelled orders are handled in
 // payment.service.ts: there, everything that was paid goes back.
@@ -31,7 +33,7 @@ const listRefunds = async (path: string) => {
 
 // Safe to run any number of times. Razorpay keeps the number of the return as the "receipt", and refuses a second
 // refund with the same one. So when an answer was lost, the refund is found again and not sent twice.
-const sendRefund = async ({ _id, order: orderId, returnNumber, refund }: ReturnDocument) => {
+const sendRefund = async ({ _id, user, order: orderId, returnNumber, refund }: ReturnDocument) => {
   const order = await Order.findById(orderId).select("payment");
   const paymentId = order?.payment?.paymentId;
   if (!paymentId || !refund) throw new Error("There is no payment to refund");
@@ -51,16 +53,20 @@ const sendRefund = async ({ _id, order: orderId, returnNumber, refund }: ReturnD
   if (sent.status !== "processed") return;
 
   const at = new Date();
-  await Return.updateOne(
-    { _id, status: "RECEIVED" },
-    {
-      status: "COMPLETED",
-      "refund.reference": sent.id,
-      "refund.refundedAt": at,
-      "refund.checkAt": null,
-      $push: { statusHistory: { status: "COMPLETED", at } },
-    }
-  );
+  await mongoose.connection.transaction(async (session) => {
+    const { modifiedCount } = await Return.updateOne(
+      { _id, status: "RECEIVED" },
+      {
+        status: "COMPLETED",
+        "refund.reference": sent.id,
+        "refund.refundedAt": at,
+        "refund.checkAt": null,
+        $push: { statusHistory: { status: "COMPLETED", at } },
+      },
+      { session }
+    );
+    if (modifiedCount) await queueEmail("RETURN_REFUNDED", { user, orderReturn: _id }, session);
+  });
 };
 
 // Runs every minute, and finishes the refunds of returns that the shop has received.

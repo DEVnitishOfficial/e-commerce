@@ -28,6 +28,10 @@ for (const [device, viewport] of Object.entries({
       "/cart": "Your bag is empty",
       "/login": "Log in",
       "/signup": "Create an account",
+      "/forgot-password": "Forgot your password?",
+      // Without the secret from the email.
+      "/reset-password": "Choose a new password",
+      "/confirm-email": "Your email address",
     };
     for (const [path, title] of Object.entries(pages)) {
       await test.step(path, async () => {

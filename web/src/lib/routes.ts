@@ -20,7 +20,7 @@ const withNext = (path: string, next?: string) =>
   next && next !== "/" ? `${path}?next=${encodeURIComponent(next).replaceAll("%2F", "/")}` : path;
 
 /** Explains on the login page why it opened. */
-export type LoginReason = "bag" | "wishlist";
+export type LoginReason = "bag" | "wishlist" | "password";
 
 /** An address with only the choices that differ from the normal page. */
 const listPath = (path: string, choices: Record<string, string>, page: number) => {
@@ -54,6 +54,7 @@ export const routes = {
     return reason ? `${path}${path.includes("?") ? "&" : "?"}for=${reason}` : path;
   },
   signup: (next?: string) => withNext("/signup", next),
+  forgotPassword: "/forgot-password",
   account: "/account",
   addresses: "/account/addresses",
   password: "/account/password",

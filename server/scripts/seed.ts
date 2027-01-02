@@ -46,6 +46,8 @@ try {
     if (!user) {
       user = await createUser({ ...details, password: PASSWORD });
       user.role = role;
+      // Nobody reads the mail of example.com.
+      user.emailConfirmedAt = new Date();
       await user.save();
     }
     console.log(`${role}: ${details.email} / ${PASSWORD}`);

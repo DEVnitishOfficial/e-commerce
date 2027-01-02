@@ -7,9 +7,13 @@ import type { LoginReason } from "@/lib/routes";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false } };
 
+const isReason = (value: unknown): value is LoginReason =>
+  typeof value === "string" && Object.hasOwn(notes, value);
+
 const notes: Record<LoginReason, string> = {
   bag: "Log in or create an account to go on. Your bag comes with you.",
   wishlist: "Log in and we will save it to your wishlist.",
+  password: "Your new password is saved. Log in with it now.",
 };
 
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -19,7 +23,7 @@ export default function LoginPage({ searchParams }: PageProps<"/login">) {
         {searchParams.then(({ next, for: reason }) => (
           <LoginForm
             next={safeNextPage(next)}
-            note={reason === "bag" || reason === "wishlist" ? notes[reason] : undefined}
+            note={isReason(reason) ? notes[reason] : undefined}
           />
         ))}
       </Suspense>

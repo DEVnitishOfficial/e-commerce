@@ -1,5 +1,6 @@
 import { currentUser } from "../middleware/authenticate.ts";
-import { changePassword, getAllUser, toPublicUser, updateProfile } from "../services/user.service.ts";
+import { changePassword, requestEmailConfirmation } from "../services/account.service.ts";
+import { getAllUser, toPublicUser, updateProfile } from "../services/user.service.ts";
 import asyncHandler from "../utils/asyncHandler.ts";
 import sendSuccess from "../utils/sendSuccess.ts";
 import type { ApiRequest } from "../utils/types.ts";
@@ -21,8 +22,13 @@ const updateUserPassword = asyncHandler(async (req: ApiRequest<unknown, Password
   sendSuccess(res, { message: "Password changed", data: await startSession(res, currentUser(req)) });
 });
 
+const sendConfirmation = asyncHandler(async (req, res) => {
+  await requestEmailConfirmation(currentUser(req));
+  sendSuccess(res, { message: "We sent you an email" });
+});
+
 const getAllUsers = asyncHandler(async (req: ApiRequest<unknown, unknown, UserQuery>, res) => {
   sendSuccess(res, { message: "Users fetched", data: await getAllUser(req.query) });
 });
 
-export { getAllUsers, getUserProfile, updateUserPassword, updateUserProfile };
+export { sendConfirmation, getAllUsers, getUserProfile, updateUserPassword, updateUserProfile };

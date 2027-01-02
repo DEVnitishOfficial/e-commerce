@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { z } from "zod";
-import { loginSchema, passwordSchema, profileSchema, signupSchema } from "./schemas.ts";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  passwordSchema,
+  profileSchema,
+  resetPasswordSchema,
+  signupSchema,
+} from "./schemas.ts";
 
 const signup = {
   firstName: " Asha ",
@@ -23,6 +30,15 @@ test("tidies up what was typed", () => {
 test("an empty mobile number is left out when signing up, and removed in the profile", () => {
   assert.equal(signupSchema.parse(signup).mobileNo, undefined);
   assert.equal(profileSchema.parse({ ...signup, mobileNo: " " }).mobileNo, null);
+});
+
+test("a forgotten password needs an address, and the new one the same rules as at sign-up", () => {
+  assert.equal(
+    forgotPasswordSchema.parse({ email: " Asha@Example.com " }).email,
+    "asha@example.com",
+  );
+  assert.deepEqual(wrongFields(forgotPasswordSchema, { email: "asha" }), ["email"]);
+  assert.deepEqual(wrongFields(resetPasswordSchema, { newPassword: "short" }), ["newPassword"]);
 });
 
 test("names every wrong field", () => {

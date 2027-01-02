@@ -177,7 +177,15 @@ Anything that scrolls sideways follows these rules. `Rail` already does.
 | `InvoiceButton` | Saves the invoice. Not there until the shop has confirmed the order |
 | `Timeline` | The steps of a delivery or a return, done and still ahead, with times. "Not yet" is read out for steps ahead |
 | `AddressForm`, `AddressText` | Used at checkout and in "My addresses" |
+| `EmailStatus` | On the profile page: whether the email address is confirmed, and a button that sends the link again |
 | `Swatch` | Shows the colour of a product. These are the only colours outside the palette, because they belong to the products |
+
+## Emails
+
+- They look like the shop: the name on `indigo-deep` with the marigold stitched line, a white sheet on `mist`, one indigo button.
+- One column, at most 600 px. Mail programs do not know our fonts and tokens, so colours are written into the file `emailLayout.ts`, with the same values.
+- The subject says what happened, with the order number. The first sentence says what the customer has to do, or that there is nothing to do.
+- The same email also exists as plain text.
 
 ## Words
 

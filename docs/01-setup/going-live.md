@@ -8,7 +8,7 @@ The shop has three parts, and each needs a home on the internet:
 | API, `server/` | Node.js, running all the time | Render, Railway, Fly.io, or your own server |
 | Website, `web/` | Node.js with Next.js | Vercel, or the same place as the API |
 
-The API must not sleep when nobody visits. Every minute it ends unpaid orders and sends refunds. So plans that stop the program when it is idle, and "serverless functions", do not fit it.
+The API must not sleep when nobody visits. All the time it sends emails and refunds, and ends unpaid orders. So plans that stop the program when it is idle, and "serverless functions", do not fit it.
 
 ## 1. Choose the addresses
 
@@ -37,7 +37,8 @@ Deploy the `server/` folder. Install with `npm ci --omit=dev`, start with `npm s
 | `WEBSITE_KEY` | Another random secret. The website gets the same one |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_SECRET` | Live keys, once Razorpay has approved your business |
 | `RAZORPAY_WEBHOOK_SECRET` | See the webhook part of [local setup](local-setup.md) |
-| `SHOP_NAME`, `SHOP_ADDRESS`, `SHOP_EMAIL` | Printed on every invoice. The API does not start without the address |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `EMAIL_FROM` | See [emails](emails.md). The API does not start without an email service |
+| `SHOP_NAME`, `SHOP_ADDRESS`, `SHOP_EMAIL` | Printed on every invoice and below every email. Answers to our emails go to `SHOP_EMAIL`. The API does not start without the address |
 
 `PORT` usually comes from the hosting company.
 
@@ -70,6 +71,8 @@ Log in again. "Shop admin" is now in your account menu, and you can add products
 ## 6. Before you tell anybody
 
 - [ ] Sign up, order with cash on delivery, and cancel it
+- [ ] See that the emails about it arrive, and not in the spam folder. Try Gmail and one other service
+- [ ] Use "Forgot your password?" once
 - [ ] Pay a small amount for real, cancel, and see the refund in the Razorpay dashboard
 - [ ] Return one item of an online order, and see that only this part is refunded
 - [ ] Close the payment page right after paying. The order must appear by itself

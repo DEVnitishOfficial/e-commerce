@@ -26,6 +26,9 @@ const apiLimiter: RequestHandler = (req, res, next) => (isWebsite(req) ? website
 // Counts only failed attempts, so normal logins never use up the limit.
 const authLimiter = createLimiter({ limit: env.AUTH_RATE_LIMIT_MAX, skipSuccessfulRequests: true });
 
+// Every request can send an email, so all of them count.
+const emailLimiter = createLimiter({ limit: env.AUTH_RATE_LIMIT_MAX });
+
 // Nobody may find secret codes by trying. Counted for each customer, and only when a code was refused.
 const couponLimiter = createLimiter({
   limit: 30,
@@ -36,4 +39,4 @@ const couponLimiter = createLimiter({
 // A broken page in one browser must not fill the log.
 const reportLimiter = createLimiter({ limit: 30 });
 
-export { apiLimiter, authLimiter, couponLimiter, reportLimiter };
+export { apiLimiter, authLimiter, emailLimiter, couponLimiter, reportLimiter };
