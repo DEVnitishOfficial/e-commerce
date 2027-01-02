@@ -40,6 +40,11 @@ const createSession = async (user: UserDocument) => {
   return { refreshToken: `${session.id}.${secret}`, expiresAt: session.expiresAt };
 };
 
+const hasCurrentPassword = async (session: SessionDocument) => {
+  const user = await User.findById(session.user).select("passwordChangedAt");
+  return user !== null && passwordVersion(user) === session.passwordVersion;
+};
+
 // Swaps the refresh token for a new one. For a few seconds, the old token gives that same new one again.
 const rotateSession = async (refreshToken: string | undefined) => {
   const parsed = parseToken(refreshToken);
@@ -58,18 +63,14 @@ const rotateSession = async (refreshToken: string | undefined) => {
     { tokenHash: hash(secret), previousTokenHash: tokenHash, rotatedAt: new Date(), expiresAt: newExpiry() },
     { returnDocument: "after" }
   );
-  if (session) {
-    const user = await User.findById(session.user).select("passwordChangedAt");
-    if (user && passwordVersion(user) === session.passwordVersion) return result(session);
-    await Session.deleteOne({ _id: id });
-    throw invalidSession();
-  }
+  if (session && (await hasCurrentPassword(session))) return result(session);
 
-  const current = await Session.findById(id);
+  const current = session ? null : await Session.findById(id);
   const rotatedAt = current?.rotatedAt?.getTime() ?? 0;
-  if (current?.previousTokenHash === tokenHash && Date.now() - rotatedAt < REUSE_GRACE_MS) return result(current);
+  const isInGrace = current?.previousTokenHash === tokenHash && Date.now() - rotatedAt < REUSE_GRACE_MS;
+  if (isInGrace && (await hasCurrentPassword(current))) return result(current);
 
-  // An old token came back, so someone may have copied it. End the session for both sides.
+  // The password is a new one, or an old token came back, so someone may have copied it. End the session for both sides.
   await Session.deleteOne({ _id: id });
   throw invalidSession();
 };

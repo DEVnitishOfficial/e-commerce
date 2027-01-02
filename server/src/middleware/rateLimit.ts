@@ -33,8 +33,8 @@ const emailLimiter = createLimiter({ limit: env.AUTH_RATE_LIMIT_MAX });
 // nobody gets a link for a new password. Signing up itself still works, only without the email.
 const confirmationLimiter = createLimiter({
   windowMs: 24 * 60 * 60 * 1000,
+  // Failed requests count too. Someone who hangs up before the answer still causes the email.
   limit: env.AUTH_RATE_LIMIT_MAX,
-  skipFailedRequests: true,
   handler: (req, res, next) => {
     res.locals.isOverEmailLimit = true;
     next();

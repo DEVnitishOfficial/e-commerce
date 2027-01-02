@@ -423,6 +423,7 @@ The profile has a new field, `isEmailConfirmed`.
 - An email is saved in the same database transaction as the change it is about, and sent a few seconds later. A problem at the email service never stops an order. What fails is tried again for two days, and for one hour for a new password.
 - The link for a new password works once, for one hour. The link that confirms an address works for three days. The database keeps only a hash of their secrets.
 - At most 3 emails of each kind go to one address in an hour when anybody could ask for them.
+- An address that is not confirmed gets at most 10 emails about orders and returns and 3 about a changed password in a day.
 - Everything works without a confirmed address. The name and address of the customer are only written to confirmed ones, because anyone can sign up with the address of somebody else.
 - Without an email service, emails are saved as files on the computer. See [emails](../01-setup/emails.md).
 - Not included: emails to the shop about new orders or low stock, advertising, changing the email address, and a message when the shop confirms an order (the customer has nothing to do then).

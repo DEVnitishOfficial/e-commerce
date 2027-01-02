@@ -82,12 +82,14 @@ The time must be the same too. The request never looks up the account. It saves 
 
 With two limits, and they answer differently:
 
-- At most three emails of a kind go to one **email address** in an hour. After that, the page still gives the same answer, but no email is sent.
+- At most three links for a new password go to one **email address** in an hour. After that, the page still gives the same answer, but no email is sent. The link that confirms an address has the same limit, but there the answer says so (429). Only the logged-in customer can ask for it, so nothing is given away.
 - One **internet address** can ask 20 times in 15 minutes. After that it gets "Too many requests" (429).
 
 **Follow-up: what if several requests come at the same moment?** My first version counted the sent emails and then saved a new one. Four requests at once all counted zero. Now each address has three places in the database with a unique id, and a request must take one. The database gives each place to only one of them.
 
-**Follow-up: and somebody who signs up with a thousand invented addresses?** Each of them would get a confirmation email, until the email service sends nothing more that day. So only 20 of these emails a day come from one internet address. Signing up still works after that, only without the email. Many internet addresses together could still do it. Against that, a captcha or a bigger plan helps.
+**Follow-up: and somebody who signs up with a thousand invented addresses?** Each of them would get a confirmation email, until the email service sends nothing more that day. So one internet address causes only 20 of these emails a day. The number is a setting. Each copy of the API counts for itself and starts again after a restart, so with several copies it is more. Signing up still works after that, only without the email. Many internet addresses together could still do it. Against that, a captcha or a bigger plan helps.
+
+**Follow-up: can an account with somebody else's address send them emails in other ways?** It could order and cancel all day, or change its password again and again. So an address that is not confirmed gets at most ten emails about orders and three warnings about the password in a day. Everything in the shop still works, and a confirmed address gets every email.
 
 </details>
 

@@ -154,7 +154,41 @@ describe("a forgotten password", () => {
     const headers = { cookie: `refreshToken=${refreshToken}` };
     assert.equal((await api("POST", "/auth/refresh", { headers })).status, 401);
     assert.equal(await model("sessions").countDocuments({ user: user._id }), 0);
+
+    // Also not with the previous token, which still works for a few seconds after a refresh.
+    const { body, headers: answer } = await login(email, "another-password");
+    const cookie = answer.getSetCookie()[0].split(";")[0];
+    assert.equal((await api("POST", "/auth/refresh", { headers: { cookie } })).status, 200);
+    await model("sessions").updateMany({ user: body.data.user._id }, { passwordVersion: 1 });
+    assert.equal((await api("POST", "/auth/refresh", { headers: { cookie } })).status, 401);
   });
+});
+
+it("does not let an unconfirmed account fill the mailbox of its address", async () => {
+  const { email, token } = await signup();
+  await readMails();
+  const user = await model("users").findOne({ email });
+  const { queueEmail } = await import("../src/services/email.service.ts");
+
+  let [jwt, currentPassword] = [token, PASSWORD];
+  for (let i = 1; i <= 5; i += 1) {
+    const body = { currentPassword, newPassword: `new-password-${i}` };
+    const response = await api("PUT", "/user/password", { token: jwt, body });
+    assert.equal(response.status, 200);
+    [jwt, currentPassword] = [response.body.data.jwt, body.newPassword];
+  }
+  assert.equal((await readMails()).length, 3, "the first warnings arrive");
+
+  const order = await model("orders").collection.insertOne({
+    user: user._id, orderNumber: "TA-1", items: [], totalDiscountedPrice: 1, paymentMethod: "COD", shippingAddress: {},
+  });
+  const write = async (times) => {
+    for (let i = 0; i < times; i += 1) await queueEmail("ORDER_PLACED", { user: user._id, order: order.insertedId });
+    return (await readMails()).length;
+  };
+  assert.equal(await write(12), 10);
+  await model("users").updateOne({ _id: user._id }, { emailConfirmedAt: new Date() });
+  assert.equal(await write(12), 12, "a confirmed address gets everything");
 });
 
 it("tells the customer when the password was changed in the account", async () => {

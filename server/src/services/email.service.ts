@@ -31,7 +31,14 @@ const DEFAULT_KEEP_MS = 30 * DAY_MS;
 const EMAILS_PER_ROUND = 100;
 // Then the email service itself has a problem. The others would only fail too.
 const FAILURES_PER_ROUND = 3;
-const PER_ADDRESS_AND_HOUR = 3;
+type Limit = { count: number; period: number };
+// For links that anyone can ask for.
+const LINK_LIMIT: Limit = { count: 3, period: HOUR_MS };
+// Anyone can sign up with the address of another person, and then change the password or order and cancel all day.
+// So an address that is not confirmed gets only this much. The warning about the password has its own places, so
+// orders cannot use them up.
+const UNCONFIRMED_LIMIT: Limit = { count: 10, period: DAY_MS };
+const WARNING_LIMIT: Limit = { count: 3, period: DAY_MS };
 
 type About = { user?: Id; to?: string; order?: Id; orderReturn?: Id };
 
@@ -41,17 +48,17 @@ const queueEmail = async (kind: EmailKind, about: About, session?: ClientSession
 };
 
 /**
- * Nobody can fill the mailbox of another person. Takes one of the three places that an address has in an hour, and
+ * Nobody can fill the mailbox of another person. Takes one of the few places that an address has in this time, and
  * gives back whether one was free. Counting the sent emails would let several requests at the same moment through.
  */
-const mayWriteTo = async (to: string, kind: EmailKind) => {
+const mayWriteTo = async (to: string, kind: EmailKind | "UNCONFIRMED", { count, period } = LINK_LIMIT) => {
   const now = Date.now();
-  for (let number = 1; number <= PER_ADDRESS_AND_HOUR; number++) {
+  for (let number = 1; number <= count; number++) {
     try {
       // Makes a new place, or takes one that is free again. A place that is still taken cannot be made twice.
       await EmailSlot.updateOne(
         { _id: `${kind}:${to}:${number}`, expiresAt: { $lte: new Date(now) } },
-        { expiresAt: new Date(now + HOUR_MS) },
+        { expiresAt: new Date(now + period) },
         { upsert: true }
       );
       return true;
@@ -62,12 +69,21 @@ const mayWriteTo = async (to: string, kind: EmailKind) => {
   return false;
 };
 
+// Links are not counted here, because they were counted when somebody asked for them.
+const mayWriteToUnconfirmed = (to: string, kind: EmailKind) => {
+  if (kind === "CONFIRM_EMAIL" || kind === "PASSWORD_RESET") return true;
+  if (kind === "PASSWORD_CHANGED") return mayWriteTo(to, kind, WARNING_LIMIT);
+  return mayWriteTo(to, "UNCONFIRMED", UNCONFIRMED_LIMIT);
+};
+
 /** Null when there is nothing to write any more, for example because the account was deleted. */
-const write = async ({ kind, user: userId, to, order: orderId, orderReturn }: EmailFields) => {
+const write = async ({ kind, user: userId, to, order: orderId, orderReturn, tries }: EmailFields) => {
   // For a new password we know only the address. Whether it has an account is first looked up here, so the
   // request takes equally long for every address.
   const user = userId ? await User.findById(userId) : to ? await User.findOne({ email: to }) : null;
   if (!user) return null;
+  // When it is sent again, it already has its place.
+  if (!user.emailConfirmedAt && tries === 1 && !(await mayWriteToUnconfirmed(user.email, kind))) return null;
   const reader = { firstName: user.emailConfirmedAt ? user.firstName : undefined };
 
   const content = async (): Promise<Content | null> => {
