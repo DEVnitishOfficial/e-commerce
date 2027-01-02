@@ -16,6 +16,8 @@ const emailSchema = new mongoose.Schema(
     orderReturn: { type: id, ref: "returns" },
     // When the server tries to send it. Null when nothing is left to do.
     sendAt: Date,
+    // Counted in the limit of an address that is not confirmed, see mayWriteTo. So trying again costs nothing.
+    isCounted: Boolean,
     tries: { type: Number, default: 0 },
     sentAt: Date,
     // The server gave up.

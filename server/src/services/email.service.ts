@@ -1,6 +1,6 @@
 import type { ClientSession } from "mongoose";
 import { sendMail } from "../config/mailer.ts";
-import Email, { type Email as EmailFields, type EmailDocument } from "../models/email.model.ts";
+import Email, { type EmailDocument } from "../models/email.model.ts";
 import EmailSlot from "../models/emailSlot.model.ts";
 import Order from "../models/order.model.ts";
 import Return from "../models/return.model.ts";
@@ -77,13 +77,15 @@ const mayWriteToUnconfirmed = (to: string, kind: EmailKind) => {
 };
 
 /** Null when there is nothing to write any more, for example because the account was deleted. */
-const write = async ({ kind, user: userId, to, order: orderId, orderReturn, tries }: EmailFields) => {
+const write = async ({ _id, kind, user: userId, to, order: orderId, orderReturn, isCounted }: EmailDocument) => {
   // For a new password we know only the address. Whether it has an account is first looked up here, so the
   // request takes equally long for every address.
   const user = userId ? await User.findById(userId) : to ? await User.findOne({ email: to }) : null;
   if (!user) return null;
-  // When it is sent again, it already has its place.
-  if (!user.emailConfirmedAt && tries === 1 && !(await mayWriteToUnconfirmed(user.email, kind))) return null;
+  if (!user.emailConfirmedAt && !isCounted) {
+    if (!(await mayWriteToUnconfirmed(user.email, kind))) return null;
+    await Email.updateOne({ _id }, { isCounted: true });
+  }
   const reader = { firstName: user.emailConfirmedAt ? user.firstName : undefined };
 
   const content = async (): Promise<Content | null> => {

@@ -187,6 +187,13 @@ it("does not let an unconfirmed account fill the mailbox of its address", async 
     return (await readMails()).length;
   };
   assert.equal(await write(12), 10);
+
+  // An email that failed before it was counted is still counted later, and one that was counted is sent for sure.
+  const again = { sendAt: new Date(), tries: 1 };
+  await model("emails").updateMany({ kind: "ORDER_PLACED", sentAt: null }, again);
+  assert.equal((await readMails()).length, 0);
+  await model("emails").updateOne({ kind: "ORDER_PLACED", isCounted: true }, again);
+  assert.equal((await readMails()).length, 1);
   await model("users").updateOne({ _id: user._id }, { emailConfirmedAt: new Date() });
   assert.equal(await write(12), 12, "a confirmed address gets everything");
 });
