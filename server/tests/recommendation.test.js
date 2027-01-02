@@ -107,4 +107,17 @@ describe("often bought together", () => {
     assert.deepEqual(await read(`id/${private_}/also-bought`), []);
     assert.equal((await api("GET", "/api/products/id/x/also-bought")).status, 400);
   });
+
+  it("finds what is in stock behind many products that are sold out", async () => {
+    const jeans = await product("Jeans", "men/clothing/jeans", 1000);
+    const soldOut = await Promise.all(
+      Array.from({ length: 60 }, (_, index) => product(`Gone ${index}`, "men", 200, { quantity: 0 }))
+    );
+    const belt = await product("Belt", "men", 200);
+    const [asha, ravi, meera] = [newId(), newId(), newId()];
+    await order(asha, [jeans, ...soldOut, belt]);
+    await order(ravi, [jeans, ...soldOut, belt]);
+    await order(meera, [jeans, ...soldOut]);
+    assert.deepEqual(await read(`id/${jeans}/also-bought`), ["Belt"]);
+  });
 });

@@ -52,7 +52,9 @@ Something for each. The API makes one list for each of the last five products an
 
 It looks at the newest 500 orders with this product, takes the other products in them, and counts how many different customers ordered each. An index on the product in the orders makes the search fast, and the limit keeps it equally fast when a product sells very well.
 
-It counts customers and not orders. One person who buys the same two things every month is one opinion, not twelve. Cancelled and unpaid orders do not count at all.
+It counts customers and not orders. One person who buys the same two things every month is one opinion, not twelve. Cancelled orders and online orders that are not paid yet do not count. Cash on delivery counts from the start, because that order is placed.
+
+Sold-out products are taken out before the row is cut to 12. In the other order, many sold-out products could push out the one that is still there. The code review found that mistake in my first version.
 
 </details>
 

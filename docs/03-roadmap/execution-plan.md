@@ -399,7 +399,7 @@ The basic flow works end to end, so these come now, one pull request each. The o
 - The browser keeps the last 13 ids, for everyone with or without an account. Our database does not store who looked at what. Logging out empties the list, and "Clear" does too, with "Undo".
 - "Recommended for you" is on the home page after looking at the first product. It is chosen from the last five products.
 - Similar means the same kind of product with the closest price first, then the wider category. Only products in stock.
-- "Often bought with this" is on the product page. It needs at least two different customers, so it never shows what one person ordered. Cancelled and unpaid orders do not count. In a new shop it is usually not there.
+- "Often bought with this" is on the product page. It needs at least two different customers, so it never shows what one person ordered. Cancelled orders and online orders that are not paid yet do not count. In a new shop it is usually not there.
 - These rows are an extra. When they have nothing or do not load, the page is complete without them.
 - Not included: the same list on all devices of a customer (the shop would have to store what people look at), and recommendations by machine learning (they need far more orders).
 

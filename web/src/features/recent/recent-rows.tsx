@@ -27,8 +27,10 @@ type RecentRowProps = {
 /** What was looked at in this browser. Not there for a new visitor. */
 export function RecentRow({ except }: RecentRowProps) {
   const { data: user } = useUser();
-  // After logging out, "Undo" must not bring back what the customer looked at.
-  return <RecentProducts key={user?._id ?? "visitor"} except={except} />;
+  // After logging out, "Undo" must not bring back what the customer looked at. That also counts for what
+  // was cleared before we knew who this is.
+  const person = user === undefined ? "unknown" : (user?._id ?? "visitor");
+  return <RecentProducts key={person} except={except} />;
 }
 
 function RecentProducts({ except }: RecentRowProps) {
@@ -50,8 +52,8 @@ function RecentProducts({ except }: RecentRowProps) {
       />
     );
   }
-  // While another list is loading, the products of the last one are still here.
-  const products = data?.filter(({ _id }) => ids.includes(_id));
+  // While another list is loading, the products of the last one are still here, in their old order.
+  const products = data && ids.flatMap((id) => data.find(({ _id }) => _id === id) ?? []);
   return (
     <Row
       title="Recently viewed"
@@ -94,11 +96,13 @@ function ClearedRow({ onUndo }: { onUndo: () => void }) {
 export function RecommendedRow() {
   const ids = useRecentIds();
   const { data, isPending, isError } = useProducts("similar", ids);
+  // While another list is loading, the last one can still have a product that was just opened.
+  const products = data?.filter(({ _id }) => !ids.includes(_id));
   return (
     <Row
       title="Recommended for you"
-      products={data}
-      isHidden={!ids.length || isError || (!isPending && !data?.length)}
+      products={products}
+      isHidden={!ids.length || isError || (!isPending && !products?.length)}
     />
   );
 }

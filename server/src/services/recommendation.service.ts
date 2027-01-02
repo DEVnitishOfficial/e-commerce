@@ -81,10 +81,20 @@ const getAlsoBought = async (id: string) => {
     { $project: { customers: { $size: "$customers" } } },
     { $match: { customers: { $gte: MIN_CUSTOMERS } } },
     { $sort: { customers: -1, _id: 1 } },
-    // Some of them may be sold out by now.
-    { $limit: ROW * 4 },
+    // Some of them may be sold out or hidden by now. They must not use up the places in the row.
+    {
+      $lookup: {
+        from: Product.collection.name,
+        localField: "_id",
+        foreignField: "_id",
+        pipeline: [{ $match: ON_SALE }, { $project: { _id: 1 } }],
+        as: "onSale",
+      },
+    },
+    { $match: { onSale: { $ne: [] } } },
+    { $limit: ROW },
   ]);
-  return (await getProductsByIds(together.map(({ _id }) => String(_id)), ON_SALE)).slice(0, ROW);
+  return getProductsByIds(together.map(({ _id }) => String(_id)), ON_SALE);
 };
 
 export { getProductsByIds, getSimilarProducts, getAlsoBought };
